@@ -360,8 +360,17 @@
 @media (max-width: 1260px) and (min-width: 901px) {
   .workspace { grid-template-columns: 185px minmax(0,1fr); }
   .sidebar { left: max(clamp(20px, 3.8vw, 64px), calc((100vw - 1660px) / 2)); width: 185px; }
-  .summaryRail { position: static; grid-column: 2; grid-template-columns: repeat(2,minmax(0,1fr)); align-items: start; }
-  .summaryActions { grid-column: 1 / -1; grid-template-columns: repeat(3,minmax(0,1fr)); }
+  .summaryRail {
+    position: fixed;
+    top: calc(var(--voyage-header-height, 76px) + 18px);
+    right: 18px;
+    bottom: 18px;
+    width: 250px;
+    max-height: none;
+    overflow-y: auto;
+    grid-template-columns: minmax(0,1fr);
+  }
+  .summaryActions { grid-column: 1 / -1; grid-template-columns: minmax(0,1fr); }
 }
 
 @media (max-width: 900px) {
