@@ -102,8 +102,16 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   ];
 
   useEffect(() => {
-    document.documentElement.dataset.theme = resolvedTheme;
-    document.documentElement.style.colorScheme = resolvedTheme;
+    const root = document.documentElement;
+    root.dataset.theme = resolvedTheme;
+    root.style.colorScheme = resolvedTheme;
+
+    // Enable transitions after the correct theme has painted once.
+    const frame = window.requestAnimationFrame(() => {
+      root.dataset.voyageReady = "true";
+    });
+
+    return () => window.cancelAnimationFrame(frame);
   }, [resolvedTheme]);
 
   const setTheme = useCallback((nextTheme: ThemePreference) => {
