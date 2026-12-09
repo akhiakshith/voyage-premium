@@ -15,8 +15,9 @@ export default function AppShell({ children }: { children: ReactNode }) {
 
       <main className={styles.main} data-ai-scroll-content>
         {children}
-        <GlobalAIChat />
       </main>
+
+      <GlobalAIChat />
 
       {authOpen && (
         <AuthExperience
