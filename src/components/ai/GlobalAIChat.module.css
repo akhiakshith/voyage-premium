@@ -688,8 +688,9 @@
 .aiDockHost {
   position: relative;
   display: flex;
-  width: 100%;
+  width: 100vw;
   min-height: 184px;
+  margin-left: calc(50% - 50vw);
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
@@ -699,11 +700,15 @@
 .aiDockHost .aiPlannerFooter {
   position: relative;
   inset: auto;
+  left: auto;
+  right: auto;
   z-index: 1;
-  width: min(1080px, 100%);
-  max-width: 100%;
+  justify-self: center;
+  width: min(1080px, calc(100vw - 48px));
+  max-width: calc(100vw - 48px);
   min-height: 0;
   margin: 0 auto;
+  transform: none;
   padding: 22px clamp(22px, 4vw, 52px);
   grid-template-columns: minmax(190px, 0.55fr) minmax(0, 1.65fr);
   align-items: center;
@@ -748,7 +753,11 @@
   .aiDockHost .aiPlannerMaps.aiPlannerFooter {
     right: auto;
     left: auto;
-    width: min(1080px, 100%);
+    width: min(1080px, calc(100vw - 96px));
+    max-width: calc(100vw - 96px);
+    margin-left: auto;
+    margin-right: auto;
+    transform: none;
   }
 }
 
