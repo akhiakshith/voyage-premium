@@ -49,3 +49,7 @@ blender/flight-opening/Untitled.blend
 
 # Temporary Django backup
 /manage.py.save
+
+# Backend dependencies
+/backend/node_modules/
+/backend/dist/
