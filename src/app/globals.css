@@ -546,3 +546,136 @@ html {
     transform: none !important;
   }
 }
+
+
+/* =========================================
+   VOYAGE PAGE + COMPONENT MOTION POLISH
+   Applied to existing page structures without
+   changing their layout or visual identity.
+   ========================================= */
+
+/* Stable, composited interaction surfaces. */
+:where(
+  .explorePage .categoryCard,
+  .explorePage .destinationCard,
+  .explorePage .aiPanel,
+  .staysPage .stayCard,
+  .tripsPage .tripCard,
+  .tripsPage .featuredTrip,
+  .mapsPage .tripCard,
+  .studio .planCard,
+  .studio .cityCard,
+  .studio .tripDetails,
+  .studio .itinerarySection
+) {
+  transition:
+    transform var(--motion-surface) var(--motion-ease-standard),
+    box-shadow var(--motion-surface) var(--motion-ease-standard),
+    border-color var(--motion-surface) var(--motion-ease-standard),
+    background-color var(--motion-surface) var(--motion-ease-standard);
+  transform: translateZ(0);
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .explorePage .categoryCard:hover,
+  .explorePage .destinationCard:hover,
+  .staysPage .stayCard:hover,
+  .tripsPage .tripCard:hover,
+  .studio .cityCard:hover {
+    transform: translate3d(0, -3px, 0);
+    box-shadow: 0 16px 36px rgba(9, 45, 41, 0.09);
+  }
+
+  .explorePage .destinationImage,
+  .staysPage .cardImage,
+  .tripsPage .cardImage,
+  .studio .cityImage {
+    transition: transform 650ms var(--motion-ease-cinematic);
+    will-change: auto;
+  }
+
+  .explorePage .destinationCard:hover .destinationImage,
+  .staysPage .stayCard:hover .cardImage,
+  .tripsPage .tripCard:hover .cardImage,
+  .studio .cityCard:hover .cityImage {
+    transform: scale(1.035);
+  }
+}
+
+/* Gentle entrance for overlays that are mounted only after a user action. */
+@keyframes voyage-overlay-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes voyage-dialog-in {
+  from { opacity: 0; transform: translate3d(0, 12px, 0) scale(0.985); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+
+.modalPage {
+  animation: voyage-overlay-in 220ms var(--motion-ease-standard) both;
+}
+
+.modalPage .authWindow {
+  animation: voyage-dialog-in 420ms var(--motion-ease-cinematic) both;
+  transform-origin: center;
+}
+
+.aiPlanner,
+.searchPanel,
+.utilityPanel,
+.mobileDrawer {
+  transition:
+    opacity var(--motion-control) var(--motion-ease-standard),
+    transform var(--motion-control) var(--motion-ease-standard),
+    box-shadow var(--motion-control) var(--motion-ease-standard);
+}
+
+/* Keep page content and fixed controls from creating horizontal scrollbars. */
+.explorePage,
+.staysPage,
+.tripsPage,
+.mapsPage,
+.studio {
+  min-width: 0;
+  max-width: 100%;
+}
+
+@media (max-width: 760px) {
+  .explorePage,
+  .staysPage,
+  .tripsPage,
+  .mapsPage,
+  .studio {
+    overflow-x: clip;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .modalPage,
+  .modalPage .authWindow {
+    animation: none !important;
+  }
+
+  :where(
+    .explorePage .categoryCard,
+    .explorePage .destinationCard,
+    .explorePage .aiPanel,
+    .staysPage .stayCard,
+    .tripsPage .tripCard,
+    .tripsPage .featuredTrip,
+    .mapsPage .tripCard,
+    .studio .planCard,
+    .studio .cityCard,
+    .studio .tripDetails,
+    .studio .itinerarySection,
+    .aiPlanner,
+    .searchPanel,
+    .utilityPanel,
+    .mobileDrawer
+  ) {
+    transition: none !important;
+    transform: none !important;
+  }
+}
