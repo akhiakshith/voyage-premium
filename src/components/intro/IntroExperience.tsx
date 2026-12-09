@@ -11,12 +11,23 @@ export default function IntroExperience({ children }: { children: ReactNode }) {
   const [isExiting, setIsExiting] = useState(false);
 
   const finishIntro = useCallback(() => {
+    try {
+      window.sessionStorage.setItem("voyage-intro-seen", "true");
+      document.documentElement.dataset.voyageIntroSeen = "true";
+    } catch {
+      // The intro still exits normally when session storage is unavailable.
+    }
     setIsExiting(true);
   }, []);
 
-  const replayIntro = useCallback(() => {
-    setIsExiting(false);
-    setShowIntro(true);
+  useEffect(() => {
+    try {
+      if (window.sessionStorage.getItem("voyage-intro-seen") === "true") {
+        setShowIntro(false);
+      }
+    } catch {
+      // If storage is unavailable, keep the opening available for this visit.
+    }
   }, []);
 
   useEffect(() => {
@@ -31,17 +42,7 @@ export default function IntroExperience({ children }: { children: ReactNode }) {
 
   if (!showIntro) {
     return (
-      <div className={styles.homeShell}>
-        {children}
-        <button
-          type="button"
-          className={styles.replayButton}
-          onClick={replayIntro}
-          aria-label="Replay opening sequence"
-        >
-          Replay
-        </button>
-      </div>
+      <div className={styles.homeShell}>{children}</div>
     );
   }
 
