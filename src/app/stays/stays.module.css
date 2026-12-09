@@ -1498,3 +1498,45 @@
     left: max(clamp(20px, 3.8vw, 64px), calc((100vw - 1800px) / 2));
   }
 }
+
+
+/* Give the Stays discovery column more breathing room beside its rails.
+   The fixed category rail and the grid's reserved first track stay aligned. */
+@media (min-width: 1201px) {
+  .staysPage {
+    grid-template-columns: 190px minmax(0, 1fr) 232px;
+    column-gap: clamp(12px, 1.1vw, 18px);
+  }
+
+  .categorySidebar {
+    width: 190px;
+    padding-inline: 12px;
+  }
+}
+
+@media (min-width: 961px) and (max-width: 1200px) {
+  .staysPage {
+    grid-template-columns: 172px minmax(0, 1fr) 216px;
+    column-gap: 11px;
+  }
+
+  .categorySidebar {
+    width: 172px;
+    padding-inline: 10px;
+  }
+
+  .filterSidebar {
+    padding: 12px;
+  }
+}
+
+@media (min-width: 761px) and (max-width: 960px) {
+  .staysPage {
+    grid-template-columns: 164px minmax(0, 1fr);
+  }
+
+  .categorySidebar {
+    width: 164px;
+    padding-inline: 9px;
+  }
+}
