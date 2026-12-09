@@ -121,10 +121,14 @@
   --text-eyebrow: 10px;
 
   /* Motion */
-  --motion-fast: 160ms;
-  --motion-normal: 240ms;
-  --motion-slow: 420ms;
+  --motion-fast: 180ms;
+  --motion-normal: 280ms;
+  --motion-slow: 520ms;
+  --motion-page: 680ms;
   --motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --motion-ease-soft: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --motion-distance-sm: 6px;
+  --motion-distance-md: 14px;
 }
 
 /* =========================================
@@ -212,9 +216,6 @@ html {
   color: var(--text-primary);
   font-family: var(--font-interface);
 
-  transition:
-    background-color 240ms ease,
-    color 240ms ease;
 }
 
 body {
@@ -231,9 +232,6 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 
-  transition:
-    background-color 240ms ease,
-    color 240ms ease;
 }
 
 button,
