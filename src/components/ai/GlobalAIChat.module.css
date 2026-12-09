@@ -1,48 +1,87 @@
-/* FILE: src/components/ai/GlobalAIChat.module.css */
+/* VOYAGE AI — single source of truth for the shared assistant dock.
+   Fixed to the viewport; expansion never changes document flow or scroll position. */
+
+.aiDockHost {
+  position: static;
+  display: block;
+  width: 0;
+  height: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+  pointer-events: none;
+}
 
 .aiPlanner {
+  --ai-ease: cubic-bezier(0.22, 1, 0.36, 1);
   position: fixed;
-  z-index: 100;
-  right: auto;
-  bottom: max(18px, env(safe-area-inset-bottom));
-  left: 50%;
+  z-index: 1000;
+  inset: auto auto max(18px, env(safe-area-inset-bottom)) 50%;
   box-sizing: border-box;
   display: grid;
   width: min(460px, calc(100vw - 40px));
   min-width: 0;
-  grid-template-columns: minmax(0, 1fr);
+  grid-template-columns: 0fr minmax(0, 1fr);
   align-items: center;
   gap: 0;
+  margin: 0;
   padding: 7px;
-  border: 1px solid transparent;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.82);
   border-radius: 999px;
-  background: transparent;
-  box-shadow: none;
-  transform: translateX(-50%);
+  background: rgba(255, 253, 250, 0.94);
+  box-shadow: 0 8px 26px rgba(9, 45, 41, 0.13), inset 0 1px 0 rgba(255,255,255,.92);
+  -webkit-backdrop-filter: blur(24px) saturate(155%);
+  backdrop-filter: blur(24px) saturate(155%);
+  transform: translate3d(-50%, 0, 0);
+  transform-origin: center bottom;
   transition:
-    width 520ms cubic-bezier(0.22, 1, 0.36, 1),
-    padding 420ms cubic-bezier(0.22, 1, 0.36, 1),
-    border-radius 420ms cubic-bezier(0.22, 1, 0.36, 1),
-    background 350ms ease,
-    box-shadow 350ms ease,
-    transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
-  animation: none;
+    width 500ms var(--ai-ease),
+    grid-template-columns 500ms var(--ai-ease),
+    gap 420ms var(--ai-ease),
+    padding 420ms var(--ai-ease),
+    border-radius 420ms var(--ai-ease),
+    background-color 260ms ease,
+    border-color 260ms ease,
+    box-shadow 300ms ease;
+  will-change: width;
+  backface-visibility: hidden;
+  pointer-events: auto;
+}
+
+.aiPlannerExpanded {
+  width: min(860px, calc(100vw - 48px));
+  grid-template-columns: minmax(0, 0.58fr) minmax(0, 1.7fr);
+  gap: 20px;
+  padding: 16px 20px;
+  border-color: rgba(255,255,255,.9);
+  border-radius: 25px;
+  background:
+    radial-gradient(ellipse at 0% 100%, rgba(244,91,22,.09), transparent 44%),
+    rgba(255,253,250,.97);
+  box-shadow: 0 20px 56px rgba(9,45,41,.17), inset 0 1px 0 rgba(255,255,255,.96);
 }
 
 .aiBrand {
   min-width: 0;
   max-height: 0;
   overflow: hidden;
-  padding: 0;
-  border: 0;
   opacity: 0;
-  transform: translateY(8px);
+  transform: translate3d(0, 8px, 0);
   transition:
-    opacity 220ms ease,
-    transform 360ms cubic-bezier(0.22, 1, 0.36, 1),
-    max-height 380ms ease,
-    padding 380ms ease;
+    max-height 380ms var(--ai-ease),
+    opacity 240ms ease,
+    transform 380ms var(--ai-ease);
   pointer-events: none;
+}
+
+.aiPlannerExpanded .aiBrand {
+  max-height: 120px;
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  transition-delay: 80ms;
+  pointer-events: auto;
 }
 
 .aiBrand p {
@@ -50,7 +89,7 @@
   color: var(--voyage-copper, #f45b16);
   font-size: 9px;
   font-weight: 700;
-  letter-spacing: 0.24em;
+  letter-spacing: .24em;
 }
 
 .aiBrand h2 {
@@ -71,42 +110,31 @@
 }
 
 .aiInputArea {
-  width: 100%;
   min-width: 0;
+  width: 100%;
 }
 
 .aiForm {
   display: flex;
+  min-width: 0;
   min-height: 50px;
   align-items: center;
   gap: 10px;
   padding: 3px 5px 3px 12px;
-  border: 1px solid rgba(255, 255, 255, 0.94);
-  outline: 1px solid rgba(9, 45, 41, 0.1);
+  border: 1px solid rgba(9,45,41,.10);
   border-radius: 999px;
-  background: rgba(255, 253, 250, 0.95);
-  box-shadow:
-    0 5px 18px rgba(65, 49, 31, 0.075),
-    inset 0 1px 0 rgba(255, 255, 255, 0.95);
-  backdrop-filter: blur(22px) saturate(150%);
-  -webkit-backdrop-filter: blur(22px) saturate(150%);
-  transition:
-    min-height 350ms ease,
-    padding 350ms ease,
-    box-shadow 220ms ease,
-    border-color 220ms ease,
-    background 220ms ease;
+  background: rgba(255,253,250,.96);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.95);
+  transition: border-color 220ms ease, box-shadow 220ms ease, background-color 220ms ease;
 }
 
 .aiForm:focus-within {
-  border-color: rgba(244, 91, 22, 0.38);
-  background: rgba(255, 253, 250, 0.99);
-  box-shadow:
-    0 0 0 4px rgba(244, 91, 22, 0.07),
-    0 8px 24px rgba(65, 49, 31, 0.08);
+  border-color: rgba(244,91,22,.4);
+  box-shadow: 0 0 0 3px rgba(244,91,22,.07), inset 0 1px 0 rgba(255,255,255,.95);
 }
 
-.aiToggle {
+.aiToggle,
+.aiForm > button[type="submit"] {
   display: grid;
   width: 40px;
   height: 40px;
@@ -115,25 +143,27 @@
   padding: 0;
   border: 0;
   border-radius: 50%;
+  cursor: pointer;
+}
+
+.aiToggle {
   background: transparent;
   color: var(--voyage-copper, #f45b16);
-  cursor: pointer;
   font-size: 24px;
   line-height: 1;
-  transition:
-    transform 300ms cubic-bezier(0.22, 1, 0.36, 1),
-    background 180ms ease;
+  transition: transform 260ms var(--ai-ease), background-color 180ms ease;
 }
 
 .aiToggle:hover {
-  transform: rotate(35deg);
-  background: rgba(244, 91, 22, 0.08);
+  transform: rotate(25deg);
+  background: rgba(244,91,22,.08);
 }
 
 .aiForm input {
-  flex: 1;
+  flex: 1 1 auto;
   width: 100%;
   min-width: 0;
+  min-height: 40px;
   border: 0;
   outline: 0;
   background: transparent;
@@ -145,32 +175,21 @@
 
 .aiForm input::placeholder {
   color: var(--text-secondary, #85847b);
-  opacity: 0.9;
+  opacity: .9;
 }
 
 .aiForm > button[type="submit"] {
-  display: grid;
-  width: 40px;
-  height: 40px;
-  flex: 0 0 40px;
-  place-items: center;
-  border: 0;
-  border-radius: 50%;
   background: var(--voyage-forest, #092d29);
   color: #fff;
-  cursor: pointer;
   font-size: 22px;
-  box-shadow: 0 4px 12px rgba(9, 45, 41, 0.18);
-  transition:
-    background 180ms ease,
-    transform 180ms ease,
-    box-shadow 180ms ease;
+  box-shadow: 0 4px 12px rgba(9,45,41,.18);
+  transition: transform 180ms ease, background-color 180ms ease, box-shadow 180ms ease;
 }
 
 .aiForm > button[type="submit"]:hover {
   transform: translateX(2px);
   background: #164a43;
-  box-shadow: 0 6px 16px rgba(9, 45, 41, 0.22);
+  box-shadow: 0 6px 16px rgba(9,45,41,.22);
 }
 
 .aiSuggestions {
@@ -181,309 +200,60 @@
   margin-top: 0;
   overflow: hidden;
   opacity: 0;
-  transform: translateY(-8px);
+  transform: translate3d(0, -6px, 0);
   transition:
-    max-height 360ms ease,
-    margin-top 360ms ease,
+    max-height 380ms var(--ai-ease),
+    margin-top 380ms var(--ai-ease),
     opacity 240ms ease,
-    transform 360ms cubic-bezier(0.22, 1, 0.36, 1);
+    transform 380ms var(--ai-ease);
   pointer-events: none;
 }
 
+.aiPlannerExpanded .aiSuggestions {
+  max-height: 84px;
+  margin-top: 10px;
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  transition-delay: 100ms;
+  pointer-events: auto;
+}
+
 .aiSuggestions a {
+  flex: 0 0 auto;
   padding: 8px 11px;
-  border: 1px solid rgba(9, 45, 41, 0.09);
+  border: 1px solid rgba(9,45,41,.09);
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.56);
+  background: rgba(255,255,255,.62);
   color: var(--text-primary, #36473e);
   font-size: 10px;
   text-decoration: none;
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  transition:
-    background 180ms ease,
-    transform 180ms ease,
-    border-color 180ms ease;
+  transition: background-color 180ms ease, border-color 180ms ease, transform 180ms ease;
 }
 
 .aiSuggestions a:hover {
   transform: translateY(-1px);
-  border-color: rgba(244, 91, 22, 0.28);
-  background: rgba(255, 255, 255, 0.9);
+  border-color: rgba(244,91,22,.28);
+  background: rgba(255,255,255,.94);
 }
 
-/* Hover/focus/manual expansion while the user is browsing. */
-.aiPlannerExpanded:not(.aiPlannerFooter),
-.aiPlanner:not(.aiPlannerFooter):hover {
-  width: min(860px, calc(100vw - 48px));
-  min-width: 0;
-  grid-template-columns: minmax(175px, 0.58fr) minmax(0, 1.7fr);
-  gap: 18px;
-  padding: 14px 18px;
-  border-color: rgba(255, 255, 255, 0.84);
-  border-radius: 24px;
+.aiToggle:focus-visible,
+.aiForm > button[type="submit"]:focus-visible,
+.aiForm input:focus-visible {
+  outline: 2px solid var(--voyage-copper, #f45b16);
+  outline-offset: 3px;
+}
+
+/* Midnight palette */
+:global(:root[data-theme="dark"]) .aiPlanner {
+  border-color: rgba(214,198,165,.2);
+  background: rgba(11,18,32,.96);
+  box-shadow: 0 18px 52px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.04);
+}
+
+:global(:root[data-theme="dark"]) .aiPlannerExpanded {
   background:
-    radial-gradient(
-      ellipse at 0% 100%,
-      rgba(244, 91, 22, 0.1),
-      transparent 43%
-    ),
-    linear-gradient(
-      135deg,
-      rgba(255, 253, 250, 0.98),
-      rgba(244, 239, 230, 0.97)
-    );
-  box-shadow:
-    0 18px 50px rgba(9, 45, 41, 0.16),
-    0 3px 12px rgba(9, 45, 41, 0.06),
-    inset 0 1px 0 rgba(255, 255, 255, 0.95);
-  backdrop-filter: blur(30px) saturate(165%);
-  -webkit-backdrop-filter: blur(30px) saturate(165%);
-}
-
-.aiPlannerExpanded .aiBrand,
-.aiPlanner:not(.aiPlannerFooter):hover .aiBrand,
-.aiPlanner:focus-within .aiBrand {
-  max-height: 110px;
-  padding-right: 16px;
-  border-right: 1px solid rgba(9, 45, 41, 0.14);
-  opacity: 1;
-  transform: translateY(0);
-  transition-delay: 70ms;
-  pointer-events: auto;
-}
-
-.aiPlannerExpanded .aiSuggestions,
-.aiPlanner:not(.aiPlannerFooter):hover .aiSuggestions,
-.aiPlanner:focus-within .aiSuggestions {
-  max-height: 76px;
-  margin-top: 9px;
-  opacity: 1;
-  transform: translateY(0);
-  transition-delay: 90ms;
-  pointer-events: auto;
-}
-
-.aiPlannerExpanded .aiForm,
-.aiPlanner:focus-within .aiForm {
-  min-height: 50px;
-}
-
-/* At the end of the page, the same assistant becomes the final in-flow
-   page element. It is no longer fixed over the page content. */
-.aiPlannerFooter {
-  position: relative;
-  right: auto;
-  bottom: auto;
-  left: auto;
-  width: min(1480px, calc(100% - clamp(32px, 5vw, 88px)));
-  min-width: 0;
-  margin: 0 auto;
-  padding: 18px 22px;
-  grid-template-columns: minmax(190px, 0.55fr) minmax(0, 1.65fr);
-  gap: 20px;
-  border: 1px solid rgba(255, 255, 255, 0.9);
-  border-radius: 26px;
-  background:
-    radial-gradient(
-      ellipse at 0% 100%,
-      rgba(244, 91, 22, 0.1),
-      transparent 40%
-    ),
-    linear-gradient(
-      135deg,
-      rgba(255, 253, 250, 0.98),
-      rgba(244, 239, 230, 0.96)
-    );
-  box-shadow:
-    0 12px 34px rgba(9, 45, 41, 0.09),
-    inset 0 1px 0 rgba(255, 255, 255, 0.96);
-  transform: none;
-  animation: footerArrive 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-.aiPlannerFooter .aiBrand {
-  max-height: 110px;
-  padding-right: 16px;
-  border-right: 1px solid rgba(9, 45, 41, 0.14);
-  opacity: 1;
-  transform: translateY(0);
-  pointer-events: auto;
-}
-
-.aiPlannerFooter .aiSuggestions {
-  max-height: 76px;
-  margin-top: 9px;
-  opacity: 1;
-  transform: translateY(0);
-  pointer-events: auto;
-}
-
-/* Dark theme */
-:global(:root[data-theme="dark"]) .aiPlannerExpanded:not(.aiPlannerFooter),
-:global(:root[data-theme="dark"]) .aiPlanner:not(.aiPlannerFooter):hover,
-:global(:root[data-theme="dark"]) .aiPlannerFooter {
-  background: linear-gradient(
-    135deg,
-    rgba(25, 73, 65, 0.98),
-    rgba(7, 31, 29, 0.98)
-  );
-  border-color: rgba(225, 235, 226, 0.16);
-  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.35);
-}
-
-:global(:root[data-theme="dark"]) .aiBrand h2 {
-  color: var(--text-primary);
-}
-
-:global(:root[data-theme="dark"]) .aiBrand > span {
-  color: var(--text-secondary);
-}
-
-:global(:root[data-theme="dark"]) .aiForm {
-  background: rgba(5, 29, 26, 0.88);
-  border-color: rgba(225, 235, 226, 0.16);
-  outline-color: rgba(225, 235, 226, 0.08);
-}
-
-:global(:root[data-theme="dark"]) .aiForm input {
-  color: var(--text-primary);
-}
-
-:global(:root[data-theme="dark"]) .aiForm input::placeholder {
-  color: var(--text-muted);
-}
-
-:global(:root[data-theme="dark"]) .aiSuggestions a {
-  background: rgba(5, 29, 26, 0.72);
-  border-color: rgba(225, 235, 226, 0.15);
-  color: var(--text-secondary);
-}
-
-/* Mobile and tablet */
-@media (max-width: 760px) {
-  .aiPlanner {
-    bottom: max(82px, calc(env(safe-area-inset-bottom) + 76px));
-    width: calc(100vw - 24px);
-    padding: 6px;
-    animation: none;
-  }
-
-  .aiBrand {
-    display: none;
-  }
-
-  .aiForm {
-    min-height: 48px;
-    gap: 8px;
-    padding-left: 10px;
-  }
-
-  .aiForm input {
-    /* 16px prevents automatic focus-zoom on iOS Safari while keeping
-       the compact dock layout intact on narrow screens. */
-    min-height: 40px;
-    font-size: 16px;
-    touch-action: manipulation;
-  }
-
-  .aiPlannerExpanded:not(.aiPlannerFooter) {
-    width: calc(100vw - 20px);
-    max-height: min(42svh, 240px);
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 8px;
-    padding: 8px;
-    border-radius: 21px;
-  }
-
-  .aiPlannerFooter {
-    width: calc(100% - 24px);
-    margin: 0 auto 0;
-    padding: 8px;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 8px;
-    border-radius: 21px;
-  }
-
-  .aiPlannerFooter .aiBrand {
-    display: none;
-  }
-
-  .aiSuggestions {
-    flex-direction: row;
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    padding-bottom: 3px;
-  }
-
-  .aiSuggestions a {
-    flex: 0 0 auto;
-    text-align: center;
-  }
-
-  .aiPlannerFooter .aiSuggestions,
-  .aiPlannerExpanded .aiSuggestions,
-  .aiPlanner:focus-within .aiSuggestions {
-    max-height: 58px;
-    margin-top: 8px;
-    opacity: 1;
-    transform: translateY(0);
-    pointer-events: auto;
-  }
-}
-
-@keyframes assistantFloatIn {
-  from {
-    opacity: 0;
-    transform: translate(-50%, 16px);
-  }
-  to {
-    opacity: 1;
-    transform: translate(-50%, 0);
-  }
-}
-
-@keyframes footerArrive {
-  from {
-    opacity: 0;
-    transform: translateY(12px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .aiPlanner,
-  .aiBrand,
-  .aiForm,
-  .aiToggle,
-  .aiSuggestions,
-  .aiSuggestions a {
-    animation: none !important;
-    transition: none !important;
-  }
-}
-
-@media (max-width: 760px) {
-  .aiPlannerFooter {
-    margin-top: 12px;
-  }
-}
-
-/* =========================================
-   MIDNIGHT LUXURY — SHARED AI ASSISTANT
-   ========================================= */
-:global(:root[data-theme="dark"]) .aiPlannerExpanded:not(.aiPlannerFooter),
-:global(:root[data-theme="dark"]) .aiPlannerFooter {
-  background:
-    radial-gradient(ellipse at 0% 100%, rgba(214,198,165,.11), transparent 43%),
+    radial-gradient(ellipse at 0% 100%, rgba(214,198,165,.1), transparent 44%),
     linear-gradient(135deg, rgba(20,30,46,.98), rgba(11,18,32,.98));
-  border-color: rgba(214,198,165,.20);
-  box-shadow: 0 20px 58px rgba(0,0,0,.42), inset 0 1px 0 rgba(255,255,255,.045);
 }
 
 :global(:root[data-theme="dark"]) .aiBrand p,
@@ -497,15 +267,14 @@
 }
 
 :global(:root[data-theme="dark"]) .aiForm {
-  background: #0B1220;
   border-color: rgba(214,198,165,.2);
-  outline-color: rgba(214,198,165,.08);
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.035);
+  background: #0B1220;
 }
 
 :global(:root[data-theme="dark"]) .aiForm input {
   color: #EDE6D6;
 }
+
 :global(:root[data-theme="dark"]) .aiForm input::placeholder {
   color: #8996A9;
 }
@@ -513,535 +282,68 @@
 :global(:root[data-theme="dark"]) .aiForm > button[type="submit"] {
   background: #D6C6A5;
   color: #0B1220;
-  box-shadow: 0 5px 14px rgba(0,0,0,.22);
-}
-:global(:root[data-theme="dark"]) .aiForm > button[type="submit"]:hover {
-  background: #E5D8BE;
 }
 
 :global(:root[data-theme="dark"]) .aiSuggestions a {
-  background: #1B2738;
   border-color: rgba(214,198,165,.15);
+  background: #1B2738;
   color: #B5BFCD;
 }
-:global(:root[data-theme="dark"]) .aiSuggestions a:hover {
-  background: #26344A;
-  color: #EDE6D6;
-}
 
-/* Keep the floating AI dock centred in the usable content area,
-   not over the fixed left navigation rails on desktop. */
-@media (min-width: 901px) {
-  .aiPlanner {
-    left: calc(50% + 125px);
-    width: min(460px, calc(100vw - 340px));
-  }
-
-  .aiPlannerExpanded:not(.aiPlannerFooter) {
-    width: min(720px, calc(100vw - 340px));
-  }
-
-  .aiPlannerFooter {
-    left: calc(50% + 125px);
-    width: min(460px, calc(100vw - 340px));
-  }
-}
-
-
-/* Stays uses a three-column discovery layout. Its visual centre is close
-   to the viewport centre, unlike the two-column pages with a wide left rail. */
-@media (min-width: 901px) {
-  .aiPlannerStays {
-    left: calc(50% - 14px);
-    width: min(460px, calc(100vw - 340px));
-  }
-
-  .aiPlannerStays.aiPlannerExpanded:not(.aiPlannerFooter) {
-    left: calc(50% - 14px);
-    width: min(720px, calc(100vw - 340px));
-  }
-}
-
-
-/* Keep the assistant usable on narrow screens and short landscape viewports. */
-.aiToggle:focus-visible,
-.aiForm > button[type="submit"]:focus-visible,
-.aiForm input:focus-visible {
-  outline: 2px solid var(--voyage-copper, #f45b16);
-  outline-offset: 3px;
-}
-
+/* Compact dock stays reachable on phones and does not trigger iOS input zoom. */
 @media (max-width: 760px) {
-  .aiPlannerExpanded:not(.aiPlannerFooter) {
-    max-height: min(42svh, 240px);
-  }
-}
-
-
-/* Page-specific content-centre alignment. The dock uses translateX(-50%),
-   so these offsets locate its centre in each page's actual content column. */
-@media (min-width: 901px) {
-  .aiPlannerTrips {
-    left: calc(50% + 78px);
-  }
-
-  .aiPlannerMaps {
-    left: calc(50% + 109px);
-  }
-}
-
-
-/* At the page end, transform the floating dock into a full-width,
-   expanded footer. It stays at the viewport edge without changing
-   document height, so the bottom detector cannot oscillate. */
-.aiPlannerFooter {
-  position: fixed;
-  z-index: 110;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  width: 100%;
-  max-width: none;
-  min-height: 142px;
-  margin: 0;
-  padding: 22px clamp(24px, 6vw, 100px);
-  grid-template-columns: minmax(190px, 0.55fr) minmax(0, 1.65fr);
-  align-items: center;
-  gap: clamp(20px, 4vw, 64px);
-  border: 1px solid rgba(255, 255, 255, 0.9);
-  border-bottom: 0;
-  border-radius: 26px 26px 0 0;
-  background:
-    radial-gradient(ellipse at 0% 100%, rgba(244, 91, 22, 0.1), transparent 40%),
-    linear-gradient(135deg, rgba(255, 253, 250, 0.99), rgba(244, 239, 230, 0.98));
-  box-shadow: 0 -12px 42px rgba(9, 45, 41, 0.13), inset 0 1px 0 rgba(255, 255, 255, 0.96);
-  transform: none;
-  animation: footerArrive 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-.aiPlannerFooter .aiBrand {
-  display: block;
-  max-height: 110px;
-  padding-right: 20px;
-  border-right: 1px solid rgba(9, 45, 41, 0.14);
-  opacity: 1;
-  transform: translateY(0);
-  pointer-events: auto;
-}
-
-.aiPlannerFooter .aiSuggestions {
-  max-height: 76px;
-  margin-top: 9px;
-  opacity: 1;
-  transform: translateY(0);
-  pointer-events: auto;
-}
-
-:global(:root[data-theme="dark"]) .aiPlannerFooter {
-  background:
-    radial-gradient(ellipse at 0% 100%, rgba(214, 198, 165, 0.11), transparent 43%),
-    linear-gradient(135deg, rgba(20, 30, 46, 0.99), rgba(11, 18, 32, 0.99));
-  border-color: rgba(214, 198, 165, 0.2);
-  box-shadow: 0 -16px 48px rgba(0, 0, 0, 0.38);
-}
-
-@media (min-width: 901px) {
-  .aiPlannerFooter,
-  .aiPlannerStays.aiPlannerFooter,
-  .aiPlannerTrips.aiPlannerFooter,
-  .aiPlannerMaps.aiPlannerFooter {
-    right: 0;
-    left: 0;
-    width: 100%;
-  }
-}
-
-@media (max-width: 760px) {
-  .aiPlannerFooter {
-    min-height: 0;
-    padding: 12px 14px max(12px, env(safe-area-inset-bottom));
-    grid-template-columns: minmax(0, 1fr);
-    gap: 8px;
-    border-radius: 20px 20px 0 0;
-  }
-
-  .aiPlannerFooter .aiBrand {
-    display: none;
-  }
-
-  .aiPlannerFooter .aiSuggestions {
-    max-height: 58px;
-    margin-top: 8px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .aiPlannerFooter {
-    animation: none !important;
-  }
-}
-
-
-/* The dock host reserves the footer's space in normal document flow.
-   The floating assistant never covers page content, and the expanded
-   assistant occupies this same reserved slot at the true page end. */
-.aiDockHost {
-  position: relative;
-  display: flex;
-  width: 100vw;
-  min-height: 0;
-  margin-left: calc(50% - 50vw);
-  align-items: center;
-  justify-content: center;
-  box-sizing: border-box;
-  isolation: isolate;
-}
-
-.aiDockHostFooter {
-  min-height: 184px;
-}
-
-.aiDockHost .aiPlannerFooter {
-  position: relative;
-  inset: auto;
-  left: auto;
-  right: auto;
-  z-index: 1;
-  justify-self: center;
-  width: min(1080px, calc(100vw - 48px));
-  max-width: calc(100vw - 48px);
-  min-height: 0;
-  margin: 0 auto;
-  transform: none;
-  padding: 22px clamp(22px, 4vw, 52px);
-  grid-template-columns: minmax(190px, 0.55fr) minmax(0, 1.65fr);
-  align-items: center;
-  gap: clamp(20px, 3vw, 44px);
-  border: 1px solid rgba(255, 255, 255, 0.9);
-  border-radius: 26px;
-  box-shadow: 0 12px 34px rgba(9, 45, 41, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.96);
-  transform: none;
-  animation: footerArrive 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-.aiDockHost .aiPlannerFooter .aiBrand {
-  display: block;
-  max-height: 110px;
-  padding-right: 20px;
-  border-right: 1px solid rgba(9, 45, 41, 0.14);
-  opacity: 1;
-  transform: translateY(0);
-  pointer-events: auto;
-}
-
-.aiDockHost .aiPlannerFooter .aiSuggestions {
-  max-height: 76px;
-  margin-top: 9px;
-  opacity: 1;
-  transform: translateY(0);
-  pointer-events: auto;
-}
-
-:global(:root[data-theme="dark"]) .aiDockHost .aiPlannerFooter {
-  background:
-    radial-gradient(ellipse at 0% 100%, rgba(214, 198, 165, 0.11), transparent 43%),
-    linear-gradient(135deg, rgba(20, 30, 46, 0.99), rgba(11, 18, 32, 0.99));
-  border-color: rgba(214, 198, 165, 0.2);
-  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.32);
-}
-
-@media (min-width: 901px) {
-  .aiDockHost .aiPlannerFooter,
-  .aiDockHost .aiPlannerStays.aiPlannerFooter,
-  .aiDockHost .aiPlannerTrips.aiPlannerFooter,
-  .aiDockHost .aiPlannerMaps.aiPlannerFooter {
-    right: auto;
-    left: auto;
-    width: min(1080px, calc(100vw - 96px));
-    max-width: calc(100vw - 96px);
-    margin-left: auto;
-    margin-right: auto;
-    transform: none;
-  }
-}
-
-@media (max-width: 760px) {
-  .aiDockHost {
-    min-height: 0;
-    padding: 0;
-  }
-
-  .aiDockHostFooter {
-    min-height: 156px;
-    padding: 8px 0;
-  }
-
-  .aiDockHost .aiPlannerFooter {
-    width: 100%;
-    margin: 0 auto;
-    padding: 12px;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 8px;
-    border-radius: 20px;
-  }
-
-  .aiDockHost .aiPlannerFooter .aiBrand {
-    display: none;
-  }
-
-  .aiDockHost .aiPlannerFooter .aiSuggestions {
-    max-height: 58px;
-    margin-top: 8px;
-  }
-}
-
-
-/* Final desktop alignment override: centre the floating dock in the
-   actual viewport on every page. Do not offset it for sidebar layouts;
-   the dock is a global control, not part of the page content column. */
-@media (min-width: 901px) {
   .aiPlanner,
-  .aiPlanner.aiPlannerStays,
-  .aiPlanner.aiPlannerTrips,
-  .aiPlanner.aiPlannerMaps {
-    left: 50%;
+  .aiPlannerExpanded {
+    inset: auto auto max(14px, env(safe-area-inset-bottom)) 50%;
+    width: calc(100vw - 24px);
+    max-width: calc(100vw - 24px);
+    padding: 6px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    border-radius: 22px;
   }
 
-  .aiPlannerExpanded:not(.aiPlannerFooter),
-  .aiPlanner.aiPlannerStays.aiPlannerExpanded:not(.aiPlannerFooter),
-  .aiPlanner.aiPlannerTrips.aiPlannerExpanded:not(.aiPlannerFooter),
-  .aiPlanner.aiPlannerMaps.aiPlannerExpanded:not(.aiPlannerFooter) {
-    left: 50%;
-  }
-}
-
-
-/* =========================================================
-   GLOBAL DOCK LAYOUT — independent from page rails and grids
-   ========================================================= */
-.aiDockHost {
-  position: relative;
-  display: block;
-  width: 100vw;
-  min-height: 1px;
-  margin-left: calc(50% - 50vw);
-  padding: 0;
-  box-sizing: border-box;
-  isolation: isolate;
-  pointer-events: none;
-}
-
-.aiFooterSentinel {
-  position: absolute;
-  top: 0;
-  left: 50%;
-  width: 1px;
-  height: 1px;
-  pointer-events: none;
-}
-
-.aiDockHost .aiPlanner {
-  pointer-events: auto;
-}
-
-.aiDockHostFooter {
-  display: grid;
-  min-height: 190px;
-  padding: 24px 24px 30px;
-  place-items: center;
-  pointer-events: auto;
-  background: linear-gradient(180deg, transparent, rgba(9, 45, 41, 0.025));
-}
-
-.aiDockHost .aiPlanner.aiPlannerFooter {
-  position: relative !important;
-  inset: auto !important;
-  left: auto !important;
-  right: auto !important;
-  bottom: auto !important;
-  z-index: 1;
-  width: min(1080px, calc(100vw - 48px)) !important;
-  max-width: 1080px;
-  min-height: 0;
-  margin: 0 auto;
-  padding: 22px clamp(22px, 4vw, 52px);
-  grid-template-columns: minmax(190px, .55fr) minmax(0, 1.65fr);
-  align-items: center;
-  gap: clamp(20px, 3vw, 44px);
-  border: 1px solid rgba(255,255,255,.9);
-  border-radius: 26px;
-  transform: none !important;
-  animation: footerArrive 520ms cubic-bezier(.22,1,.36,1) both;
-  pointer-events: auto;
-}
-
-.aiDockHost .aiPlanner.aiPlannerFooter .aiBrand {
-  display: block;
-  max-height: 110px;
-  padding-right: 20px;
-  border-right: 1px solid rgba(9,45,41,.14);
-  opacity: 1;
-  transform: none;
-  pointer-events: auto;
-}
-
-.aiDockHost .aiPlanner.aiPlannerFooter .aiSuggestions {
-  max-height: 76px;
-  margin-top: 9px;
-  opacity: 1;
-  transform: none;
-  pointer-events: auto;
-}
-
-@media (min-width: 761px) {
-  .aiDockHost .aiPlanner:not(.aiPlannerFooter) {
-    left: 50% !important;
-    right: auto !important;
-    width: min(460px, calc(100vw - 48px));
-    transform: translate3d(-50%, 0, 0);
-  }
-
-  .aiDockHost .aiPlanner.aiPlannerExpanded:not(.aiPlannerFooter),
-  .aiDockHost .aiPlanner:not(.aiPlannerFooter):hover,
-  .aiDockHost .aiPlanner:not(.aiPlannerFooter):focus-within {
-    left: 50% !important;
-    width: min(860px, calc(100vw - 48px));
-    transform: translate3d(-50%, 0, 0);
-  }
-}
-
-@media (max-width: 760px) {
-  .aiDockHostFooter {
-    min-height: 156px;
-    padding: 14px 12px max(18px, env(safe-area-inset-bottom));
-  }
-
-  .aiDockHost .aiPlanner.aiPlannerFooter {
-    width: 100% !important;
-    max-width: 100%;
-    padding: 12px;
-    grid-template-columns: minmax(0,1fr);
-    gap: 8px;
-    border-radius: 20px;
-  }
-
-  .aiDockHost .aiPlanner.aiPlannerFooter .aiBrand {
+  .aiBrand {
     display: none;
   }
 
-  .aiDockHost .aiPlanner.aiPlannerFooter .aiSuggestions {
+  .aiForm {
+    min-height: 48px;
+    gap: 8px;
+    padding-left: 9px;
+  }
+
+  .aiForm input {
+    min-height: 40px;
+    font-size: 16px;
+    touch-action: manipulation;
+  }
+
+  .aiPlannerExpanded {
+    padding: 8px;
+    border-radius: 20px;
+  }
+
+  .aiPlannerExpanded .aiSuggestions {
     max-height: 58px;
-    margin-top: 8px;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 3px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .aiDockHost .aiPlanner,
-  .aiDockHost .aiPlannerFooter {
+  .aiPlanner,
+  .aiBrand,
+  .aiForm,
+  .aiToggle,
+  .aiSuggestions,
+  .aiSuggestions a {
     animation: none !important;
     transition: none !important;
   }
-}
 
-/* Stable in-flow assistant: no fixed positioning or scroll-observer toggles. */
-.aiDockHost { position:relative; display:flex; width:100%; min-height:0; margin:0; padding:22px clamp(14px,3vw,42px) 34px; box-sizing:border-box; justify-content:center; align-items:flex-start; isolation:isolate; pointer-events:none; }
-.aiDockHost .aiPlanner { position:relative !important; inset:auto !important; left:auto !important; right:auto !important; bottom:auto !important; z-index:1; width:min(460px,100%) !important; max-width:100%; margin:0 auto; transform:none !important; animation:none !important; pointer-events:auto; transition:width 420ms cubic-bezier(.22,1,.36,1),padding 320ms cubic-bezier(.22,1,.36,1),border-radius 320ms cubic-bezier(.22,1,.36,1),background-color 240ms ease,box-shadow 240ms ease; }
-.aiDockHost .aiPlanner.aiPlannerExpanded { width:min(860px,100%) !important; padding:16px 20px; grid-template-columns:minmax(175px,.58fr) minmax(0,1.7fr); gap:18px; border:1px solid rgba(255,255,255,.84); border-radius:24px; background:radial-gradient(ellipse at 0% 100%,rgba(244,91,22,.1),transparent 43%),linear-gradient(135deg,rgba(255,253,250,.98),rgba(244,239,230,.97)); box-shadow:0 18px 50px rgba(9,45,41,.13),inset 0 1px 0 rgba(255,255,255,.95); }
-.aiDockHost .aiPlanner:not(.aiPlannerExpanded):hover,.aiDockHost .aiPlanner:not(.aiPlannerExpanded):focus-within { width:min(520px,100%) !important; }
-.aiDockHost .aiPlannerExpanded .aiBrand { display:block; max-height:110px; padding-right:16px; border-right:1px solid rgba(9,45,41,.14); opacity:1; transform:translateY(0); pointer-events:auto; }
-.aiDockHost .aiPlannerExpanded .aiSuggestions { max-height:76px; margin-top:9px; opacity:1; transform:none; pointer-events:auto; }
-:global(:root[data-theme="dark"]) .aiDockHost .aiPlanner.aiPlannerExpanded { background:radial-gradient(ellipse at 0% 100%,rgba(214,198,165,.11),transparent 43%),linear-gradient(135deg,rgba(20,30,46,.98),rgba(11,18,32,.98)); border-color:rgba(214,198,165,.2); }
-@media(max-width:760px) { .aiDockHost { padding:14px 12px 24px; } .aiDockHost .aiPlanner,.aiDockHost .aiPlanner.aiPlannerExpanded { width:100% !important; max-width:100%; padding:7px; grid-template-columns:minmax(0,1fr); gap:8px; border-radius:20px; } .aiDockHost .aiPlannerExpanded .aiBrand { display:none; } .aiDockHost .aiPlannerExpanded .aiSuggestions { max-height:58px; margin-top:8px; flex-wrap:nowrap; overflow-x:auto; } }
-@media(prefers-reduced-motion:reduce) { .aiDockHost .aiPlanner,.aiDockHost .aiPlanner * { animation:none !important; transition:none !important; } }
-
-
-/* Stable AI dock interaction: expand only on an explicit click. Hover and
-   input focus must not resize the dock underneath the pointer/caret, which
-   caused the apparent flicker and repeated layout shifts. */
-.aiDockHost .aiPlanner:not(.aiPlannerExpanded):hover,
-.aiDockHost .aiPlanner:not(.aiPlannerExpanded):focus-within {
-  width: min(460px, 100%) !important;
-}
-
-.aiDockHost .aiPlanner:not(.aiPlannerExpanded):not(:hover):not(:focus-within) .aiBrand,
-.aiDockHost .aiPlanner:not(.aiPlannerExpanded):focus-within .aiBrand {
-  max-height: 0;
-  padding: 0;
-  border: 0;
-  opacity: 0;
-  transform: translateY(6px);
-  pointer-events: none;
-}
-
-.aiDockHost .aiPlanner:not(.aiPlannerExpanded) .aiSuggestions {
-  max-height: 0;
-  margin-top: 0;
-  opacity: 0;
-  transform: translateY(-4px);
-  pointer-events: none;
-}
-
-.aiDockHost .aiPlanner {
-  will-change: width;
-  backface-visibility: hidden;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .aiDockHost .aiPlanner {
+  .aiPlanner {
     will-change: auto;
-  }
-}
-
-
-/* Corrected global assistant placement: keep it fixed to the viewport,
-   horizontally centred and reachable while scrolling every page. */
-.aiDockHost {
-  position: static !important;
-  display: block !important;
-  width: 0 !important;
-  height: 0 !important;
-  min-height: 0 !important;
-  margin: 0 !important;
-  padding: 0 !important;
-  overflow: visible !important;
-  pointer-events: none !important;
-}
-
-.aiDockHost .aiPlanner,
-.aiDockHost .aiPlanner.aiPlannerExpanded {
-  position: fixed !important;
-  z-index: 1000 !important;
-  top: auto !important;
-  right: auto !important;
-  bottom: max(18px, env(safe-area-inset-bottom)) !important;
-  left: 50% !important;
-  width: min(460px, calc(100vw - 40px)) !important;
-  max-width: calc(100vw - 40px) !important;
-  margin: 0 !important;
-  transform: translate3d(-50%, 0, 0) !important;
-  pointer-events: auto !important;
-}
-
-.aiDockHost .aiPlanner.aiPlannerExpanded {
-  width: min(860px, calc(100vw - 48px)) !important;
-}
-
-.aiDockHost .aiPlanner:not(.aiPlannerExpanded):hover,
-.aiDockHost .aiPlanner:not(.aiPlannerExpanded):focus-within {
-  width: min(460px, calc(100vw - 40px)) !important;
-}
-
-@media (max-width: 760px) {
-  .aiDockHost .aiPlanner,
-  .aiDockHost .aiPlanner.aiPlannerExpanded {
-    bottom: max(16px, env(safe-area-inset-bottom)) !important;
-    width: calc(100vw - 24px) !important;
-    max-width: calc(100vw - 24px) !important;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .aiDockHost .aiPlanner {
-    transition: none !important;
   }
 }
