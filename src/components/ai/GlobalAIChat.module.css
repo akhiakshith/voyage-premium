@@ -680,3 +680,99 @@
     animation: none !important;
   }
 }
+
+
+/* The dock host reserves the footer's space in normal document flow.
+   The floating assistant never covers page content, and the expanded
+   assistant occupies this same reserved slot at the true page end. */
+.aiDockHost {
+  position: relative;
+  display: flex;
+  width: 100%;
+  min-height: 184px;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  isolation: isolate;
+}
+
+.aiDockHost .aiPlannerFooter {
+  position: relative;
+  inset: auto;
+  z-index: 1;
+  width: min(1080px, 100%);
+  max-width: 100%;
+  min-height: 0;
+  margin: 0 auto;
+  padding: 22px clamp(22px, 4vw, 52px);
+  grid-template-columns: minmax(190px, 0.55fr) minmax(0, 1.65fr);
+  align-items: center;
+  gap: clamp(20px, 3vw, 44px);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  border-radius: 26px;
+  box-shadow: 0 12px 34px rgba(9, 45, 41, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.96);
+  transform: none;
+  animation: footerArrive 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.aiDockHost .aiPlannerFooter .aiBrand {
+  display: block;
+  max-height: 110px;
+  padding-right: 20px;
+  border-right: 1px solid rgba(9, 45, 41, 0.14);
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+.aiDockHost .aiPlannerFooter .aiSuggestions {
+  max-height: 76px;
+  margin-top: 9px;
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+:global(:root[data-theme="dark"]) .aiDockHost .aiPlannerFooter {
+  background:
+    radial-gradient(ellipse at 0% 100%, rgba(214, 198, 165, 0.11), transparent 43%),
+    linear-gradient(135deg, rgba(20, 30, 46, 0.99), rgba(11, 18, 32, 0.99));
+  border-color: rgba(214, 198, 165, 0.2);
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.32);
+}
+
+@media (min-width: 901px) {
+  .aiDockHost .aiPlannerFooter,
+  .aiDockHost .aiPlannerStays.aiPlannerFooter,
+  .aiDockHost .aiPlannerTrips.aiPlannerFooter,
+  .aiDockHost .aiPlannerMaps.aiPlannerFooter {
+    right: auto;
+    left: auto;
+    width: min(1080px, 100%);
+  }
+}
+
+@media (max-width: 760px) {
+  .aiDockHost {
+    min-height: 156px;
+    padding: 8px 0;
+  }
+
+  .aiDockHost .aiPlannerFooter {
+    width: 100%;
+    margin: 0 auto;
+    padding: 12px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    border-radius: 20px;
+  }
+
+  .aiDockHost .aiPlannerFooter .aiBrand {
+    display: none;
+  }
+
+  .aiDockHost .aiPlannerFooter .aiSuggestions {
+    max-height: 58px;
+    margin-top: 8px;
+  }
+}
