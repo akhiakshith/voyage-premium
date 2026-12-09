@@ -5,6 +5,22 @@
 
 .homeShell {
   min-height: 100svh;
+  opacity: 1;
+  transform: none;
+}
+
+.homeShellBehindIntro {
+  opacity: 0;
+  transform: translate3d(0, 14px, 0) scale(.995);
+}
+
+.dashboardRevealing {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+  transition:
+    opacity 1180ms cubic-bezier(.2,.7,.2,1),
+    transform 1380ms cubic-bezier(.2,.7,.2,1);
+  will-change: opacity, transform;
 }
 
 :global(html[data-voyage-intro-seen="true"]) .intro {
@@ -19,7 +35,7 @@
   isolation: isolate;
   background: #071b19;
   opacity: 1;
-  transition: opacity 900ms cubic-bezier(.22, .61, .36, 1);
+  transition: opacity 1280ms cubic-bezier(.2,.7,.2,1);
 }
 
 .introExiting {
@@ -27,7 +43,7 @@
   pointer-events: none;
 }
 
-.introVideo {
+ .introVideo {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -36,6 +52,12 @@
   object-fit: cover;
   object-position: center;
   background: #071b19;
+  transform: scale(1.015);
+  transition: transform 1600ms cubic-bezier(.2,.7,.2,1);
+}
+
+.introExiting .introVideo {
+  transform: scale(1.09);
 }
 
 .videoVignette {
@@ -91,6 +113,21 @@
 
 @media (prefers-reduced-motion: reduce) {
   .intro {
+    transition-duration: 1ms;
+  }
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+  .homeShellBehindIntro,
+  .dashboardRevealing {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  .intro,
+  .introVideo {
     transition-duration: 1ms;
   }
 }
