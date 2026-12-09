@@ -2,25 +2,12 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import styles from "./GlobalAIChat.module.css";
 
-const routesWithoutAssistant = [
-  "/plan",
-  "/settings",
-  "/login",
-  "/onboarding",
-  "/profile",
-  "/wallet",
-  "/notifications",
-  "/collaborators",
-  "/saved",
-  "/help",
-  "/terms",
-  "/privacy",
-];
+const routesWithoutAssistant = ["/login", "/onboarding"];
 
 function isHiddenRoute(pathname: string) {
   return routesWithoutAssistant.some(
@@ -33,49 +20,42 @@ export default function GlobalAIChat() {
 
   if (isHiddenRoute(pathname)) return null;
 
-  // Keyed by pathname so the dock collapses again after each navigation.
-  return <AssistantDock key={pathname} page={pathname === "/stays" ? "stays" : pathname === "/trips" ? "trips" : pathname === "/maps" ? "maps" : "default"} />;
+  // Keep one dock instance across route changes so its layout and state
+  // do not remount or flicker while navigating between pages.
+  return <AssistantDock />;
 }
 
 function AssistantDock({ page }: { page: "stays" | "trips" | "maps" | "default" }) {
   const [expanded, setExpanded] = useState(false);
   const [atPageBottom, setAtPageBottom] = useState(false);
+  const footerSentinelRef = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
-    let frame = 0;
-    const updatePagePosition = () => {
-      window.cancelAnimationFrame(frame);
-      frame = window.requestAnimationFrame(() => {
-        const root = document.documentElement;
-        const distanceToBottom = root.scrollHeight - (window.scrollY + window.innerHeight);
-        setAtPageBottom(distanceToBottom <= 240);
-      });
-    };
+    const sentinel = footerSentinelRef.current;
+    if (!sentinel) return;
 
-    updatePagePosition();
-    window.addEventListener("scroll", updatePagePosition, { passive: true });
-    window.addEventListener("resize", updatePagePosition);
-    const resizeObserver = new ResizeObserver(updatePagePosition);
-    resizeObserver.observe(document.documentElement);
-    if (document.body) resizeObserver.observe(document.body);
-    const mutationObserver = new MutationObserver(updatePagePosition);
-    mutationObserver.observe(document.body, { childList: true, subtree: true });
-    return () => {
-      window.cancelAnimationFrame(frame);
-      window.removeEventListener("scroll", updatePagePosition);
-      window.removeEventListener("resize", updatePagePosition);
-      resizeObserver.disconnect();
-      mutationObserver.disconnect();
-    };
+    const observer = new IntersectionObserver(
+      ([entry]) => setAtPageBottom(entry.isIntersecting),
+      {
+        root: null,
+        rootMargin: "0px 0px 36px 0px",
+        threshold: 0,
+      },
+    );
+
+    observer.observe(sentinel);
+    return () => observer.disconnect();
   }, []);
 
-  const pageClass = page === "stays" ? styles.aiPlannerStays : page === "trips" ? styles.aiPlannerTrips : page === "maps" ? styles.aiPlannerMaps : "";
-  const className = [styles.aiPlanner, pageClass, expanded ? styles.aiPlannerExpanded : "", atPageBottom ? styles.aiPlannerFooter : ""]
-    .filter(Boolean)
-    .join(" ");
+  const className = [
+    styles.aiPlanner,
+    expanded ? styles.aiPlannerExpanded : "",
+    atPageBottom ? styles.aiPlannerFooter : "",
+  ].filter(Boolean).join(" ");
 
   return (
     <div className={`${styles.aiDockHost} ${atPageBottom ? styles.aiDockHostFooter : ""}`}>
+      <span ref={footerSentinelRef} className={styles.aiFooterSentinel} aria-hidden="true" />
       <section className={className} aria-label="VOYAGE AI travel assistant">
       <div className={styles.aiBrand}>
         <p>VOYAGE AI</p>
