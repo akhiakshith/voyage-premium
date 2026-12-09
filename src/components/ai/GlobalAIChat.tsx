@@ -68,7 +68,8 @@ function AssistantDock({ page }: { page: "stays" | "trips" | "maps" | "default" 
     .join(" ");
 
   return (
-    <section className={className} aria-label="VOYAGE AI travel assistant">
+    <div className={styles.aiDockHost}>
+      <section className={className} aria-label="VOYAGE AI travel assistant">
       <div className={styles.aiBrand}>
         <p>VOYAGE AI</p>
         <h2>
@@ -109,6 +110,7 @@ function AssistantDock({ page }: { page: "stays" | "trips" | "maps" | "default" 
           <Link href="/plan?q=Island%20escape%20for%205%20people">♧ &nbsp; Island escape for 5 people</Link>
         </div>
       </div>
-    </section>
+      </section>
+    </div>
   );
 }
