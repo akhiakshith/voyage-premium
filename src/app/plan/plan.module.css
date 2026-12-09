@@ -488,10 +488,9 @@
   align-self: start;
   min-width: 0;
   max-height: calc(100svh - var(--voyage-header-height, 76px) - 36px);
-  overflow-x: hidden;
-  overflow-y: auto;
+  height: max-content;
+  overflow: visible;
   overscroll-behavior: contain;
-  scrollbar-width: thin;
 }
 
 /* Medium desktop: retain the fixed planning rail and move the
