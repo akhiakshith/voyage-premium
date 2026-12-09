@@ -7,6 +7,10 @@
   min-height: 100svh;
 }
 
+:global(html[data-voyage-intro-seen="true"]) .intro {
+  display: none;
+}
+
 .intro {
   position: fixed;
   z-index: 1000;
@@ -71,25 +75,6 @@
 .skipButton:hover {
   background: rgba(8, 20, 18, .55);
   border-color: rgba(255, 255, 255, .75);
-}
-
-.replayButton {
-  position: fixed;
-  z-index: 80;
-  right: 22px;
-  bottom: 22px;
-  border: 1px solid rgba(9, 45, 41, .22);
-  border-radius: 999px;
-  padding: 10px 15px;
-  color: #092d29;
-  background: rgba(244, 239, 230, .94);
-  font-family: inherit;
-  font-size: 12px;
-  font-weight: 500;
-  line-height: 1;
-  cursor: pointer;
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
 }
 
 @media (max-width: 700px) {
