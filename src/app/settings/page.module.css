@@ -52,21 +52,27 @@
 }
 
 .sidebar {
-  position: sticky;
+  /* Fixed to the viewport; the grid's first column remains reserved. */
+  position: fixed;
+  z-index: 30;
   top: calc(var(--voyage-header-height, 76px) + 18px);
+  bottom: 18px;
+  left: max(20px, 3.8vw);
+  width: 210px;
   grid-column: 1;
   grid-row: 1 / span 5;
   align-self: start;
   display: flex;
-  max-height: calc(100svh - 36px);
+  max-height: none;
   flex-direction: column;
   gap: 8px;
   padding: 20px 13px;
+  box-sizing: border-box;
+  overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
 }
-
 .sidebarLabel {
   padding: 5px 10px 10px;
   color: var(--text-muted);
@@ -84,7 +90,7 @@
   border-radius: 13px;
   color: var(--text-secondary);
   font-size: 13px;
-  transition: background 180ms ease, color 180ms ease, border-color 180ms ease;
+  transition: background 260ms cubic-bezier(.2,.75,.25,1), color 260ms cubic-bezier(.2,.75,.25,1), border-color 260ms cubic-bezier(.2,.75,.25,1), transform 260ms cubic-bezier(.2,.75,.25,1);
 }
 
 .sidebarLink span {
@@ -153,7 +159,7 @@
   color: var(--text-primary);
   text-align: left;
   cursor: pointer;
-  transition: transform 200ms ease, border-color 200ms ease, box-shadow 200ms ease;
+  transition: transform 320ms cubic-bezier(.2,.75,.25,1), border-color 320ms cubic-bezier(.2,.75,.25,1), box-shadow 320ms cubic-bezier(.2,.75,.25,1);
 }
 
 .themeOption:hover {
@@ -294,6 +300,9 @@
 
   .sidebar {
     position: static;
+    left: auto;
+    bottom: auto;
+    width: auto;
     grid-row: auto;
     max-height: none;
     flex-direction: row;
