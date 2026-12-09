@@ -1097,16 +1097,6 @@
   }
 }
 
-/* As the shared assistant becomes the page footer, keep the Explore rail
-   above it and temporarily tuck the promo panel away so nothing overlaps. */
-:global(body:has([class*="aiPlannerFooter"])) .sidebar {
-  bottom: 158px;
-}
-
-:global(body:has([class*="aiPlannerFooter"])) .sidebarFeature {
-  display: none;
-}
-
 
 /* =========================================
    MIDNIGHT LUXURY — EXPLORE
