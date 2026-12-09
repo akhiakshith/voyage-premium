@@ -517,3 +517,21 @@
   background: #26344A;
   color: #EDE6D6;
 }
+
+/* Keep the floating AI dock centred in the usable content area,
+   not over the fixed left navigation rails on desktop. */
+@media (min-width: 901px) {
+  .aiPlanner {
+    left: calc(50% + 125px);
+    width: min(460px, calc(100vw - 340px));
+  }
+
+  .aiPlannerExpanded:not(.aiPlannerFooter) {
+    width: min(720px, calc(100vw - 340px));
+  }
+
+  .aiPlannerFooter {
+    left: calc(50% + 125px);
+    width: min(460px, calc(100vw - 340px));
+  }
+}
