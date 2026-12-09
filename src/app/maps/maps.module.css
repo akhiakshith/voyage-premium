@@ -1378,3 +1378,29 @@
     grid-row: auto;
   }
 }
+
+
+/* Match the Maps navigation card to the Stays and Trips side panels:
+   ivory elevated surface, rounded border, content-sized height, no divider rail. */
+@media (min-width: 901px) {
+  .sidebar {
+    top: calc(var(--voyage-header-height, 76px) + 18px);
+    bottom: auto;
+    height: max-content;
+    min-height: 0;
+    max-height: calc(100svh - var(--voyage-header-height, 76px) - 36px);
+    padding: 20px 14px;
+    border: 1px solid var(--border-subtle, #e4e0d7);
+    border-radius: 22px;
+    background: var(--surface-elevated, #fffdfa);
+    box-shadow: 0 10px 28px rgba(49, 39, 26, 0.045);
+  }
+
+  .sidebarIntro {
+    padding: 0 8px 15px;
+  }
+
+  .sidebarNote {
+    margin-top: 16px;
+  }
+}
