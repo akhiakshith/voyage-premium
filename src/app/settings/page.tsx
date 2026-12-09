@@ -48,16 +48,26 @@ export default function SettingsPage() {
         <div className={styles.content}>
           <aside className={styles.sidebar}>
             <span className={styles.sidebarLabel}>PREFERENCES</span>
-            <a className={styles.sidebarLink} href="#appearance" aria-current="page">
-              <span>◐</span> Appearance
-            </a>
-            <a className={styles.sidebarLink} href="#account">
+            <a className={styles.sidebarLink} href="#account" aria-current="page">
               <span>○</span> Account
+            </a>
+            <a className={styles.sidebarLink} href="#appearance">
+              <span>◐</span> Appearance
             </a>
             <a className={styles.sidebarLink} href="#notifications">
               <span>♧</span> Notifications
             </a>
           </aside>
+
+          <section className={styles.secondaryPanel} id="account">
+            <div>
+              <p className={styles.eyebrow}>PROFILE</p>
+              <h2>Account</h2>
+              <p>Manage your personal details, travel preferences and account access.</p>
+              <Link className={styles.settingsJump} href="/profile">Open profile ↗</Link>
+            </div>
+            <Link className={styles.settingsJump} href="/wallet">Travel wallet ↗</Link>
+          </section>
 
           <section className={styles.panel} id="appearance">
             <div className={styles.sectionHeader}>
@@ -108,16 +118,6 @@ export default function SettingsPage() {
               <span>✦</span>
               Your choice is saved automatically and will be used across VOYAGE.
             </div>
-          </section>
-
-          <section className={styles.secondaryPanel} id="account">
-            <div>
-              <p className={styles.eyebrow}>PROFILE</p>
-              <h2>Account</h2>
-              <p>Manage your personal details, travel preferences and account access.</p>
-              <Link className={styles.settingsJump} href="/profile">Open profile ↗</Link>
-            </div>
-            <Link className={styles.settingsJump} href="/wallet">Travel wallet ↗</Link>
           </section>
 
           <section className={styles.secondaryPanel} id="notifications">
