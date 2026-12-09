@@ -38,13 +38,14 @@
   }
 }
 
-/* Keep the end of every page clear of the fixed AI dock. */
+/* The AI assistant owns a reserved in-flow slot at the end of main,
+   so no extra bottom padding or content-obscuring overlay is required. */
 .main {
-  padding-bottom: 160px;
+  padding-bottom: 28px;
 }
 
 @media (max-width: 900px) {
   .main {
-    padding-bottom: 170px;
+    padding-bottom: 20px;
   }
 }
