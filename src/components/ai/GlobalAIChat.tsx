@@ -23,7 +23,7 @@ function AssistantDock() {
         <div className={styles.aiInputArea}>
           <form action="/plan" method="get" className={styles.aiForm}>
             <button type="button" className={styles.aiToggle} onClick={() => setExpanded((v) => !v)} aria-label={expanded ? "Minimise VOYAGE AI" : "Expand VOYAGE AI"} aria-expanded={expanded}>✧</button>
-            <input type="search" name="q" placeholder="Tell us where, when and how you want to travel…" aria-label="Describe your travel plans" />
+            <input type="search" name="q" placeholder="Tell us where, when and how you want to travel…" aria-label="Describe your travel plans" onFocus={() => setExpanded(true)} />
             <button type="submit" aria-label="Start planning">→</button>
           </form>
           <div className={styles.aiSuggestions}>
