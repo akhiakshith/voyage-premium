@@ -246,14 +246,11 @@
     overflow-y: auto;
     overscroll-behavior: contain;
     scrollbar-width: thin;
+    padding: 20px 13px;
     border: 1px solid var(--trip-line);
     border-radius: 22px;
     background: var(--surface-elevated, #fffdfa);
     box-shadow: 0 10px 28px rgba(49, 39, 26, 0.045);
-    padding: 20px 13px;
-    border: 1px solid var(--trip-line);
-    border-radius: 20px;
-    background: var(--surface-elevated, #fffdfa);
   }
 
   .contentGrid {
