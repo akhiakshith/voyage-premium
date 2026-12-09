@@ -48,7 +48,7 @@ function AssistantDock({ page }: { page: "stays" | "trips" | "maps" | "default" 
       frame = window.requestAnimationFrame(() => {
         const root = document.documentElement;
         const distanceToBottom = root.scrollHeight - (window.scrollY + window.innerHeight);
-        setAtPageBottom(distanceToBottom > 56 ? distanceToBottom <= 56 : false);
+        setAtPageBottom(distanceToBottom <= 56);
       });
     };
 
