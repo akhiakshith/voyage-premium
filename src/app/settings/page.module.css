@@ -53,7 +53,9 @@
 
 .sidebar {
   position: sticky;
-  top: 18px;
+  top: calc(var(--voyage-header-height, 76px) + 18px);
+  grid-column: 1;
+  grid-row: 1 / span 4;
   align-self: start;
   display: flex;
   max-height: calc(100svh - 36px);
@@ -292,6 +294,7 @@
 
   .sidebar {
     position: static;
+    grid-row: auto;
     max-height: none;
     flex-direction: row;
     overflow-x: auto;
@@ -324,13 +327,12 @@
     flex-direction: column;
   }
 }
-/* Sticky preference navigation remains below the shared global header. */
+/* Sticky preference navigation spans every settings section so it
+   remains pinned for the full length of the page. */
 @media (min-width: 761px) {
   .sidebar {
-    position: sticky;
-    top: 94px;
-    max-height: calc(100svh - 110px);
-    align-self: start;
+    top: calc(var(--voyage-header-height, 76px) + 18px);
+    max-height: calc(100svh - var(--voyage-header-height, 76px) - 36px);
   }
 }
 
