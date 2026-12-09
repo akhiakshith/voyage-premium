@@ -568,3 +568,16 @@
     max-height: min(42svh, 240px);
   }
 }
+
+
+/* Page-specific content-centre alignment. The dock uses translateX(-50%),
+   so these offsets locate its centre in each page's actual content column. */
+@media (min-width: 901px) {
+  .aiPlannerTrips {
+    left: calc(50% + 78px);
+  }
+
+  .aiPlannerMaps {
+    left: calc(50% + 109px);
+  }
+}
