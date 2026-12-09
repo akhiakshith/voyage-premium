@@ -51,11 +51,17 @@ export default function SettingsPage() {
             <a className={styles.sidebarLink} href="#account" aria-current="page">
               <span>○</span> Account
             </a>
+            <a className={styles.sidebarLink} href="#notifications">
+              <span>♧</span> Notifications
+            </a>
+            <a className={styles.sidebarLink} href="#other">
+              <span>◇</span> Other things
+            </a>
             <a className={styles.sidebarLink} href="#appearance">
               <span>◐</span> Appearance
             </a>
-            <a className={styles.sidebarLink} href="#notifications">
-              <span>♧</span> Notifications
+            <a className={styles.sidebarLink} href="#help">
+              <span>?</span> FAQ / Contact us
             </a>
           </aside>
 
@@ -67,6 +73,31 @@ export default function SettingsPage() {
               <Link className={styles.settingsJump} href="/profile">Open profile ↗</Link>
             </div>
             <Link className={styles.settingsJump} href="/wallet">Travel wallet ↗</Link>
+          </section>
+
+          <section className={styles.secondaryPanel} id="notifications">
+            <div>
+              <p className={styles.eyebrow}>UPDATES</p>
+              <h2>Notifications</h2>
+              <p>Review trip reminders, planning updates and product notices.</p>
+              <Link className={styles.settingsJump} href="/notifications">Open notification centre ↗</Link>
+            </div>
+            <Link className={styles.settingsJump} href="/collaborators">Shared trips ↗</Link>
+          </section>
+
+          <section className={styles.accountLinksPanel} id="other" aria-label="Other settings and travel spaces">
+            <div>
+              <p className={styles.eyebrow}>YOUR TRAVEL SPACE</p>
+              <h2>Other things</h2>
+              <p>Open your saved collection, shared journeys or support centre.</p>
+            </div>
+            <div className={styles.accountLinks}>
+              <Link className={styles.settingsJump} href="/saved">Saved places ↗</Link>
+              <Link className={styles.settingsJump} href="/collaborators">Shared trips ↗</Link>
+              <Link className={styles.settingsJump} href="/help">Help & support ↗</Link>
+              <Link className={styles.settingsJump} href="/login">Sign in / create account ↗</Link>
+              <Link className={styles.settingsJump} href="/onboarding">Travel preferences ↗</Link>
+            </div>
           </section>
 
           <section className={styles.panel} id="appearance">
@@ -120,28 +151,12 @@ export default function SettingsPage() {
             </div>
           </section>
 
-          <section className={styles.secondaryPanel} id="notifications">
+          <section className={styles.secondaryPanel} id="help">
             <div>
-              <p className={styles.eyebrow}>UPDATES</p>
-              <h2>Notifications</h2>
-              <p>Review trip reminders, planning updates and product notices.</p>
-              <Link className={styles.settingsJump} href="/notifications">Open notification centre ↗</Link>
-            </div>
-            <Link className={styles.settingsJump} href="/collaborators">Shared trips ↗</Link>
-          </section>
-
-          <section className={styles.accountLinksPanel} aria-label="More account spaces">
-            <div>
-              <p className={styles.eyebrow}>YOUR TRAVEL SPACE</p>
-              <h2>Everything in one place</h2>
-              <p>Open your saved collection, shared journeys or support centre.</p>
-            </div>
-            <div className={styles.accountLinks}>
-              <Link className={styles.settingsJump} href="/saved">Saved places ↗</Link>
-              <Link className={styles.settingsJump} href="/collaborators">Shared trips ↗</Link>
-              <Link className={styles.settingsJump} href="/help">Help & support ↗</Link>
-              <Link className={styles.settingsJump} href="/login">Sign in / create account ↗</Link>
-              <Link className={styles.settingsJump} href="/onboarding">Travel preferences ↗</Link>
+              <p className={styles.eyebrow}>WE’RE HERE TO HELP</p>
+              <h2>FAQ & Contact us</h2>
+              <p>Find answers to common questions or reach the VOYAGE support centre.</p>
+              <Link className={styles.settingsJump} href="/help">Visit help & support ↗</Link>
             </div>
           </section>
         </div>
