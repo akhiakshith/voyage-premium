@@ -203,12 +203,6 @@ export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
             ))}
           </nav>
 
-          <Link href="/explore" className={styles.sidebarPromo} aria-label="Explore destinations and turn ideas into itineraries">
-            <span className={styles.sidebarPromoEyebrow}>VOYAGE INSPIRATION</span>
-            <strong>Turn ideas<br /><em>into itineraries.</em></strong>
-            <span className={styles.sidebarPromoCopy}>From a weekend escape to a multi-country journey, start with a little inspiration.</span>
-            <span className={styles.sidebarPromoAction}>Explore destinations <span aria-hidden="true">→</span></span>
-          </Link>
         </aside>
 
         <div className={styles.mainColumn}>
