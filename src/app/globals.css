@@ -121,10 +121,14 @@
   --text-eyebrow: 10px;
 
   /* Motion */
-  --motion-fast: 160ms;
-  --motion-normal: 240ms;
-  --motion-slow: 420ms;
+  --motion-fast: 180ms;
+  --motion-normal: 280ms;
+  --motion-slow: 520ms;
+  --motion-page: 680ms;
   --motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --motion-ease-soft: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --motion-distance-sm: 6px;
+  --motion-distance-md: 14px;
 }
 
 /* =========================================
@@ -212,9 +216,6 @@ html {
   color: var(--text-primary);
   font-family: var(--font-interface);
 
-  transition:
-    background-color 240ms ease,
-    color 240ms ease;
 }
 
 body {
@@ -231,9 +232,6 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 
-  transition:
-    background-color 240ms ease,
-    color 240ms ease;
 }
 
 button,
@@ -426,4 +424,157 @@ body:has([class*="studio"]) {
 
 :root[data-theme="dark"] :focus-visible {
   outline-color: #D6C6A5;
+}
+
+/* =========================================
+   GLOBAL MOTION SYSTEM
+   Cinematic, controlled and flicker-conscious
+   ========================================= */
+
+/*
+ * Motion is opt-in for larger content reveals. Avoid animating layout
+ * properties (width, height, top, left) and avoid opacity loops.
+ */
+.voyage-motion {
+  transition:
+    transform var(--motion-normal) var(--motion-ease),
+    opacity var(--motion-normal) var(--motion-ease),
+    background-color var(--motion-normal) var(--motion-ease),
+    border-color var(--motion-normal) var(--motion-ease),
+    box-shadow var(--motion-normal) var(--motion-ease),
+    color var(--motion-fast) ease;
+  backface-visibility: hidden;
+}
+
+.voyage-motion-lift {
+  transition:
+    transform var(--motion-normal) var(--motion-ease),
+    box-shadow var(--motion-normal) var(--motion-ease),
+    border-color var(--motion-normal) var(--motion-ease);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .voyage-motion-lift:hover {
+    transform: translate3d(0, -3px, 0);
+  }
+}
+
+.voyage-motion-press {
+  transition: transform var(--motion-fast) var(--motion-ease);
+}
+
+.voyage-motion-press:active {
+  transform: scale(0.985);
+}
+
+.voyage-motion-image {
+  overflow: hidden;
+}
+
+.voyage-motion-image img {
+  transition: transform 700ms var(--motion-ease);
+  backface-visibility: hidden;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .voyage-motion-image:hover img {
+    transform: scale(1.035);
+  }
+}
+
+/* Reusable entrance primitives; apply to stable, already-sized elements. */
+@keyframes voyage-enter-up {
+  from {
+    opacity: 0;
+    transform: translate3d(0, var(--motion-distance-md), 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes voyage-enter-soft {
+  from {
+    opacity: 0;
+    transform: scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.voyage-enter {
+  animation: voyage-enter-up var(--motion-page) var(--motion-ease) both;
+}
+
+.voyage-enter-soft {
+  animation: voyage-enter-soft var(--motion-page) var(--motion-ease) both;
+}
+
+.voyage-delay-1 { animation-delay: 70ms; }
+.voyage-delay-2 { animation-delay: 140ms; }
+.voyage-delay-3 { animation-delay: 210ms; }
+
+/* Shared micro-interactions without changing component geometry. */
+button,
+a,
+[role="button"] {
+  transition:
+    color var(--motion-fast) ease,
+    background-color var(--motion-fast) ease,
+    border-color var(--motion-fast) ease,
+    box-shadow var(--motion-normal) var(--motion-ease),
+    transform var(--motion-fast) var(--motion-ease);
+}
+
+button:focus-visible,
+a:focus-visible,
+[role="button"]:focus-visible {
+  scroll-margin-block: 1rem;
+}
+
+/* Keep media boxes stable while assets decode; never fade the whole page. */
+img,
+video {
+  backface-visibility: hidden;
+}
+
+/* Avoid accidental horizontal movement during cinematic transitions. */
+html,
+body {
+  overflow-x: clip;
+}
+
+/* Native smooth scrolling only for explicit in-page navigation. */
+html:focus-within {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:focus-within {
+    scroll-behavior: auto;
+  }
+
+  .voyage-motion,
+  .voyage-motion-lift,
+  .voyage-motion-press,
+  .voyage-motion-image img,
+  button,
+  a,
+  [role="button"] {
+    transition: none !important;
+  }
+
+  .voyage-enter,
+  .voyage-enter-soft {
+    animation: none !important;
+  }
+
+  .voyage-motion-lift:hover,
+  .voyage-motion-press:active,
+  .voyage-motion-image:hover img {
+    transform: none !important;
+  }
 }
