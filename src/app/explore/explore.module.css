@@ -1223,3 +1223,77 @@
 :global(:root[data-theme="dark"]) .destinationArrow {
   border-color: rgba(214,198,165,.5);
 }
+
+/* Keep the Explore AI promo visible within the pinned rail while the
+   destination column scrolls. Compact the rail so its complete contents
+   fit in the available viewport instead of hiding the promo below an
+   internally scrollable sidebar. */
+@media (min-width: 901px) {
+  .sidebar {
+    width: 224px;
+    padding: 18px 13px 14px;
+    gap: 10px;
+  }
+
+  .sidebarHeading {
+    padding: 4px 10px 12px;
+  }
+
+  .sidebarHeading h1 {
+    font-size: clamp(38px, 3.4vw, 50px);
+  }
+
+  .sideNavigation {
+    gap: 4px;
+  }
+
+  .sideItem {
+    min-height: 40px;
+    padding-inline: 11px;
+    gap: 11px;
+    font-size: 12px;
+  }
+
+  .sidebarFeature {
+    flex: 0 0 218px;
+    min-height: 218px;
+    margin-top: 10px;
+  }
+
+  .sidebarFeatureContent {
+    padding: 17px 14px;
+  }
+
+  .sidebarFeatureContent h3 {
+    font-size: 23px;
+  }
+
+  .sidebarFeatureContent p {
+    margin-bottom: 11px;
+    font-size: 11px;
+  }
+
+  .mainContent {
+    margin-left: 244px;
+  }
+}
+
+@media (min-width: 901px) and (max-width: 1250px) {
+  .sidebar {
+    width: 194px;
+  }
+
+  .mainContent {
+    margin-left: 214px;
+  }
+
+  .sidebarFeature {
+    flex-basis: 194px;
+    min-height: 194px;
+  }
+}
+
+/* Never remove the promotional panel when the global assistant is present. */
+:global(body:has([class*="aiPlannerFooter"])) .sidebarFeature {
+  display: flex;
+}
