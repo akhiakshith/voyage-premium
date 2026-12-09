@@ -176,6 +176,16 @@ export default function AuthExperience({
         aria-label="VOYAGE authentication"
         onMouseDown={(event) => event.stopPropagation()}
       >
+        {modal && (
+          <button
+            type="button"
+            className={styles.close}
+            onClick={onClose}
+            aria-label="Close authentication"
+          >
+            ×
+          </button>
+        )}
         <aside className={styles.visual}>
           <Link href="/" className={styles.brand}>VOYAGE</Link>
 
@@ -199,16 +209,7 @@ export default function AuthExperience({
         </aside>
 
         <section className={styles.formSide}>
-          {modal ? (
-            <button
-              type="button"
-              className={styles.close}
-              onClick={onClose}
-              aria-label="Close authentication"
-            >
-              ×
-            </button>
-          ) : (
+          {!modal && (
             <Link href="/" className={styles.close} aria-label="Close and return home">
               ×
             </Link>
