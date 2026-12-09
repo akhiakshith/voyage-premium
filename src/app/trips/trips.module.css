@@ -512,3 +512,21 @@
     font-size: 13px;
   }
 }
+
+
+/* Let the Trips navigation card wrap its content instead of filling the
+   entire viewport height with an empty ivory/white area. */
+@media (min-width: 901px) {
+  .leftRail {
+    top: calc(var(--voyage-header-height, 76px) + 18px);
+    bottom: auto;
+    height: max-content;
+    max-height: calc(100svh - var(--voyage-header-height, 76px) - 36px);
+    padding-block: 18px;
+    gap: 20px;
+    overflow-y: auto;
+    border: 1px solid var(--trip-line);
+    border-radius: 20px;
+    box-shadow: 0 10px 28px rgba(49, 39, 26, 0.045);
+  }
+}
