@@ -34,13 +34,13 @@ export default function GlobalAIChat() {
   if (isHiddenRoute(pathname)) return null;
 
   // Keyed by pathname so the dock collapses again after each navigation.
-  return <AssistantDock key={pathname} />;
+  return <AssistantDock key={pathname} isStaysPage={pathname === "/stays"} />;
 }
 
-function AssistantDock() {
+function AssistantDock({ isStaysPage }: { isStaysPage: boolean }) {
   const [expanded, setExpanded] = useState(false);
 
-  const className = [styles.aiPlanner, expanded ? styles.aiPlannerExpanded : ""]
+  const className = [styles.aiPlanner, isStaysPage ? styles.aiPlannerStays : "", expanded ? styles.aiPlannerExpanded : ""]
     .filter(Boolean)
     .join(" ");
 
