@@ -224,12 +224,15 @@
 }
 
 .mapCanvas :global(.leaflet-control-attribution) {
-  padding: 2px 6px;
-  border-radius: 6px 0 0 0;
-  background: rgba(255, 253, 250, 0.84);
+  padding: 1px 4px;
+  border-radius: 5px 0 0 0;
+  background: rgba(255, 253, 250, 0.68);
   color: #43524c;
-  font-size: 9px;
-  backdrop-filter: blur(8px);
+  font-size: 8px;
+  line-height: 1.2;
+  opacity: 0.78;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
 }
 
 .mapCanvas :global(.leaflet-control-attribution a) {
