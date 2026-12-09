@@ -1329,11 +1329,12 @@
     position: fixed;
     z-index: 40;
     top: calc(var(--voyage-header-height, 76px) + 18px);
-    bottom: 18px;
+    bottom: auto;
     left: max(clamp(20px, 3.8vw, 64px), calc((100vw - 1880px) / 2));
     width: 218px;
+    height: max-content;
     min-height: 0;
-    max-height: none;
+    max-height: calc(100svh - var(--voyage-header-height, 76px) - 36px);
     box-sizing: border-box;
     overflow-x: hidden;
     overflow-y: auto;
