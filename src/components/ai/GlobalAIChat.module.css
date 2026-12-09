@@ -814,3 +814,131 @@
     left: 50%;
   }
 }
+
+
+/* =========================================================
+   GLOBAL DOCK LAYOUT — independent from page rails and grids
+   ========================================================= */
+.aiDockHost {
+  position: relative;
+  display: block;
+  width: 100vw;
+  min-height: 1px;
+  margin-left: calc(50% - 50vw);
+  padding: 0;
+  box-sizing: border-box;
+  isolation: isolate;
+  pointer-events: none;
+}
+
+.aiFooterSentinel {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+}
+
+.aiDockHost .aiPlanner {
+  pointer-events: auto;
+}
+
+.aiDockHostFooter {
+  display: grid;
+  min-height: 190px;
+  padding: 24px 24px 30px;
+  place-items: center;
+  pointer-events: auto;
+  background: linear-gradient(180deg, transparent, rgba(9, 45, 41, 0.025));
+}
+
+.aiDockHost .aiPlanner.aiPlannerFooter {
+  position: relative !important;
+  inset: auto !important;
+  left: auto !important;
+  right: auto !important;
+  bottom: auto !important;
+  z-index: 1;
+  width: min(1080px, calc(100vw - 48px)) !important;
+  max-width: 1080px;
+  min-height: 0;
+  margin: 0 auto;
+  padding: 22px clamp(22px, 4vw, 52px);
+  grid-template-columns: minmax(190px, .55fr) minmax(0, 1.65fr);
+  align-items: center;
+  gap: clamp(20px, 3vw, 44px);
+  border: 1px solid rgba(255,255,255,.9);
+  border-radius: 26px;
+  transform: none !important;
+  animation: footerArrive 520ms cubic-bezier(.22,1,.36,1) both;
+  pointer-events: auto;
+}
+
+.aiDockHost .aiPlanner.aiPlannerFooter .aiBrand {
+  display: block;
+  max-height: 110px;
+  padding-right: 20px;
+  border-right: 1px solid rgba(9,45,41,.14);
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+
+.aiDockHost .aiPlanner.aiPlannerFooter .aiSuggestions {
+  max-height: 76px;
+  margin-top: 9px;
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+
+@media (min-width: 761px) {
+  .aiDockHost .aiPlanner:not(.aiPlannerFooter) {
+    left: 50% !important;
+    right: auto !important;
+    width: min(460px, calc(100vw - 48px));
+    transform: translate3d(-50%, 0, 0);
+  }
+
+  .aiDockHost .aiPlanner.aiPlannerExpanded:not(.aiPlannerFooter),
+  .aiDockHost .aiPlanner:not(.aiPlannerFooter):hover,
+  .aiDockHost .aiPlanner:not(.aiPlannerFooter):focus-within {
+    left: 50% !important;
+    width: min(860px, calc(100vw - 48px));
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@media (max-width: 760px) {
+  .aiDockHostFooter {
+    min-height: 156px;
+    padding: 14px 12px max(18px, env(safe-area-inset-bottom));
+  }
+
+  .aiDockHost .aiPlanner.aiPlannerFooter {
+    width: 100% !important;
+    max-width: 100%;
+    padding: 12px;
+    grid-template-columns: minmax(0,1fr);
+    gap: 8px;
+    border-radius: 20px;
+  }
+
+  .aiDockHost .aiPlanner.aiPlannerFooter .aiBrand {
+    display: none;
+  }
+
+  .aiDockHost .aiPlanner.aiPlannerFooter .aiSuggestions {
+    max-height: 58px;
+    margin-top: 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aiDockHost .aiPlanner,
+  .aiDockHost .aiPlannerFooter {
+    animation: none !important;
+    transition: none !important;
+  }
+}
