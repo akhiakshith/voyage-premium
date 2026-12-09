@@ -108,9 +108,9 @@
 
 .aiToggle {
   display: grid;
-  width: 30px;
-  height: 30px;
-  flex: 0 0 30px;
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
   place-items: center;
   padding: 0;
   border: 0;
@@ -381,6 +381,9 @@
 
   .aiPlannerExpanded:not(.aiPlannerFooter) {
     width: calc(100vw - 20px);
+    max-height: min(42svh, 240px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
     grid-template-columns: minmax(0, 1fr);
     gap: 8px;
     padding: 8px;
@@ -548,5 +551,20 @@
   .aiPlannerStays.aiPlannerExpanded:not(.aiPlannerFooter) {
     left: calc(50% - 14px);
     width: min(720px, calc(100vw - 340px));
+  }
+}
+
+
+/* Keep the assistant usable on narrow screens and short landscape viewports. */
+.aiToggle:focus-visible,
+.aiForm > button[type="submit"]:focus-visible,
+.aiForm input:focus-visible {
+  outline: 2px solid var(--voyage-copper, #f45b16);
+  outline-offset: 3px;
+}
+
+@media (max-width: 760px) {
+  .aiPlannerExpanded:not(.aiPlannerFooter) {
+    max-height: min(42svh, 240px);
   }
 }
