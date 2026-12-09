@@ -55,7 +55,7 @@
   position: sticky;
   top: calc(var(--voyage-header-height, 76px) + 18px);
   grid-column: 1;
-  grid-row: 1 / span 4;
+  grid-row: 1 / span 5;
   align-self: start;
   display: flex;
   max-height: calc(100svh - 36px);
