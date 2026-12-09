@@ -785,3 +785,23 @@
     margin-top: 8px;
   }
 }
+
+
+/* Final desktop alignment override: centre the floating dock in the
+   actual viewport on every page. Do not offset it for sidebar layouts;
+   the dock is a global control, not part of the page content column. */
+@media (min-width: 901px) {
+  .aiPlanner,
+  .aiPlanner.aiPlannerStays,
+  .aiPlanner.aiPlannerTrips,
+  .aiPlanner.aiPlannerMaps {
+    left: 50%;
+  }
+
+  .aiPlannerExpanded:not(.aiPlannerFooter),
+  .aiPlanner.aiPlannerStays.aiPlannerExpanded:not(.aiPlannerFooter),
+  .aiPlanner.aiPlannerTrips.aiPlannerExpanded:not(.aiPlannerFooter),
+  .aiPlanner.aiPlannerMaps.aiPlannerExpanded:not(.aiPlannerFooter) {
+    left: 50%;
+  }
+}
