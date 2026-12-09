@@ -1540,3 +1540,18 @@
     padding-inline: 9px;
   }
 }
+
+
+/* Compact floating category panel: do not stretch it to the viewport bottom.
+   Its height follows its navigation content, removing the large blank block. */
+@media (min-width: 761px) {
+  .categorySidebar {
+    top: calc(var(--voyage-header-height, 76px) + 18px);
+    bottom: auto;
+    height: max-content;
+    max-height: calc(100svh - var(--voyage-header-height, 76px) - 36px);
+    padding-block: 18px;
+    gap: 12px;
+    overflow-y: auto;
+  }
+}
