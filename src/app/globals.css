@@ -741,3 +741,19 @@ html {
     transform: none !important;
   }
 }
+
+
+/* Overlay classes are CSS Modules too; use their emitted class fragments. */
+[class*="modalPage"] {
+  animation: voyage-overlay-in 220ms var(--motion-ease-standard) both;
+}
+[class*="modalPage"] [class*="authWindow"] {
+  animation: voyage-dialog-in 420ms var(--motion-ease-cinematic) both;
+  transform-origin: center;
+}
+@media (prefers-reduced-motion: reduce) {
+  [class*="modalPage"],
+  [class*="modalPage"] [class*="authWindow"] {
+    animation: none !important;
+  }
+}
