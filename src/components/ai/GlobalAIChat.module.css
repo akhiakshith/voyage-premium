@@ -991,3 +991,57 @@
     will-change: auto;
   }
 }
+
+
+/* Corrected global assistant placement: keep it fixed to the viewport,
+   horizontally centred and reachable while scrolling every page. */
+.aiDockHost {
+  position: static !important;
+  display: block !important;
+  width: 0 !important;
+  height: 0 !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: visible !important;
+  pointer-events: none !important;
+}
+
+.aiDockHost .aiPlanner,
+.aiDockHost .aiPlanner.aiPlannerExpanded {
+  position: fixed !important;
+  z-index: 1000 !important;
+  top: auto !important;
+  right: auto !important;
+  bottom: max(18px, env(safe-area-inset-bottom)) !important;
+  left: 50% !important;
+  width: min(460px, calc(100vw - 40px)) !important;
+  max-width: calc(100vw - 40px) !important;
+  margin: 0 !important;
+  transform: translate3d(-50%, 0, 0) !important;
+  pointer-events: auto !important;
+}
+
+.aiDockHost .aiPlanner.aiPlannerExpanded {
+  width: min(860px, calc(100vw - 48px)) !important;
+}
+
+.aiDockHost .aiPlanner:not(.aiPlannerExpanded):hover,
+.aiDockHost .aiPlanner:not(.aiPlannerExpanded):focus-within {
+  width: min(460px, calc(100vw - 40px)) !important;
+}
+
+@media (max-width: 760px) {
+  .aiDockHost .aiPlanner,
+  .aiDockHost .aiPlanner.aiPlannerExpanded {
+    bottom: max(16px, env(safe-area-inset-bottom)) !important;
+    width: calc(100vw - 24px) !important;
+    max-width: calc(100vw - 24px) !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aiDockHost .aiPlanner {
+    transition: none !important;
+  }
+}
