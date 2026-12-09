@@ -535,3 +535,18 @@
     width: min(460px, calc(100vw - 340px));
   }
 }
+
+
+/* Stays uses a three-column discovery layout. Its visual centre is close
+   to the viewport centre, unlike the two-column pages with a wide left rail. */
+@media (min-width: 901px) {
+  .aiPlannerStays {
+    left: calc(50% - 14px);
+    width: min(460px, calc(100vw - 340px));
+  }
+
+  .aiPlannerStays.aiPlannerExpanded:not(.aiPlannerFooter) {
+    left: calc(50% - 14px);
+    width: min(720px, calc(100vw - 340px));
+  }
+}
