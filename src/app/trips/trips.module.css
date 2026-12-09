@@ -468,3 +468,47 @@
     padding: 0;
   }
 }
+
+
+/* Narrow the fixed Trips rail and its reserved grid track together so
+   the content and shared AI assistant have a wider, unobstructed column. */
+@media (min-width: 901px) {
+  .tripsPage {
+    grid-template-columns: 180px minmax(0, 1fr);
+    gap: clamp(16px, 1.4vw, 22px);
+  }
+
+  .leftRail {
+    width: 180px;
+    padding: 19px 11px;
+  }
+
+  .sideNavItem {
+    min-height: 44px;
+    gap: 10px;
+    padding-inline: 11px;
+    font-size: 14px;
+  }
+
+  .sidebarIntro h1 {
+    font-size: 38px;
+  }
+}
+
+@media (min-width: 901px) and (max-width: 1100px) {
+  .tripsPage {
+    grid-template-columns: 164px minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  .leftRail {
+    width: 164px;
+    padding-inline: 9px;
+  }
+
+  .sideNavItem {
+    gap: 8px;
+    padding-inline: 8px;
+    font-size: 13px;
+  }
+}
