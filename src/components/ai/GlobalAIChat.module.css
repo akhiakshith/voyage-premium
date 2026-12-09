@@ -689,12 +689,16 @@
   position: relative;
   display: flex;
   width: 100vw;
-  min-height: 184px;
+  min-height: 0;
   margin-left: calc(50% - 50vw);
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
   isolation: isolate;
+}
+
+.aiDockHostFooter {
+  min-height: 184px;
 }
 
 .aiDockHost .aiPlannerFooter {
@@ -763,6 +767,11 @@
 
 @media (max-width: 760px) {
   .aiDockHost {
+    min-height: 0;
+    padding: 0;
+  }
+
+  .aiDockHostFooter {
     min-height: 156px;
     padding: 8px 0;
   }
