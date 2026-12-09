@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import styles from "./IntroExperience.module.css";
 
-const EXIT_DURATION = 900;
+const EXIT_DURATION = 1280;
 
 export default function IntroExperience({ children }: { children: ReactNode }) {
   const [showIntro, setShowIntro] = useState(true);
@@ -43,41 +43,47 @@ export default function IntroExperience({ children }: { children: ReactNode }) {
     return () => window.clearTimeout(timer);
   }, [isExiting]);
 
-  if (!showIntro) {
-    return (
-      <div className={styles.homeShell}>{children}</div>
-    );
-  }
+  const homeClassName = [
+    styles.homeShell,
+    showIntro && !isExiting ? styles.homeShellBehindIntro : "",
+    isExiting ? styles.dashboardRevealing : "",
+  ].filter(Boolean).join(" ");
 
   return (
-    <main
-      className={`${styles.intro} ${isExiting ? styles.introExiting : ""}`}
-      aria-label="VOYAGE cinematic opening"
-    >
-      <video
-        key="voyage-intro"
-        className={styles.introVideo}
-        src="/videos/voyage-intro.mp4"
-        poster="/images/voyage-intro-poster.webp"
-        autoPlay
-        muted
-        playsInline
-        preload="auto"
-        onEnded={finishIntro}
-        onError={finishIntro}
-        aria-hidden="true"
-      />
+    <>
+      <div className={homeClassName}>{children}</div>
+      {showIntro && (
+        <main
+          className={`${styles.intro} ${isExiting ? styles.introExiting : ""}`}
+          aria-label="VOYAGE cinematic opening"
+        >
+          <video
+            key="voyage-intro"
+            className={styles.introVideo}
+            src="/videos/voyage-intro.mp4"
+            poster="/images/voyage-intro-poster.webp"
+            autoPlay
+            muted
+            playsInline
+            preload="auto"
+            onEnded={finishIntro}
+            onError={finishIntro}
+            aria-hidden="true"
+          />
 
-      <div className={styles.videoVignette} aria-hidden="true" />
+          <div className={styles.videoVignette} aria-hidden="true" />
 
-      <button
-        type="button"
-        className={styles.skipButton}
-        onClick={finishIntro}
-        aria-label="Skip opening sequence"
-      >
-        Skip
-      </button>
-    </main>
+          {!isExiting && (
+            <button
+              type="button"
+              className={styles.skipButton}
+              onClick={finishIntro}
+              aria-label="Skip opening sequence"
+            >
+              Skip
+            </button>
+          )}
+        </main>
+      )}
+    </>
   );
-}
