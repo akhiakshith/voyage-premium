@@ -1,0 +1,759 @@
+/* FILE: src/app/plan/plan.module.css */
+
+.studio {
+  width: min(100%, 1660px);
+  margin: 0 auto;
+  color: var(--text-primary);
+}
+
+.workspace {
+  display: grid;
+  grid-template-columns: 205px minmax(0, 1fr) 282px;
+  align-items: start;
+  gap: 18px;
+}
+
+/* Left planning rail */
+.sidebar {
+  /* The first grid column remains reserved while this rail stays fixed. */
+  position: fixed;
+  z-index: 30;
+  top: calc(var(--voyage-header-height, 76px) + 18px);
+  bottom: 18px;
+  left: max(clamp(20px, 3.8vw, 64px), calc((100vw - 1660px) / 2));
+  display: flex;
+  width: 205px;
+  min-width: 0;
+  max-height: none;
+  flex-direction: column;
+  gap: 18px;
+  padding: 22px 14px 15px;
+  box-sizing: border-box;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--border-subtle);
+  border-radius: 22px;
+  background: rgba(255, 253, 250, 0.9);
+  box-shadow: 0 10px 28px rgba(9, 45, 41, 0.055);
+  backdrop-filter: blur(18px);
+}
+
+.sidebarIntro { padding: 4px 9px 6px; }
+.sidebarEyebrow,
+.eyebrow,
+.sectionEyebrow {
+  display: block;
+  color: var(--text-muted);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .2em;
+}
+
+.sidebarIntro h1 {
+  margin: 7px 0 6px;
+  font-family: var(--font-editorial-serif, Georgia, serif);
+  font-size: 43px;
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -.055em;
+  line-height: 1;
+}
+.sidebarIntro h1 span,
+.pageHeading h2 span { color: var(--voyage-copper); }
+.sidebarIntro p { margin: 0; color: var(--text-secondary); font-family: var(--font-editorial-serif, Georgia, serif); font-size: 12px; line-height: 1.5; }
+.sidebarNavigation { display: grid; gap: 5px; }
+.sidebarLink,
+.sidebarActive {
+  display: flex;
+  min-height: 43px;
+  align-items: center;
+  gap: 11px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 11px;
+  text-align: left;
+  cursor: pointer;
+  transition: background 170ms ease, color 170ms ease, transform 170ms ease;
+}
+.sidebarLink > span,
+.sidebarActive > span { width: 22px; color: var(--voyage-copper); font-size: 18px; text-align: center; }
+.sidebarLink:hover { background: var(--surface-secondary); transform: translateX(2px); }
+.sidebarActive { background: var(--voyage-forest); color: #fffdfa; }
+.sidebarActive > span { color: #f8b48d; }
+.sidebarFootnote { display: flex; align-items: flex-start; gap: 9px; margin-top: auto; padding: 13px 9px 0; border-top: 1px solid var(--border-subtle); }
+.sidebarFootnote > span { color: var(--voyage-copper); font-size: 19px; }
+.sidebarFootnote p { margin: 2px 0 0; color: var(--text-secondary); font-family: var(--font-editorial-serif, Georgia, serif); font-size: 11px; font-style: italic; line-height: 1.45; }
+
+.sidebarPromo {
+  position: relative;
+  display: flex;
+  min-height: 215px;
+  flex: 1 0 215px;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 9px;
+  margin-top: auto;
+  padding: 17px 15px;
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,.24);
+  border-radius: 18px;
+  background-image:
+    linear-gradient(180deg, rgba(9,45,41,.04) 8%, rgba(9,45,41,.38) 40%, rgba(6,29,25,.94) 100%),
+    url("https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=900&q=85");
+  background-position: center, 54% center;
+  background-size: cover;
+  color: #fffaf1;
+  text-decoration: none;
+  box-shadow: 0 12px 28px rgba(9,45,41,.13);
+  isolation: isolate;
+  transition: transform 180ms ease, box-shadow 180ms ease;
+}
+.sidebarPromo:hover { transform: translateY(-2px); box-shadow: 0 16px 34px rgba(9,45,41,.2); }
+.sidebarPromoEyebrow { color: #f2b58e; font-size: 8px; font-weight: 700; letter-spacing: .2em; }
+.sidebarPromo strong { font-family: var(--font-editorial-serif, Georgia, serif); font-size: 24px; font-weight: 400; font-style: italic; line-height: 1.02; letter-spacing: -.025em; }
+.sidebarPromoCopy { max-width: 190px; color: rgba(255,250,241,.84); font-family: var(--font-editorial-serif, Georgia, serif); font-size: 10px; line-height: 1.45; }
+.sidebarPromoAction { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 3px; padding: 9px 11px; border-radius: 999px; background: #fffaf1; color: #092d29; font-size: 9px; font-weight: 650; }
+.sidebarPromoAction > span { color: #c66a35; font-size: 15px; }
+
+/* Main planning canvas */
+.mainColumn { display: grid; min-width: 0; gap: 16px; }
+.pageHeading { display: flex; align-items: flex-end; justify-content: space-between; gap: 18px; padding: 3px 2px 2px; }
+.pageHeading h2 { margin: 6px 0 7px; font-family: var(--font-editorial-serif, Georgia, serif); font-size: clamp(30px, 3.2vw, 45px); font-weight: 400; font-style: italic; letter-spacing: -.045em; line-height: 1.02; }
+.pageHeading p:not(.eyebrow) { max-width: 620px; margin: 0; color: var(--text-secondary); font-family: var(--font-editorial-serif, Georgia, serif); font-size: 13px; line-height: 1.5; }
+.newTripButton,
+.outlineButton,
+.copyButton {
+  display: inline-flex;
+  min-height: 38px;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 0 14px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 999px;
+  background: var(--surface-elevated);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 10px;
+  cursor: pointer;
+  transition: transform 170ms ease, border-color 170ms ease, background 170ms ease;
+}
+.newTripButton { border-color: var(--voyage-forest); background: var(--voyage-forest); color: #fffdfa; }
+.newTripButton:hover,
+.outlineButton:hover,
+.copyButton:hover { transform: translateY(-1px); border-color: var(--voyage-copper); }
+
+.hero { position: relative; min-height: 260px; overflow: hidden; border: 1px solid rgba(255,255,255,.65); border-radius: 23px; isolation: isolate; background: #7a8a7b; box-shadow: 0 13px 34px rgba(9,45,41,.09); }
+.heroImage,
+.heroOverlay { position: absolute; z-index: -1; inset: 0; }
+.heroImage { background-image: url("https://images.unsplash.com/photo-1516483638261-f4dbaf036963?auto=format&fit=crop&w=1800&q=90"); background-position: center 51%; background-size: cover; transform: scale(1.01); }
+.heroOverlay { background: linear-gradient(90deg, rgba(9,45,41,.82), rgba(9,45,41,.46) 56%, rgba(9,45,41,.08)), linear-gradient(0deg, rgba(9,45,41,.28), transparent 60%); }
+.heroCopy { max-width: 540px; padding: 29px 30px 105px; color: #fffaf1; }
+.heroCopy > span { font-size: 9px; font-weight: 700; letter-spacing: .22em; }
+.heroCopy h3 { margin: 10px 0 8px; font-family: var(--font-editorial-serif, Georgia, serif); font-size: clamp(34px, 3.7vw, 50px); font-weight: 400; font-style: italic; letter-spacing: -.045em; line-height: .98; }
+.heroCopy h3 em { color: #f6c5a7; font-weight: 400; }
+.heroCopy p { max-width: 370px; margin: 0; color: rgba(255,250,241,.9); font-family: var(--font-editorial-serif, Georgia, serif); font-size: 13px; line-height: 1.5; }
+.heroPrompt { position: absolute; right: 22px; bottom: 17px; left: 22px; display: flex; min-height: 54px; align-items: center; gap: 10px; padding: 5px 6px 5px 14px; border: 1px solid rgba(255,255,255,.9); border-radius: 999px; background: rgba(255,253,250,.97); box-shadow: 0 8px 25px rgba(0,0,0,.15); }
+.promptSpark { display: grid; width: 29px; height: 29px; flex: 0 0 29px; place-items: center; color: var(--voyage-copper); font-size: 22px; }
+.heroPrompt input { width: 100%; min-width: 0; flex: 1; border: 0; outline: 0; background: transparent; color: var(--text-primary); font-family: var(--font-editorial-serif, Georgia, serif); font-size: 12px; font-style: italic; }
+.heroPrompt input::placeholder { color: #7b8179; }
+.heroPrompt button,
+.refineForm button { display: grid; width: 42px; height: 42px; flex: 0 0 42px; place-items: center; border: 0; border-radius: 50%; background: var(--voyage-forest); color: #fff; font-size: 21px; cursor: pointer; }
+.heroPrompt button:disabled,
+.refineForm button:disabled { opacity: .45; cursor: not-allowed; }
+
+.quickTools { display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); gap: 7px; }
+.quickTool,
+.quickToolActive { display: inline-flex; min-width: 0; min-height: 42px; align-items: center; justify-content: center; gap: 7px; padding: 0 10px; border: 1px solid var(--border-subtle); border-radius: 999px; background: rgba(255,253,250,.55); color: var(--text-primary); font: inherit; font-size: 10px; white-space: nowrap; cursor: pointer; transition: background 170ms ease, border-color 170ms ease, transform 170ms ease; }
+.quickTool:hover,
+.quickToolActive:hover { transform: translateY(-1px); border-color: var(--voyage-copper); }
+.quickToolActive { border-color: var(--voyage-forest); background: var(--voyage-forest); color: #fffdfa; }
+.quickTool > span,
+.quickToolActive > span { font-size: 16px; }
+
+.planCard,
+.tripDetails,
+.itinerarySection,
+.essentialsSection,
+.savedSection,
+.conversation { min-width: 0; padding: 20px; border: 1px solid var(--border-subtle); border-radius: 21px; background: rgba(255,253,250,.75); box-shadow: 0 7px 24px rgba(9,45,41,.035); }
+.sectionHeader { display: flex; align-items: flex-start; justify-content: space-between; gap: 15px; margin-bottom: 15px; }
+.sectionHeader h3,
+.sectionHeaderCompact h3,
+.savedSection h3 { margin: 5px 0 4px; font-family: var(--font-editorial-serif, Georgia, serif); font-size: 25px; font-weight: 400; font-style: italic; letter-spacing: -.025em; }
+.sectionHeader p:not(.sectionEyebrow) { max-width: 620px; margin: 6px 0 0; color: var(--text-secondary); font-size: 10px; line-height: 1.55; }
+.tripOverviewRow { display: flex; align-items: center; gap: 13px; padding: 11px; border: 1px solid var(--border-subtle); border-radius: 16px; background: var(--surface-primary); }
+.tripThumb { width: 83px; height: 70px; flex: 0 0 83px; border-radius: 12px; background-position: center; background-size: cover; }
+.tripOverviewCopy { display: grid; min-width: 0; flex: 1; gap: 4px; }
+.tripOverviewCopy strong { overflow: hidden; font-family: var(--font-editorial-serif, Georgia, serif); font-size: 17px; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
+.tripOverviewCopy > span { overflow: hidden; color: var(--text-secondary); font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
+.tripMeta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; color: var(--text-secondary); font-size: 9px; }
+.copyButton { min-height: 34px; padding-inline: 12px; }
+.emptyPlan { display: flex; align-items: center; gap: 13px; padding: 17px; border: 1px dashed var(--border-strong); border-radius: 15px; background: var(--surface-primary); }
+.emptySpark { color: var(--voyage-copper); font-size: 27px; }
+.emptyPlan strong { font-family: var(--font-editorial-serif, Georgia, serif); font-size: 15px; font-weight: 500; }
+.emptyPlan p { margin: 4px 0 0; color: var(--text-secondary); font-size: 10px; line-height: 1.5; }
+
+.sectionHeaderCompact { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.sectionHeaderCompact h3 { margin-bottom: 0; }
+.helperText { color: var(--text-muted); font-size: 9px; text-align: right; }
+.detailsGrid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 10px; }
+.detailField { display: grid; min-width: 0; gap: 7px; padding: 12px 13px; border: 1px solid var(--border-subtle); border-radius: 13px; background: var(--surface-primary); }
+.detailField > span { color: var(--text-secondary); font-size: 9px; }
+.detailField select { width: 100%; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--text-primary); font: inherit; font-size: 12px; }
+
+.itinerarySection { scroll-margin-top: 100px; }
+.cityGrid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px; margin-bottom: 16px; }
+.cityCard { min-width: 0; overflow: hidden; border: 1px solid var(--border-subtle); border-radius: 15px; background: var(--surface-primary); }
+.cityImage { position: relative; display: flex; min-height: 145px; flex-direction: column; justify-content: flex-end; gap: 3px; padding: 13px; background-position: center; background-size: cover; color: white; isolation: isolate; }
+.cityImage::before { position: absolute; z-index: -1; inset: 0; background: linear-gradient(0deg,rgba(5,25,21,.82),transparent 72%); content: ""; }
+.cityImage > span { font-size: 9px; }
+.cityImage h4 { margin: 0; font-family: var(--font-editorial-serif, Georgia, serif); font-size: 23px; font-weight: 400; }
+.cityCopy { display: grid; gap: 7px; padding: 11px; }
+.cityCopy p { margin: 0; color: var(--text-secondary); font-size: 10px; line-height: 1.45; }
+.cityCopy > span { color: var(--text-primary); font-size: 9px; line-height: 1.45; }
+.dayList { display: grid; gap: 8px; }
+.dayCard { overflow: hidden; border: 1px solid var(--border-subtle); border-radius: 14px; background: var(--surface-primary); }
+.dayToggle { display: flex; width: 100%; min-height: 66px; align-items: center; gap: 13px; padding: 10px 13px; border: 0; background: transparent; color: var(--text-primary); text-align: left; cursor: pointer; }
+.dayNumber { display: grid; width: 37px; height: 37px; flex: 0 0 37px; place-items: center; border-radius: 50%; background: var(--surface-secondary); color: var(--voyage-forest); font-family: var(--font-editorial-serif, Georgia, serif); font-size: 15px; }
+.dayTitle { display: grid; min-width: 0; flex: 1; gap: 4px; }
+.dayTitle small { color: var(--text-secondary); font-size: 9px; }
+.dayTitle strong { overflow: hidden; font-family: var(--font-editorial-serif, Georgia, serif); font-size: 15px; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
+.dayChevron { font-size: 19px; }
+.dayDetails { padding: 0 18px 16px 63px; }
+.dayDetails ul { margin: 0; padding-left: 17px; color: var(--text-secondary); font-size: 10px; line-height: 1.8; }
+.dayLogistics { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; margin-top: 11px; }
+.dayLogistics span { display: grid; gap: 4px; color: var(--text-secondary); font-size: 9px; line-height: 1.45; }
+.dayLogistics b { color: var(--text-primary); font-size: 9px; }
+
+.loadingCard,
+.errorCard { display: flex; align-items: flex-start; gap: 13px; padding: 20px; border: 1px solid var(--border-subtle); border-radius: 15px; background: var(--surface-primary); }
+.loadingSpark { color: var(--voyage-copper); font-size: 26px; animation: plannerPulse 1.2s ease-in-out infinite alternate; }
+.loadingCard strong,
+.errorCard strong { font-family: var(--font-editorial-serif, Georgia, serif); font-size: 17px; font-weight: 500; }
+.loadingCard p,
+.errorCard p { margin: 5px 0 0; color: var(--text-secondary); font-size: 10px; line-height: 1.5; }
+.errorCard { display: block; border-color: rgba(185,74,66,.35); }
+.errorCard button { margin-top: 9px; border: 0; background: transparent; color: var(--voyage-copper); font: inherit; font-size: 10px; cursor: pointer; }
+.emptyItinerary { display: grid; min-height: 190px; place-content: center; justify-items: center; gap: 8px; border: 1px dashed var(--border-strong); border-radius: 15px; background: var(--surface-primary); text-align: center; }
+.emptyItinerary > span { color: var(--voyage-copper); font-size: 25px; }
+.emptyItinerary strong { font-family: var(--font-editorial-serif, Georgia, serif); font-size: 17px; font-weight: 500; }
+.emptyItinerary p { margin: 0; color: var(--text-secondary); font-size: 10px; }
+
+.essentialGrid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 9px; }
+.essentialGrid article { display: grid; align-content: start; gap: 7px; min-width: 0; padding: 13px; border: 1px solid var(--border-subtle); border-radius: 14px; background: var(--surface-primary); }
+.essentialGrid article > span { color: var(--voyage-copper); font-size: 20px; }
+.essentialGrid strong { font-family: var(--font-editorial-serif, Georgia, serif); font-size: 14px; font-weight: 500; }
+.essentialGrid p { margin: 0; color: var(--text-secondary); font-size: 9px; line-height: 1.5; }
+.essentialGrid a,
+.textLink { color: var(--voyage-forest); font-size: 9px; text-decoration: none; }
+.essentialGrid a:hover,
+.textLink:hover { color: var(--voyage-copper); }
+.practicalNotes { margin-top: 13px; padding: 13px 15px; border-radius: 13px; background: var(--surface-secondary); }
+.practicalNotes strong { font-family: var(--font-editorial-serif, Georgia, serif); font-size: 14px; font-weight: 500; }
+.practicalNotes ul { margin: 7px 0 0; padding-left: 17px; color: var(--text-secondary); font-size: 9px; line-height: 1.7; }
+.savedSection p { margin: 6px 0 11px; color: var(--text-secondary); font-size: 10px; line-height: 1.5; }
+.conversation { display: grid; gap: 9px; }
+.userMessage,
+.assistantMessage { max-width: 92%; padding: 11px 13px; border: 1px solid var(--border-subtle); border-radius: 13px; background: var(--surface-primary); color: var(--text-primary); font-size: 10px; line-height: 1.55; }
+.userMessage { justify-self: end; background: var(--surface-secondary); }
+.assistantMessage { justify-self: start; }
+.userMessage small,
+.assistantMessage small { display: block; margin-bottom: 4px; color: var(--voyage-copper); font-size: 8px; font-weight: 700; letter-spacing: .12em; }
+.refineForm { display: flex; min-height: 48px; align-items: center; gap: 9px; padding: 4px 5px 4px 13px; border: 1px solid var(--border-subtle); border-radius: 999px; background: var(--surface-primary); }
+.refineForm > span { color: var(--voyage-copper); font-size: 19px; }
+.refineForm input { width: 100%; min-width: 0; flex: 1; border: 0; outline: 0; background: transparent; color: var(--text-primary); font: inherit; font-size: 10px; }
+.refineForm button { width: 36px; height: 36px; flex-basis: 36px; }
+
+/* Right summary rail */
+.summaryRail { position: sticky; top: calc(var(--voyage-header-height, 76px) + 18px); display: grid; min-width: 0; gap: 12px; }
+.summaryCard,
+.budgetCard,
+.summaryActions { min-width: 0; padding: 17px; border: 1px solid var(--border-subtle); border-radius: 19px; background: rgba(255,253,250,.8); box-shadow: 0 8px 24px rgba(9,45,41,.035); }
+.summaryImageStrip { display: grid; height: 91px; grid-template-columns: 1.4fr 1fr 1fr; gap: 5px; margin: 13px 0 11px; overflow: hidden; border-radius: 12px; }
+.summaryImageStrip span { display: block; background-position: center; background-size: cover; }
+.summaryCard h3 { margin: 0; font-family: var(--font-editorial-serif, Georgia, serif); font-size: 21px; font-weight: 500; line-height: 1.15; }
+.summaryDestination { margin: 5px 0 12px; color: var(--text-secondary); font-size: 10px; line-height: 1.5; }
+.summaryFacts { display: grid; gap: 9px; padding-top: 11px; border-top: 1px solid var(--border-subtle); color: var(--text-primary); font-size: 10px; }
+.summaryEmpty { display: grid; justify-items: start; gap: 7px; padding: 18px 2px 4px; }
+.summaryEmpty > span { color: var(--voyage-copper); font-size: 25px; }
+.summaryEmpty strong { font-family: var(--font-editorial-serif, Georgia, serif); font-size: 16px; font-weight: 500; }
+.summaryEmpty p { margin: 0; color: var(--text-secondary); font-size: 9px; line-height: 1.5; }
+.budgetCard { display: grid; gap: 8px; }
+.budgetCard > strong { font-family: var(--font-editorial-serif, Georgia, serif); font-size: 25px; font-weight: 500; }
+.budgetCard p { margin: 0; color: var(--text-secondary); font-size: 9px; line-height: 1.5; }
+.summaryActions { display: grid; gap: 7px; }
+.summaryActions button,
+.summaryActions a { display: flex; min-height: 38px; align-items: center; justify-content: space-between; gap: 10px; padding: 0 11px; border: 1px solid var(--border-subtle); border-radius: 999px; background: transparent; color: var(--text-primary); font: inherit; font-size: 10px; text-decoration: none; cursor: pointer; }
+.summaryActions button:first-child { border-color: var(--voyage-forest); background: var(--voyage-forest); color: #fffdfa; }
+.summaryActions span { font-size: 15px; }
+
+@keyframes plannerPulse { from { opacity: .55; transform: scale(.94); } to { opacity: 1; transform: scale(1.06); } }
+
+/* MIDNIGHT LUXURY */
+:global(:root[data-theme="dark"]) .sidebar,
+:global(:root[data-theme="dark"]) .planCard,
+:global(:root[data-theme="dark"]) .tripDetails,
+:global(:root[data-theme="dark"]) .itinerarySection,
+:global(:root[data-theme="dark"]) .essentialsSection,
+:global(:root[data-theme="dark"]) .savedSection,
+:global(:root[data-theme="dark"]) .conversation,
+:global(:root[data-theme="dark"]) .summaryCard,
+:global(:root[data-theme="dark"]) .budgetCard,
+:global(:root[data-theme="dark"]) .summaryActions {
+  background: #141E2E;
+  border-color: var(--border-subtle);
+  color: var(--text-primary);
+}
+
+:global(:root[data-theme="dark"]) .detailField,
+:global(:root[data-theme="dark"]) .cityCard,
+:global(:root[data-theme="dark"]) .dayCard,
+:global(:root[data-theme="dark"]) .emptyPlan,
+:global(:root[data-theme="dark"]) .emptyItinerary,
+:global(:root[data-theme="dark"]) .essentialGrid article {
+  background: #1B2738;
+  border-color: var(--border-subtle);
+  color: var(--text-primary);
+}
+
+:global(:root[data-theme="dark"]) .sidebarActive,
+:global(:root[data-theme="dark"]) .newTripButton,
+:global(:root[data-theme="dark"]) .quickToolActive,
+:global(:root[data-theme="dark"]) .summaryActions button:first-child {
+  background: #D6C6A5;
+  border-color: #D6C6A5;
+  color: #0B1220;
+}
+
+:global(:root[data-theme="dark"]) .sidebarLink,
+:global(:root[data-theme="dark"]) .outlineButton,
+:global(:root[data-theme="dark"]) .copyButton,
+:global(:root[data-theme="dark"]) .quickTool,
+:global(:root[data-theme="dark"]) .summaryActions button,
+:global(:root[data-theme="dark"]) .summaryActions a {
+  color: var(--text-secondary);
+  border-color: var(--border-subtle);
+}
+
+:global(:root[data-theme="dark"]) .heroPrompt,
+:global(:root[data-theme="dark"]) .refineForm,
+:global(:root[data-theme="dark"]) .detailField input,
+:global(:root[data-theme="dark"]) .detailField select,
+:global(:root[data-theme="dark"]) .detailField textarea {
+  background: #0F1929;
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+}
+
+:global(:root[data-theme="dark"]) .heroPrompt input::placeholder,
+:global(:root[data-theme="dark"]) .detailField input::placeholder,
+:global(:root[data-theme="dark"]) .detailField textarea::placeholder {
+  color: var(--text-muted);
+}
+
+@media (max-width: 1260px) and (min-width: 901px) {
+  .workspace { grid-template-columns: 185px minmax(0,1fr); }
+  .sidebar { left: max(clamp(20px, 3.8vw, 64px), calc((100vw - 1660px) / 2)); width: 185px; }
+  .summaryRail { position: static; grid-column: 2; grid-template-columns: repeat(2,minmax(0,1fr)); align-items: start; }
+  .summaryActions { grid-column: 1 / -1; grid-template-columns: repeat(3,minmax(0,1fr)); }
+}
+
+@media (max-width: 900px) {
+  .workspace { grid-template-columns: minmax(0,1fr); gap: 14px; }
+  .sidebar { position: static; inset: auto; width: auto; max-height: none; padding: 13px; }
+  .sidebarIntro { padding-bottom: 3px; }
+  .sidebarIntro h1 { font-size: 34px; }
+  .sidebarNavigation { display: flex; overflow-x: auto; gap: 6px; padding-bottom: 3px; }
+  .sidebarLink,
+  .sidebarActive { min-height: 36px; flex: 0 0 auto; padding-inline: 11px; font-size: 9px; }
+  .sidebarLink > span,
+  .sidebarActive > span { display: none; }
+  .sidebarFootnote { display: none; }
+  .sidebarPromo { min-height: 150px; flex-basis: 150px; max-width: 320px; }
+  .mainColumn { gap: 13px; }
+  .summaryRail { grid-column: 1; }
+  .summaryCard,
+  .budgetCard,
+  .summaryActions { padding: 14px; }
+}
+
+@media (max-width: 620px) {
+  .pageHeading { align-items: flex-start; flex-direction: column; }
+  .newTripButton { align-self: flex-start; }
+  .hero { min-height: 300px; }
+  .heroCopy { padding: 24px 20px 105px; }
+  .heroPrompt { right: 10px; bottom: 10px; left: 10px; min-height: 50px; }
+  .heroPrompt input { font-size: 10px; }
+  .quickTools { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  .quickTool,
+  .quickToolActive { min-height: 39px; font-size: 9px; }
+  .planCard,
+  .tripDetails,
+  .itinerarySection,
+  .essentialsSection,
+  .savedSection,
+  .conversation { padding: 14px; }
+  .tripOverviewRow { flex-wrap: wrap; }
+  .copyButton { margin-left: auto; }
+  .detailsGrid { grid-template-columns: 1fr 1fr; }
+  .cityGrid { grid-template-columns: 1fr 1fr; }
+  .cityImage { min-height: 130px; }
+  .essentialGrid { grid-template-columns: 1fr; }
+  .summaryRail { grid-template-columns: 1fr; }
+  .summaryActions { grid-template-columns: 1fr; }
+  .dayDetails { padding-left: 18px; }
+  .dayLogistics { grid-template-columns: 1fr; }
+  .sectionHeaderCompact { align-items: flex-start; flex-direction: column; }
+  .helperText { text-align: left; }
+}
+
+@media (max-width: 390px) {
+  .cityGrid { grid-template-columns: 1fr; }
+  .quickTools { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .detailsGrid { grid-template-columns: 1fr; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loadingSpark,
+  .newTripButton,
+  .outlineButton,
+  .copyButton,
+  .quickTool,
+  .quickToolActive,
+  .sidebarLink,
+  .sidebarActive { animation: none; transition: none; }
+}
+
+/* =========================================================
+   PLAN WORKSPACE LAYOUT — FIXED LEFT PLANNING RAIL
+   The left rail is fixed to the viewport on desktop. The first
+   grid column remains reserved for it; the main canvas and the
+   summary rail are explicitly placed in columns two and three.
+   ========================================================= */
+.studio {
+  width: min(100%, 1660px);
+  margin: 0 auto;
+}
+
+.workspace {
+  display: grid;
+  width: 100%;
+  grid-template-columns: 205px minmax(0, 1fr) 282px;
+  grid-template-areas: "sidebar main summary";
+  align-items: start;
+  gap: 18px;
+}
+
+.sidebar {
+  grid-area: sidebar;
+  position: fixed;
+  z-index: 35;
+  top: calc(var(--voyage-header-height, 76px) + 18px);
+  bottom: 18px;
+  left: max(clamp(20px, 3.8vw, 64px), calc((100vw - 1660px) / 2));
+  display: flex;
+  width: 205px;
+  min-width: 0;
+  max-height: none;
+  flex-direction: column;
+  gap: 18px;
+  padding: 22px 14px 15px;
+  box-sizing: border-box;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+
+.mainColumn {
+  grid-area: main;
+  grid-column: 2;
+  grid-row: 1;
+  min-width: 0;
+  width: 100%;
+}
+
+.summaryRail {
+  grid-area: summary;
+  grid-column: 3;
+  grid-row: 1;
+  position: sticky;
+  top: calc(var(--voyage-header-height, 76px) + 18px);
+  align-self: start;
+  min-width: 0;
+  max-height: calc(100svh - var(--voyage-header-height, 76px) - 36px);
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+
+/* Medium desktop: retain the fixed planning rail and move the
+   summary beneath the main canvas rather than squeezing columns. */
+@media (max-width: 1199px) and (min-width: 901px) {
+  .workspace {
+    grid-template-columns: 205px minmax(0, 1fr);
+    grid-template-areas:
+      "sidebar main"
+      "sidebar summary";
+    column-gap: 18px;
+    row-gap: 16px;
+  }
+
+  .sidebar {
+    width: 205px;
+  }
+
+  .mainColumn {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .summaryRail {
+    position: static;
+    grid-column: 2;
+    grid-row: 2;
+    max-height: none;
+    overflow: visible;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+
+  .summaryActions {
+    grid-column: 1 / -1;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* Tablet and mobile: convert the rail to a horizontal planning
+   navigation so it never consumes the narrow content viewport. */
+@media (max-width: 900px) {
+  .workspace {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "sidebar"
+      "main"
+      "summary";
+    gap: 14px;
+  }
+
+  .sidebar {
+    position: static;
+    grid-column: 1;
+    grid-row: 1;
+    width: 100%;
+    min-height: 0;
+    max-height: none;
+    padding: 13px;
+    overflow: visible;
+  }
+
+  .sidebarIntro {
+    padding-bottom: 3px;
+  }
+
+  .sidebarIntro h1 {
+    font-size: 34px;
+  }
+
+  .sidebarNavigation {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 6px;
+    padding-bottom: 4px;
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+
+  .sidebarLink,
+  .sidebarActive {
+    min-height: 36px;
+    flex: 0 0 auto;
+    padding-inline: 11px;
+    font-size: 9px;
+  }
+
+  .sidebarLink > span,
+  .sidebarActive > span {
+    display: none;
+  }
+
+  .sidebarFootnote {
+    display: none;
+  }
+
+  .sidebarPromo {
+    min-height: 150px;
+    flex: 0 0 150px;
+    max-width: 340px;
+  }
+
+  .mainColumn {
+    grid-column: 1;
+    grid-row: 2;
+    gap: 13px;
+  }
+
+  .summaryRail {
+    position: static;
+    grid-column: 1;
+    grid-row: 3;
+    max-height: none;
+    overflow: visible;
+  }
+}
+
+@media (max-width: 620px) {
+  .pageHeading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .newTripButton {
+    align-self: flex-start;
+  }
+
+  .hero {
+    min-height: 300px;
+  }
+
+  .heroCopy {
+    padding: 24px 20px 105px;
+  }
+
+  .heroPrompt {
+    right: 10px;
+    bottom: 10px;
+    left: 10px;
+    min-height: 50px;
+  }
+
+  .heroPrompt input {
+    font-size: 10px;
+  }
+
+  .quickTools {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .quickTool,
+  .quickToolActive {
+    min-height: 39px;
+    font-size: 9px;
+  }
+
+  .planCard,
+  .tripDetails,
+  .itinerarySection,
+  .essentialsSection,
+  .savedSection,
+  .conversation {
+    padding: 14px;
+  }
+
+  .tripOverviewRow {
+    flex-wrap: wrap;
+  }
+
+  .copyButton {
+    margin-left: auto;
+  }
+
+  .detailsGrid,
+  .cityGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .cityImage {
+    min-height: 130px;
+  }
+
+  .essentialGrid,
+  .summaryRail,
+  .summaryActions,
+  .dayLogistics {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .dayDetails {
+    padding-left: 18px;
+  }
+
+  .sectionHeaderCompact {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .helperText {
+    text-align: left;
+  }
+}
+
+@media (max-width: 390px) {
+  .cityGrid,
+  .detailsGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .quickTools {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Midnight Luxury surfaces for the restored fixed rail. */
+:global(:root[data-theme="dark"]) .sidebarPromo {
+  border-color: rgba(214, 198, 165, .24);
+}
+
+:global(:root[data-theme="dark"]) .sidebarPromoEyebrow {
+  color: #E4D6B9;
+}
+
+:global(:root[data-theme="dark"]) .sidebarPromoAction {
+  background: #D6C6A5;
+  color: #0B1220;
+}
+
+:global(:root[data-theme="dark"]) .sidebarPromoAction > span {
+  color: #0B1220;
+}
+
+:global(:root[data-theme="dark"]) .quickTool {
+  background: #1B2738;
+  border-color: var(--border-subtle);
+  color: var(--text-secondary);
+}
+
+:global(:root[data-theme="dark"]) .quickToolActive {
+  background: #D6C6A5;
+  color: #0B1220;
+}
+
+:global(:root[data-theme="dark"]) .refineForm {
+  background: #0F1929;
+  border-color: var(--border-strong);
+}
+
+:global(:root[data-theme="dark"]) .refineForm input {
+  color: var(--text-primary);
+}
+
+:global(:root[data-theme="dark"]) .refineForm input::placeholder {
+  color: var(--text-muted);
+}
+
+:global(:root[data-theme="dark"]) .heroPrompt button,
+:global(:root[data-theme="dark"]) .refineForm button {
+  background: #D6C6A5;
+  color: #0B1220;
+}
+
+:global(:root[data-theme="dark"]) .heroCopy h3 em {
+  color: #E4D6B9;
+}

@@ -1,0 +1,429 @@
+
+/* FILE: src/app/globals.css */
+
+@import "tailwindcss";
+
+/* =========================================
+   VOYAGE â€” DESIGN SYSTEM 1.0
+   Quiet luxury Â· Travel editorial
+   Typography: Canela + SÃ¶hne
+   ========================================= */
+
+/* =========================================
+   LIGHT THEME
+   ========================================= */
+
+:root,
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  /* Brand */
+  --voyage-chalk: #F4EFE6;
+  --voyage-ink: #092D29;
+  --voyage-terracotta: #F45B16;
+  --voyage-champagne: #B89A72;
+  --voyage-stone: #D4CEC2;
+
+  /* Backwards-compatible brand tokens */
+  --voyage-ivory: #F4EFE6;
+  --voyage-forest: #092D29;
+  --voyage-copper: #F45B16;
+
+  /* Surfaces */
+  --surface-primary: #F4EFE6;
+  --surface-secondary: #EDE7DC;
+  --surface-elevated: #FFFDFA;
+  --surface-overlay: rgba(255, 253, 250, 0.94);
+
+  /* Typography */
+  --text-primary: #092D29;
+  --text-secondary: #64716B;
+  --text-muted: #929991;
+  --text-inverse: #FFFDFA;
+
+  /* Borders */
+  --border-subtle: #E4E0D7;
+  --border-strong: #D4CEC2;
+
+  /* Accent */
+  --accent-primary: #F45B16;
+  --accent-secondary: #B89A72;
+  --accent-soft: rgba(244, 91, 22, 0.09);
+
+  /* Glass */
+  --glass-surface: rgba(255, 253, 250, 0.82);
+  --glass-highlight: rgba(255, 255, 255, 0.56);
+  --glass-border: rgba(255, 255, 255, 0.72);
+  --glass-shadow:
+    0 12px 36px rgba(9, 45, 41, 0.07),
+    inset 0 1px 0 rgba(255, 255, 255, 0.76);
+
+  /* Status */
+  --status-success: #26734D;
+  --status-warning: #B97928;
+  --status-error: #B94A42;
+
+  /* Shape */
+  --radius-sm: 5px;
+  --radius-md: 9px;
+  --radius-lg: 15px;
+  --radius-xl: 22px;
+  --radius-pill: 999px;
+
+  /* Layout */
+  --page-gutter: clamp(20px, 4vw, 68px);
+  --content-width: 1600px;
+
+  /* =====================================
+     TYPOGRAPHY
+     ===================================== */
+
+  /* Editorial display: Canela */
+  --font-canela:
+    "Canela",
+    "Iowan Old Style",
+    "Baskerville",
+    "Palatino Linotype",
+    "Book Antiqua",
+    Georgia,
+    serif;
+
+  /* Interface: SÃ¶hne */
+  --font-soehne:
+    "SÃ¶hne",
+    var(--font-satoshi),
+    Arial,
+    sans-serif;
+
+  /* Semantic typography tokens */
+  --font-editorial-serif: var(--font-canela);
+  --font-interface: var(--font-soehne);
+
+  /* Display weights */
+  --weight-display-regular: 400;
+  --weight-display-medium: 500;
+  --weight-display-bold: 700;
+
+  /* Interface weights */
+  --weight-interface-light: 300;
+  --weight-interface-regular: 400;
+  --weight-interface-medium: 500;
+  --weight-interface-semibold: 600;
+  --weight-interface-bold: 700;
+
+  /* Typography scale */
+  --text-display: clamp(42px, 5vw, 76px);
+  --text-h1: clamp(36px, 4vw, 58px);
+  --text-h2: clamp(28px, 3vw, 42px);
+  --text-h3: clamp(22px, 2vw, 30px);
+  --text-body: 14px;
+  --text-caption: 11px;
+  --text-eyebrow: 10px;
+
+  /* Motion */
+  --motion-fast: 160ms;
+  --motion-normal: 240ms;
+  --motion-slow: 420ms;
+  --motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* =========================================
+   DARK THEME
+   Forest-inspired, not simple inversion
+   ========================================= */
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* Midnight Luxury â€” navy, champagne and muted silver */
+  --voyage-chalk: #EDE6D6;
+  --voyage-ink: #EDE6D6;
+  --voyage-terracotta: #D6C6A5;
+  --voyage-champagne: #D6C6A5;
+  --voyage-stone: #39465A;
+
+  /* Backwards-compatible brand tokens */
+  --voyage-ivory: #0B1220;
+  --voyage-forest: #D6C6A5;
+  --voyage-copper: #D6C6A5;
+
+  /* Surfaces */
+  --surface-primary: #0B1220;
+  --surface-secondary: #141E2E;
+  --surface-elevated: #1B2738;
+  --surface-overlay: rgba(15, 24, 39, 0.97);
+
+  /* Typography */
+  --text-primary: #EDE6D6;
+  --text-secondary: #B5BFCD;
+  --text-muted: #8996A9;
+  --text-inverse: #0B1220;
+
+  /* Borders */
+  --border-subtle: rgba(214, 198, 165, 0.15);
+  --border-strong: rgba(214, 198, 165, 0.27);
+
+  /* Accent */
+  --accent-primary: #D6C6A5;
+  --accent-secondary: #AAB6C7;
+  --accent-soft: rgba(214, 198, 165, 0.13);
+
+  /* Glass */
+  --glass-surface: rgba(20, 30, 46, 0.9);
+  --glass-highlight: rgba(255, 255, 255, 0.055);
+  --glass-border: rgba(214, 198, 165, 0.17);
+  --glass-shadow:
+    0 16px 44px rgba(0, 0, 0, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.055);
+
+  /* Status */
+  --status-success: #8EBAA6;
+  --status-warning: #D6C6A5;
+  --status-error: #D88F8F;
+}
+
+/* =========================================
+   TAILWIND THEME TOKENS
+   ========================================= */
+
+@theme inline {
+  --color-ivory: var(--voyage-ivory);
+  --color-forest: var(--voyage-forest);
+  --color-copper: var(--voyage-copper);
+
+  --color-background: var(--surface-primary);
+  --color-foreground: var(--text-primary);
+
+  --font-sans: var(--font-interface);
+  --font-serif: var(--font-editorial-serif);
+}
+
+/* =========================================
+   GLOBAL RESET
+   ========================================= */
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  min-height: 100%;
+  background: var(--surface-primary);
+  color: var(--text-primary);
+  font-family: var(--font-interface);
+
+  transition:
+    background-color 240ms ease,
+    color 240ms ease;
+}
+
+body {
+  min-height: 100vh;
+  margin: 0;
+  background: var(--surface-primary);
+  color: var(--text-primary);
+  font-family: var(--font-interface);
+  font-size: var(--text-body);
+  font-weight: var(--weight-interface-regular);
+  line-height: 1.65;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+
+  transition:
+    background-color 240ms ease,
+    color 240ms ease;
+}
+
+button,
+input,
+textarea,
+select {
+  font-family: var(--font-interface);
+  font-size: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+img,
+video,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+::selection {
+  background: var(--accent-primary);
+  color: #FFFFFF;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: 4px;
+}
+
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* =========================================
+   VOYAGE TYPOGRAPHY UTILITIES
+   ========================================= */
+
+/* Editorial display headings */
+.voyage-editorial-title {
+  font-family: var(--font-editorial-serif);
+  font-style: normal;
+  font-weight: var(--weight-display-regular);
+  letter-spacing: -0.045em;
+  line-height: 1.08;
+}
+
+/* Large cinematic headlines */
+.voyage-display {
+  font-family: var(--font-editorial-serif);
+  font-size: var(--text-display);
+  font-weight: var(--weight-display-regular);
+  line-height: 0.98;
+  letter-spacing: -0.055em;
+}
+
+/* Page headings */
+.voyage-heading {
+  font-family: var(--font-editorial-serif);
+  font-size: var(--text-h1);
+  font-weight: var(--weight-display-regular);
+  line-height: 1.08;
+  letter-spacing: -0.045em;
+}
+
+/* Section headings */
+.voyage-section-title {
+  font-family: var(--font-editorial-serif);
+  font-size: var(--text-h2);
+  font-weight: var(--weight-display-regular);
+  line-height: 1.15;
+  letter-spacing: -0.035em;
+}
+
+/* Destination titles */
+.voyage-destination-title {
+  font-family: var(--font-editorial-serif);
+  font-size: var(--text-h2);
+  font-weight: var(--weight-display-regular);
+  letter-spacing: -0.035em;
+  line-height: 1.05;
+}
+
+/* Editorial italic */
+.voyage-editorial-italic {
+  font-family: var(--font-editorial-serif);
+  font-style: italic;
+  font-weight: var(--weight-display-regular);
+}
+
+/* Interface typography */
+.voyage-interface {
+  font-family: var(--font-interface);
+}
+
+/* Navigation */
+.voyage-navigation {
+  font-family: var(--font-interface);
+  font-weight: var(--weight-interface-medium);
+  letter-spacing: -0.015em;
+}
+
+/* Small uppercase labels */
+.voyage-eyebrow {
+  color: var(--text-muted);
+  font-family: var(--font-interface);
+  font-size: var(--text-eyebrow);
+  font-weight: var(--weight-interface-semibold);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+/* =========================================
+   SHARED VOYAGE UTILITIES
+   ========================================= */
+
+.voyage-container {
+  width: min(
+    calc(100% - (var(--page-gutter) * 2)),
+    var(--content-width)
+  );
+  margin-inline: auto;
+}
+
+/* =========================================
+   ACCESSIBILITY
+   ========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* =========================================
+   AI STUDIO DOCUMENT SCROLLING
+   Preserve Plan Studio scrolling behaviour
+   ========================================= */
+
+html:has([class*="studio"]),
+body:has([class*="studio"]) {
+  height: auto !important;
+  min-height: 100% !important;
+  overflow-x: hidden;
+  overflow-y: auto !important;
+}
+
+
+/* =========================================
+   MIDNIGHT LUXURY GLOBAL POLISH
+   ========================================= */
+
+:root[data-theme="dark"] body {
+  background:
+    radial-gradient(ellipse at 78% -12%, rgba(44, 62, 88, 0.20), transparent 38%),
+    var(--surface-primary);
+}
+
+:root[data-theme="dark"] ::selection {
+  background: rgba(214, 198, 165, 0.34);
+  color: #F7F1E6;
+}
+
+:root[data-theme="dark"] ::-webkit-scrollbar-thumb {
+  background: rgba(181, 191, 205, 0.28);
+  border: 2px solid var(--surface-primary);
+  border-radius: 999px;
+}
+
+:root[data-theme="dark"] ::-webkit-scrollbar-track {
+  background: var(--surface-primary);
+}
+
+
+:root[data-theme="dark"] :focus-visible {
+  outline-color: #D6C6A5;
+}

@@ -1,0 +1,36 @@
+/* FILE: src/app/onboarding/onboarding.module.css */
+.page{min-height:100svh;display:grid;grid-template-columns:minmax(280px,.8fr) minmax(0,1.2fr);background:var(--surface-primary);color:var(--text-primary)}.story{position:sticky;top:0;height:100svh;display:flex;flex-direction:column;justify-content:space-between;padding:42px clamp(25px,5vw,72px);overflow:hidden;background:linear-gradient(160deg,rgba(6,35,31,.26),rgba(6,35,31,.9)),url("https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=1500&q=85") center/cover;color:#fff}.brand{font-family:var(--font-editorial-serif);font-size:27px;letter-spacing:.22em}.storyCopy{max-width:430px}.storyCopy span{font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:#f3b487}.storyCopy h1{margin:12px 0;font-family:var(--font-editorial-serif);font-size:clamp(42px,5vw,68px);font-style:italic;font-weight:400;line-height:.98}.storyCopy p{max-width:340px;color:rgba(255,255,255,.82);font-family:var(--font-editorial-serif);font-size:17px;line-height:1.5}.storyFoot{font-size:10px;letter-spacing:.1em;color:rgba(255,255,255,.68)}.formSide{display:grid;place-items:center;padding:36px 24px}.formWrap{width:min(650px,100%)}.topline{display:flex;justify-content:space-between;align-items:center;margin-bottom:32px}.topline a{color:var(--text-secondary);font-size:11px;text-decoration:none}.progress{display:flex;gap:6px;margin:0 0 32px}.progress span{height:4px;flex:1;border-radius:9px;background:var(--border-subtle)}.progress .done{background:var(--voyage-forest)}.stepLabel{color:var(--accent-primary);font-size:9px;font-weight:700;letter-spacing:.2em;text-transform:uppercase}.formWrap h2{margin:9px 0;font-family:var(--font-editorial-serif);font-size:clamp(30px,4vw,44px);font-weight:400}.intro{margin:0 0 25px;color:var(--text-secondary);font-family:var(--font-editorial-serif);font-size:16px;font-style:italic}.options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.option{display:flex;align-items:center;gap:11px;min-height:62px;padding:12px;border:1px solid var(--border-subtle);border-radius:14px;background:var(--surface-elevated);color:var(--text-primary);text-align:left;font:inherit;cursor:pointer}.option strong{font-size:12px;font-weight:600}.option small{display:block;margin-top:4px;color:var(--text-muted);font-size:10px}.optionActive{border-color:var(--accent-primary);background:var(--accent-soft);box-shadow:0 0 0 2px var(--accent-soft)}.optionMark{display:grid;width:27px;height:27px;flex:0 0 27px;place-items:center;border-radius:9px;background:var(--surface-secondary);color:var(--accent-primary)}.actions{display:flex;justify-content:space-between;gap:10px;margin-top:28px}.button{min-height:43px;padding:0 20px;border:1px solid var(--border-strong);border-radius:999px;background:transparent;color:var(--text-primary);font:inherit;font-size:11px;cursor:pointer}.primary{border-color:var(--voyage-forest);background:var(--voyage-forest);color:#fff}.note{margin-top:18px;color:var(--text-muted);font-size:10px;line-height:1.5}@media(max-width:760px){.page{grid-template-columns:1fr}.story{position:relative;height:240px;padding:22px 24px}.storyCopy h1{font-size:37px}.storyCopy p,.storyFoot{display:none}.formSide{padding:25px 18px}.options{grid-template-columns:1fr}}
+
+
+/* MIDNIGHT LUXURY — ONBOARDING */
+:global(:root[data-theme="dark"]) .option {
+  background: #141E2E;
+  border-color: var(--border-subtle);
+  color: var(--text-primary);
+}
+:global(:root[data-theme="dark"]) .optionActive {
+  background: rgba(214,198,165,.12);
+  border-color: #D6C6A5;
+}
+:global(:root[data-theme="dark"]) .optionMark {
+  background: #1B2738;
+  color: #D6C6A5;
+}
+:global(:root[data-theme="dark"]) .primary {
+  background: #D6C6A5;
+  border-color: #D6C6A5;
+  color: #0B1220;
+}
+:global(:root[data-theme="dark"]) .button {
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+}
+:global(:root[data-theme="dark"]) .progress span {
+  background: #303D51;
+}
+:global(:root[data-theme="dark"]) .progress .done {
+  background: #D6C6A5;
+}
+:global(:root[data-theme="dark"]) .storyCopy span {
+  color: #E8D9B9;
+}

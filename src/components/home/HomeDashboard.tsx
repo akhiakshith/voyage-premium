@@ -1,0 +1,325 @@
+
+// FILE: src/components/home/HomeDashboard.tsx
+
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
+import styles from "./HomeDashboard.module.css";
+
+const destinations = [
+  {
+    name: "Kamikōchi",
+    country: "JAPAN",
+    category: "ALPINE ESCAPE",
+    description:
+      "Alpine peaks, crystal rivers and a timeless escape into nature's untouched beauty.",
+    image:
+      "/images/kamikochi-hero.webp",
+    location: "Kamikochi, Japan",
+  },
+  {
+    name: "Amalfi Coast",
+    country: "ITALY",
+    category: "COASTLINES",
+    description:
+      "Discover sunlit villages, dramatic cliffs and the timeless beauty of the Mediterranean.",
+    image:
+      "https://images.unsplash.com/photo-1516483638261-f4dbaf036963?auto=format&fit=crop&w=1800&q=90",
+    location: "Amalfi Coast, Italy",
+  },
+  {
+    name: "Kyoto",
+    country: "JAPAN",
+    category: "CULTURE",
+    description:
+      "Wander through ancient temples, quiet gardens and streets framed by cherry blossoms.",
+    image:
+      "https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=1800&q=90",
+    location: "Kyoto, Japan",
+  },
+  {
+    name: "Bora Bora",
+    country: "FRENCH POLYNESIA",
+    category: "ISLANDS",
+    description:
+      "Escape to turquoise lagoons, overwater villas and extraordinary island horizons.",
+    image:
+      "https://images.unsplash.com/photo-1500375592092-40eb2168fd21?auto=format&fit=crop&w=1800&q=90",
+    location: "Bora Bora, French Polynesia",
+  },
+];
+
+const escapes = [
+  {
+    name: "Amalfi Coast",
+    country: "ITALY · COASTLINES",
+    image: imageFor("Amalfi Coast"),
+  },
+  {
+    name: "Bora Bora",
+    country: "FRENCH POLYNESIA · ISLANDS",
+    image: imageFor("Bora Bora"),
+  },
+  {
+    name: "Kyoto",
+    country: "JAPAN · CULTURE",
+    image: imageFor("Kyoto"),
+  },
+];
+
+function imageFor(name: string) {
+  return destinations.find((destination) => destination.name === name)?.image ?? "";
+}
+
+function destinationHref(name: string) {
+  return `/explore?destination=${encodeURIComponent(name)}`;
+}
+
+export default function HomeDashboard() {
+  const [activeSlide, setActiveSlide] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const [savedEscapes, setSavedEscapes] = useState<string[]>([]);
+
+  const currentDestination = destinations[activeSlide];
+
+  const nextSlide = useCallback(() => {
+    setActiveSlide((current) => (current + 1) % destinations.length);
+  }, []);
+
+  useEffect(() => {
+    if (paused) return;
+
+    const timer = window.setInterval(nextSlide, 5000);
+    return () => window.clearInterval(timer);
+  }, [paused, nextSlide]);
+
+  function toggleSaved(name: string) {
+    setSavedEscapes((current) =>
+      current.includes(name)
+        ? current.filter((item) => item !== name)
+        : [...current, name]
+    );
+  }
+
+  return (
+    <div className={styles.page}>
+      <section className={styles.dashboardGrid}>
+        <article
+          className={styles.featured}
+          onMouseEnter={() => setPaused(true)}
+          onMouseLeave={() => setPaused(false)}
+        >
+          <div
+            className={styles.featuredImage}
+            style={{ backgroundImage: `url("${currentDestination.image}")` }}
+            key={currentDestination.name}
+          />
+
+          <div className={styles.featuredShade} />
+
+          <div className={styles.featuredLocation}>
+            <span>⌖</span>
+            {currentDestination.location}
+          </div>
+
+          <div className={styles.thumbnailRail}>
+            {destinations.map((destination, index) => (
+              <button
+                type="button"
+                key={destination.name}
+                className={`${styles.thumbnail} ${
+                  activeSlide === index ? styles.thumbnailActive : ""
+                }`}
+                onClick={() => setActiveSlide(index)}
+                aria-label={`Show ${destination.name}`}
+                aria-pressed={activeSlide === index}
+                style={{ backgroundImage: `url("${destination.image}")` }}
+              />
+            ))}
+
+            <span className={styles.slideCounter}>
+              {activeSlide + 1} / {destinations.length}
+            </span>
+          </div>
+
+          <div className={styles.featuredContent}>
+            <p className={styles.featuredEyebrow}>FEATURED DESTINATION</p>
+            <h1>{currentDestination.name}</h1>
+            <p className={styles.featuredCountry}>
+              {currentDestination.country}
+            </p>
+            <p className={styles.featuredDescription}>
+              {currentDestination.description}
+            </p>
+            <Link
+              className={styles.exploreButton}
+              href={destinationHref(currentDestination.name)}
+            >
+              Explore Journey <span>→</span>
+            </Link>
+          </div>
+
+          <div className={styles.featuredBottomActions}>
+            <button
+              type="button"
+              aria-label="Save featured destination"
+              aria-pressed={savedEscapes.includes(currentDestination.name)}
+              onClick={() => toggleSaved(currentDestination.name)}
+            >
+              {savedEscapes.includes(currentDestination.name) ? "♥" : "♡"}
+            </button>
+          </div>
+        </article>
+
+        <div className={styles.rightColumn}>
+          <div className={styles.topCards}>
+            <Link
+              href="/explore?category=weather"
+              className={styles.weatherCard}
+            >
+              <div className={styles.widgetHeading}>
+                <span className={styles.weatherIcon}>☁</span>
+                <div>
+                  <h2>JAPAN</h2>
+                  <p>Destination weather</p>
+                </div>
+              </div>
+              <div className={styles.weatherReading}>
+                <span>Seasons</span>
+                <small>Spring blossom to autumn colour</small>
+              </div>
+              <div className={styles.weatherRange}>
+                Plan your trip by season
+              </div>
+            </Link>
+
+            <Link href="/trips" className={styles.flightsCard}>
+              <div className={styles.widgetTitle}>
+                <span>✈</span>
+                <h2>FLIGHTS</h2>
+              </div>
+              <p className={styles.widgetHint}>Your travel connections</p>
+              <div className={styles.flightRoute}>
+                <span>BLR</span>
+                <span>→</span>
+                <span>NRT</span>
+              </div>
+              <div className={styles.flightCaption}>
+                View and manage your trips ↗
+              </div>
+            </Link>
+          </div>
+
+          <Link href="/maps" className={styles.atlasCard}>
+            <div className={styles.atlasHeading}>
+              <h2>THE GLOBAL ATLAS</h2>
+              <p>EXPLORE · SAVE · PLAN · TRAVEL</p>
+            </div>
+            <div className={styles.atlasGraphic} aria-hidden="true">
+              <span className={styles.atlasArcOne} />
+              <span className={styles.atlasArcTwo} />
+              <span className={styles.atlasPointOne} />
+              <span className={styles.atlasPointTwo} />
+              <span className={styles.atlasPointThree} />
+              <span className={styles.atlasRoute}>✦</span>
+            </div>
+            <div className={styles.atlasDestination}>
+              <span className={styles.atlasDestinationIcon}>⌖</span>
+              <span>
+                <strong>Explore the world</strong>
+                <small>Discover places on your map</small>
+              </span>
+              <span className={styles.atlasArrow}>›</span>
+            </div>
+          </Link>
+        </div>
+      </section>
+
+      <section className={styles.lowerGrid}>
+        <div className={styles.escapesPanel}>
+          <div className={styles.sectionHeading}>
+            <div>
+              <p className={styles.sectionEyebrow}>CURATED</p>
+              <h2>Escapes</h2>
+            </div>
+            <p className={styles.sectionDescription}>
+              Handpicked destinations for your next great journey.
+            </p>
+            <Link href="/explore" className={styles.viewAll}>
+              View all <span>→</span>
+            </Link>
+          </div>
+
+          <div className={styles.escapeCards}>
+            {escapes.map((escape) => {
+              const isSaved = savedEscapes.includes(escape.name);
+
+              return (
+                <article className={styles.escapeCard} key={escape.name}>
+                  <Link
+                    href={destinationHref(escape.name)}
+                    className={styles.escapeImage}
+                    style={{ backgroundImage: `url("${escape.image}")` }}
+                    aria-label={`Explore ${escape.name}`}
+                  />
+                  <button
+                    type="button"
+                    className={styles.saveButton}
+                    aria-label={
+                      isSaved
+                        ? `Unsave ${escape.name}`
+                        : `Save ${escape.name}`
+                    }
+                    aria-pressed={isSaved}
+                    onClick={() => toggleSaved(escape.name)}
+                  >
+                    {isSaved ? "♥" : "♡"}
+                  </button>
+                  <Link
+                    href={destinationHref(escape.name)}
+                    className={styles.escapeInfo}
+                  >
+                    <strong>{escape.name}</strong>
+                    <span>{escape.country}</span>
+                  </Link>
+                </article>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className={styles.journeyPanel}>
+          <p className={styles.sectionEyebrow}>
+            YOUR JOURNEY AT A GLANCE
+          </p>
+          <div className={styles.statsGrid}>
+            <div className={styles.stat}>
+              <span>{String(destinations.length).padStart(2, "0")}</span>
+              <strong>Destinations</strong>
+            </div>
+            <div className={styles.stat}>
+              <span>{String(new Set(destinations.map((d) => d.country)).size).padStart(2, "0")}</span>
+              <strong>Countries</strong>
+            </div>
+            <div className={styles.stat}>
+              <span>03</span>
+              <strong>Continents</strong>
+            </div>
+          </div>
+          <div className={styles.travelGoal}>
+            <div>
+              <strong>⌁ &nbsp; Travel Goal</strong>
+              <span>Your personal travel journey starts here.</span>
+            </div>
+            <span className={styles.goalValue}>Coming soon</span>
+          </div>
+          <Link href="/trips" className={styles.goalLink}>
+            View your journeys →
+          </Link>
+        </div>
+      </section>
+
+    </div>
+  );
+}

@@ -1,0 +1,1638 @@
+/* FILE: src/components/home/HomeDashboard.module.css */
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  width: 100%;
+  max-width: 1700px;
+  margin: 0 auto;
+  color: #092D29;
+  isolation: isolate;
+}
+
+.dashboardGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(350px, 1fr);
+  gap: 17px;
+}
+
+/* Shared glass surfaces */
+
+.featured,
+.weatherCard,
+.flightsCard,
+.atlasCard,
+.escapesPanel,
+.journeyPanel {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.76);
+  outline: 1px solid rgba(9, 45, 41, 0.055);
+  border-radius: 25px;
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.68),
+    rgba(255, 250, 241, 0.38) 55%,
+    rgba(232, 225, 210, 0.28)
+  );
+  box-shadow:
+    0 2px 5px rgba(35, 48, 39, 0.025),
+    0 12px 35px rgba(35, 48, 39, 0.065),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  backdrop-filter: blur(24px) saturate(145%);
+  -webkit-backdrop-filter: blur(24px) saturate(145%);
+  transition:
+    transform 280ms cubic-bezier(0.2, 0.75, 0.25, 1),
+    box-shadow 280ms ease,
+    border-color 280ms ease;
+}
+
+.weatherCard::before,
+.flightsCard::before,
+.atlasCard::before,
+.escapesPanel::before,
+.journeyPanel::before {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(
+    125deg,
+    rgba(255, 255, 255, 0.42),
+    transparent 38%,
+    rgba(255, 255, 255, 0.08) 72%,
+    transparent
+  );
+  content: "";
+  pointer-events: none;
+}
+
+.weatherCard > *,
+.flightsCard > *,
+.atlasCard > *,
+.escapesPanel > *,
+.journeyPanel > * {
+  position: relative;
+  z-index: 1;
+}
+
+.weatherCard:hover,
+.flightsCard:hover,
+.atlasCard:hover {
+  transform: translateY(-4px);
+  border-color: rgba(255, 255, 255, 0.95);
+  box-shadow:
+    0 5px 12px rgba(35, 48, 39, 0.045),
+    0 18px 42px rgba(35, 48, 39, 0.105),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+/* Featured destination */
+
+.featured {
+  min-height: 445px;
+  isolation: isolate;
+  background: #52665d;
+  border-color: rgba(255, 255, 255, 0.62);
+  box-shadow:
+    0 16px 45px rgba(9, 45, 41, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+.featuredImage {
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  background-position: center;
+  background-size: cover;
+  animation: imageReveal 900ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.featuredShade {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background:
+    linear-gradient(
+      90deg,
+      rgba(5, 26, 22, 0.68) 0%,
+      rgba(5, 26, 22, 0.38) 44%,
+      rgba(5, 26, 22, 0.08) 100%
+    ),
+    linear-gradient(
+      0deg,
+      rgba(5, 26, 22, 0.44),
+      transparent 55%
+    );
+}
+
+.featuredLocation {
+  position: absolute;
+  top: 23px;
+  left: 24px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px 16px;
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  border-radius: 999px;
+  background: rgba(255, 250, 241, 0.76);
+  color: #092D29;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 13px;
+  box-shadow:
+    0 5px 18px rgba(0, 0, 0, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  backdrop-filter: blur(22px) saturate(155%);
+  -webkit-backdrop-filter: blur(22px) saturate(155%);
+}
+
+.featuredLocation span {
+  color: #C66A35;
+  font-size: 18px;
+}
+
+.featuredControls {
+  position: absolute;
+  top: 22px;
+  right: 22px;
+  display: flex;
+  gap: 9px;
+}
+
+.featuredControls button,
+.featuredBottomActions button {
+  display: grid;
+  width: 41px;
+  height: 41px;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.58);
+  border-radius: 50%;
+  background: rgba(9, 35, 30, 0.48);
+  color: white;
+  cursor: pointer;
+  font-size: 21px;
+  box-shadow:
+    0 4px 14px rgba(0, 0, 0, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  transition:
+    transform 220ms ease,
+    background 220ms ease,
+    border-color 220ms ease;
+}
+
+.featuredControls button:hover,
+.featuredBottomActions button:hover {
+  transform: scale(1.09);
+  border-color: rgba(255, 255, 255, 0.9);
+  background: rgba(9, 45, 41, 0.88);
+}
+
+.thumbnailRail {
+  position: absolute;
+  top: 94px;
+  left: 23px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  align-items: center;
+}
+
+.thumbnail {
+  width: 55px;
+  height: 49px;
+  border: 2px solid rgba(255, 255, 255, 0.65);
+  border-radius: 12px;
+  background-position: center;
+  background-size: cover;
+  cursor: pointer;
+  opacity: 0.72;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+  transition:
+    opacity 220ms ease,
+    transform 220ms ease,
+    border-color 220ms ease,
+    box-shadow 220ms ease;
+}
+
+.thumbnail:hover,
+.thumbnailActive {
+  transform: scale(1.07);
+  border-color: #F4EFE6;
+  opacity: 1;
+  box-shadow:
+    0 0 0 3px rgba(255, 255, 255, 0.18),
+    0 5px 16px rgba(0, 0, 0, 0.22);
+}
+
+.slideCounter {
+  margin-top: 4px;
+  color: white;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-shadow: 0 1px 5px rgba(0, 0, 0, 0.5);
+}
+
+.featuredContent {
+  position: absolute;
+  right: 90px;
+  bottom: 31px;
+  left: 105px;
+  max-width: 490px;
+  color: #fffaf1;
+  animation: contentReveal 650ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.featuredEyebrow {
+  margin: 0 0 10px;
+  font-size: 10px;
+  font-weight: 650;
+  letter-spacing: 0.24em;
+}
+
+.featuredContent h1 {
+  margin: 0;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(36px, 4vw, 61px);
+  font-weight: 400;
+  font-style: italic;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+
+.featuredCountry {
+  margin: 11px 0;
+  font-size: 10px;
+  font-weight: 650;
+  letter-spacing: 0.22em;
+}
+
+.featuredDescription {
+  max-width: 390px;
+  margin: 0 0 18px;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 15px;
+  font-style: italic;
+  line-height: 1.55;
+}
+
+.exploreButton {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 18px;
+  padding: 0 20px;
+  border: 1px solid rgba(255, 255, 255, 0.68);
+  border-radius: 999px;
+  background: rgba(9, 45, 41, 0.67);
+  color: #fffaf1;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 14px;
+  text-decoration: none;
+  box-shadow:
+    0 6px 20px rgba(0, 0, 0, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  transition:
+    background 220ms ease,
+    transform 220ms ease,
+    box-shadow 220ms ease;
+}
+
+.exploreButton:hover {
+  transform: translateY(-3px);
+  background: rgba(22, 74, 67, 0.92);
+  box-shadow: 0 9px 24px rgba(0, 0, 0, 0.2);
+}
+
+.featuredBottomActions {
+  position: absolute;
+  right: 22px;
+  bottom: 22px;
+}
+
+.featuredBottomActions button {
+  background: rgba(255, 249, 239, 0.78);
+  color: #092D29;
+  font-size: 23px;
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+/* Right-side dashboard cards */
+
+.rightColumn {
+  display: grid;
+  min-height: 445px;
+  grid-template-rows: minmax(155px, 0.85fr) minmax(230px, 1.15fr);
+  gap: 16px;
+}
+
+.topCards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 13px;
+}
+
+.weatherCard,
+.flightsCard {
+  display: flex;
+  flex-direction: column;
+  padding: 20px;
+  color: #092D29;
+  text-decoration: none;
+}
+
+.widgetHeading,
+.widgetTitle {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.weatherIcon {
+  font-size: 32px;
+  filter: drop-shadow(0 3px 5px rgba(198, 106, 53, 0.14));
+}
+
+.widgetHeading h2,
+.widgetTitle h2 {
+  margin: 0;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 19px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+}
+
+.widgetHeading p,
+.widgetHint {
+  margin: 4px 0 0;
+  color: #77786e;
+  font-size: 11px;
+}
+
+.weatherReading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  margin-top: auto;
+}
+
+.weatherReading > span {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(34px, 3vw, 51px);
+  letter-spacing: -0.05em;
+}
+
+.weatherReading small,
+.weatherRange {
+  color: #77786e;
+  font-size: 10px;
+}
+
+.weatherRange {
+  padding-top: 10px;
+  border-top: 1px solid rgba(9, 45, 41, 0.12);
+}
+
+.widgetTitle > span {
+  font-size: 24px;
+}
+
+.flightRoute {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 20px;
+  padding: 10px 0;
+  border-top: 1px solid rgba(9, 45, 41, 0.14);
+  border-bottom: 1px solid rgba(9, 45, 41, 0.14);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 20px;
+}
+
+.flightRoute span:nth-child(2) {
+  color: #C66A35;
+}
+
+.flightCaption {
+  margin-top: auto;
+  padding-top: 10px;
+  color: #77786e;
+  font-size: 10px;
+}
+
+/* Atlas map card */
+
+.atlasCard {
+  min-height: 0;
+  padding: 21px;
+  color: #092D29;
+  text-decoration: none;
+}
+
+.atlasHeading h2 {
+  margin: 0;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(17px, 1.8vw, 24px);
+  font-weight: 500;
+  letter-spacing: 0.17em;
+}
+
+.atlasHeading p {
+  margin: 5px 0 0;
+  font-size: 9px;
+  font-weight: 650;
+  letter-spacing: 0.22em;
+}
+
+.atlasGraphic {
+  position: absolute;
+  inset: 75px 16px 14px;
+  overflow: hidden;
+  opacity: 0.65;
+  background-image: radial-gradient(
+    rgba(9, 45, 41, 0.42) 0.8px,
+    transparent 1px
+  );
+  background-size: 6px 6px;
+  mask-image: radial-gradient(ellipse, black 20%, transparent 75%);
+}
+
+.atlasArcOne,
+.atlasArcTwo {
+  position: absolute;
+  top: 22%;
+  left: 7%;
+  width: 75%;
+  height: 130%;
+  border: 1.5px solid #C66A35;
+  border-color: #C66A35 transparent transparent transparent;
+  border-radius: 50%;
+  transform: rotate(-19deg);
+}
+
+.atlasArcTwo {
+  top: 0;
+  left: 35%;
+  width: 56%;
+  transform: rotate(26deg);
+}
+
+.atlasPointOne,
+.atlasPointTwo,
+.atlasPointThree {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #C66A35;
+  box-shadow:
+    0 0 0 4px rgba(198, 106, 53, 0.13),
+    0 0 14px rgba(198, 106, 53, 0.28);
+}
+
+.atlasPointOne {
+  top: 55%;
+  left: 18%;
+}
+
+.atlasPointTwo {
+  top: 29%;
+  left: 57%;
+}
+
+.atlasPointThree {
+  top: 10%;
+  right: 14%;
+}
+
+.atlasRoute {
+  position: absolute;
+  top: 25%;
+  left: 48%;
+  color: #C66A35;
+}
+
+.atlasDestination {
+  position: absolute;
+  right: 18px;
+  bottom: 18px;
+  left: 18px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px;
+  border: 1px solid rgba(255, 255, 255, 0.88);
+  border-radius: 15px;
+  background: rgba(255, 250, 241, 0.65);
+  box-shadow:
+    0 8px 24px rgba(50, 40, 25, 0.09),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  backdrop-filter: blur(22px) saturate(145%);
+  -webkit-backdrop-filter: blur(22px) saturate(145%);
+}
+
+.atlasDestinationIcon {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 11px;
+  background: rgba(233, 223, 207, 0.82);
+  font-size: 22px;
+}
+
+.atlasDestination > span:nth-child(2) {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.atlasDestination strong {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 13px;
+}
+
+.atlasDestination small {
+  color: #77786e;
+  font-size: 10px;
+}
+
+.atlasArrow {
+  margin-left: auto;
+  color: #C66A35;
+  font-size: 25px;
+}
+
+/* Lower dashboard panels */
+
+.lowerGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.8fr) minmax(280px, 0.95fr);
+  gap: 17px;
+}
+
+.escapesPanel,
+.journeyPanel {
+  padding: 23px;
+}
+
+.sectionHeading {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-bottom: 19px;
+}
+
+.sectionEyebrow {
+  margin: 0 0 3px;
+  font-size: 9px;
+  font-weight: 650;
+  letter-spacing: 0.2em;
+}
+
+.sectionHeading h2 {
+  margin: 0;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 35px;
+  font-weight: 400;
+  font-style: italic;
+  line-height: 1;
+}
+
+.sectionDescription {
+  flex: 1;
+  color: #77786e;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 12px;
+  font-style: italic;
+}
+
+.viewAll {
+  color: #092D29;
+  font-size: 11px;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color 180ms ease;
+}
+
+.viewAll:hover,
+.goalLink:hover {
+  color: #C66A35;
+}
+
+.viewAll span {
+  margin-left: 5px;
+}
+
+.escapeCards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 13px;
+}
+
+.escapeCard {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  outline: 1px solid rgba(9, 45, 41, 0.08);
+  border-radius: 16px;
+  background: rgba(255, 250, 241, 0.42);
+  box-shadow:
+    0 5px 17px rgba(35, 48, 39, 0.055),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  transition:
+    transform 250ms ease,
+    box-shadow 250ms ease;
+}
+
+.escapeCard:hover {
+  transform: translateY(-4px);
+  box-shadow:
+    0 12px 27px rgba(35, 48, 39, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+.escapeImage {
+  display: block;
+  height: 115px;
+  background-position: center;
+  background-size: cover;
+  transition: transform 450ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.escapeCard:hover .escapeImage {
+  transform: scale(1.06);
+}
+
+.saveButton {
+  position: absolute;
+  top: 9px;
+  right: 9px;
+  z-index: 2;
+  display: grid;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 50%;
+  background: rgba(255, 250, 241, 0.7);
+  color: #092D29;
+  cursor: pointer;
+  font-size: 18px;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.12);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  transition:
+    transform 200ms ease,
+    background 200ms ease;
+}
+
+.saveButton:hover {
+  transform: scale(1.1);
+  background: rgba(255, 255, 255, 0.94);
+}
+
+.escapeInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 12px;
+  color: #092D29;
+  text-decoration: none;
+}
+
+.escapeInfo strong {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 17px;
+  font-weight: 500;
+}
+
+.escapeInfo span {
+  color: #77786e;
+  font-size: 8px;
+  font-weight: 650;
+  letter-spacing: 0.13em;
+}
+
+/* Journey statistics */
+
+.journeyPanel {
+  display: flex;
+  flex-direction: column;
+}
+
+.statsGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 9px;
+  margin: 22px 0;
+}
+
+.stat {
+  display: flex;
+  min-height: 92px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  border: 1px solid rgba(255, 255, 255, 0.82);
+  outline: 1px solid rgba(9, 45, 41, 0.08);
+  border-radius: 50%;
+  aspect-ratio: 1;
+  background: rgba(255, 255, 255, 0.28);
+  box-shadow:
+    0 5px 15px rgba(35, 48, 39, 0.04),
+    inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  transition:
+    transform 220ms ease,
+    background 220ms ease;
+}
+
+.stat:hover {
+  transform: translateY(-3px);
+  background: rgba(255, 255, 255, 0.55);
+}
+
+.stat span {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 27px;
+}
+
+.stat strong {
+  font-size: 9px;
+  font-weight: 500;
+  text-align: center;
+}
+
+.travelGoal {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 15px;
+  border-top: 1px solid rgba(9, 45, 41, 0.12);
+}
+
+.travelGoal > div {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.travelGoal strong {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 15px;
+  font-style: italic;
+}
+
+.travelGoal > div span {
+  color: #77786e;
+  font-size: 10px;
+}
+
+.goalValue {
+  color: #C66A35;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 17px;
+}
+
+.goalLink {
+  align-self: flex-end;
+  margin-top: auto;
+  padding-top: 15px;
+  color: #092D29;
+  font-size: 10px;
+  text-decoration: none;
+  transition: color 180ms ease;
+}
+
+/* AI planner — compact floating dock */
+
+.aiPlanner {
+  position: fixed;
+  z-index: 45;
+  right: auto;
+  bottom: max(18px, env(safe-area-inset-bottom));
+  left: 50%;
+  display: grid;
+  width: min(440px, calc(100vw - 40px));
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: 0;
+  padding: 7px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  box-shadow: none;
+  transform: translateX(-50%);
+  transition:
+    width 600ms cubic-bezier(0.22, 1, 0.36, 1),
+    padding 500ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-radius 500ms cubic-bezier(0.22, 1, 0.36, 1),
+    background 450ms ease,
+    box-shadow 450ms ease;
+  animation: assistantFloatIn 550ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.aiBrand {
+  min-width: 0;
+  max-height: 0;
+  overflow: hidden;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  transform: translateY(9px);
+  transition:
+    opacity 250ms ease,
+    transform 450ms cubic-bezier(0.22, 1, 0.36, 1),
+    max-height 450ms ease,
+    padding 450ms ease;
+  pointer-events: none;
+}
+
+.aiBrand p {
+  margin: 0 0 5px;
+  color: #C66A35;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.27em;
+}
+
+.aiBrand h2 {
+  margin: 0;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(20px, 1.8vw, 26px);
+  font-weight: 400;
+  font-style: italic;
+  line-height: 1.05;
+}
+
+.aiInputArea {
+  min-width: 0;
+  width: 100%;
+}
+
+.aiForm {
+  display: flex;
+  min-height: 49px;
+  align-items: center;
+  gap: 10px;
+  padding: 3px 5px 3px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  outline: 1px solid rgba(9, 45, 41, 0.1);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.82);
+  box-shadow:
+    0 5px 18px rgba(65, 49, 31, 0.075),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(22px) saturate(150%);
+  -webkit-backdrop-filter: blur(22px) saturate(150%);
+  transition:
+    min-height 450ms ease,
+    padding 450ms ease,
+    box-shadow 220ms ease,
+    border-color 220ms ease,
+    background 220ms ease;
+}
+
+.aiForm:focus-within {
+  border-color: rgba(198, 106, 53, 0.42);
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow:
+    0 0 0 4px rgba(198, 106, 53, 0.075),
+    0 8px 24px rgba(65, 49, 31, 0.075);
+}
+
+.aiToggle {
+  display: grid;
+  width: 29px;
+  height: 29px;
+  flex: 0 0 29px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #C66A35;
+  cursor: pointer;
+  font-size: 24px;
+  line-height: 1;
+  transition:
+    transform 350ms cubic-bezier(0.22, 1, 0.36, 1),
+    background 200ms ease;
+}
+
+.aiToggle:hover {
+  transform: rotate(35deg);
+  background: rgba(198, 106, 53, 0.08);
+}
+
+.aiForm input {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: #092D29;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 12px;
+  font-style: italic;
+}
+
+.aiForm input::placeholder {
+  color: #85847b;
+}
+
+.aiForm > button[type="submit"] {
+  display: grid;
+  width: 39px;
+  height: 39px;
+  flex: 0 0 39px;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: #092D29;
+  color: white;
+  cursor: pointer;
+  font-size: 22px;
+  box-shadow: 0 4px 12px rgba(9, 45, 41, 0.18);
+  transition:
+    background 200ms ease,
+    transform 200ms ease,
+    box-shadow 200ms ease;
+}
+
+.aiForm > button[type="submit"]:hover {
+  transform: translateX(2px);
+  background: #164a43;
+  box-shadow: 0 6px 16px rgba(9, 45, 41, 0.25);
+}
+
+.aiSuggestions {
+  display: flex;
+  max-height: 0;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 0;
+  overflow: hidden;
+  opacity: 0;
+  transform: translateY(-10px);
+  transition:
+    max-height 450ms ease,
+    margin-top 450ms ease,
+    opacity 300ms ease,
+    transform 450ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.aiSuggestions a {
+  padding: 7px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.82);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.32);
+  color: #36473e;
+  font-size: 9px;
+  text-decoration: none;
+  box-shadow: 0 2px 8px rgba(35, 48, 39, 0.025);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  transition:
+    background 200ms ease,
+    transform 200ms ease,
+    border-color 200ms ease;
+}
+
+.aiSuggestions a:hover {
+  transform: translateY(-2px);
+  border-color: rgba(255, 255, 255, 1);
+  background: rgba(255, 255, 255, 0.75);
+}
+
+/* Desktop expansion */
+
+@media (min-width: 761px) {
+  .aiPlanner:hover,
+  .aiPlanner:focus-within,
+  .aiPlannerPinned {
+    width: min(920px, calc(100vw - 420px));
+    min-width: 570px;
+    grid-template-columns: minmax(165px, 0.52fr) minmax(0, 1.7fr);
+    gap: 18px;
+    padding: 13px 20px;
+    border-color: rgba(255, 255, 255, 0.82);
+    border-radius: 23px;
+    background:
+      radial-gradient(
+        ellipse at 0% 100%,
+        rgba(198, 106, 53, 0.14),
+        transparent 42%
+      ),
+      linear-gradient(
+        135deg,
+        rgba(255, 255, 255, 0.94),
+        rgba(244, 239, 230, 0.92)
+      );
+    box-shadow:
+      0 18px 50px rgba(9, 45, 41, 0.16),
+      0 3px 12px rgba(9, 45, 41, 0.06),
+      inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(30px) saturate(165%);
+    -webkit-backdrop-filter: blur(30px) saturate(165%);
+  }
+
+  .aiPlanner:hover .aiBrand,
+  .aiPlanner:focus-within .aiBrand,
+  .aiPlannerPinned .aiBrand {
+    max-height: 90px;
+    padding-right: 15px;
+    border-right: 1px solid rgba(9, 45, 41, 0.17);
+    opacity: 1;
+    transform: translateY(0);
+    transition-delay: 100ms;
+    pointer-events: auto;
+  }
+
+  .aiPlanner:hover .aiSuggestions,
+  .aiPlanner:focus-within .aiSuggestions,
+  .aiPlannerPinned .aiSuggestions {
+    max-height: 70px;
+    margin-top: 9px;
+    opacity: 1;
+    transform: translateY(0);
+    transition-delay: 140ms;
+    pointer-events: auto;
+  }
+
+  .aiPlanner:hover .aiForm,
+  .aiPlanner:focus-within .aiForm,
+  .aiPlannerPinned .aiForm {
+    min-height: 48px;
+  }
+}
+
+/* Tablet */
+
+@media (max-width: 1050px) {
+  .dashboardGrid {
+    grid-template-columns: minmax(0, 1.2fr) minmax(300px, 0.9fr);
+  }
+
+  .featured {
+    min-height: 400px;
+  }
+
+  .rightColumn {
+    min-height: 400px;
+  }
+
+  .lowerGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .journeyPanel {
+    min-height: 200px;
+  }
+
+  .statsGrid {
+    max-width: 360px;
+  }
+}
+
+/* Desktop layout — natural content height, no viewport compression */
+
+@media (min-width: 761px) {
+  .page {
+    height: auto;
+    min-height: 0;
+    gap: clamp(14px, 1.4vw, 20px);
+    padding-bottom: 116px;
+    box-sizing: border-box;
+  }
+
+  .dashboardGrid {
+    min-height: 445px;
+    flex: 0 0 auto;
+    grid-template-columns: minmax(0, 1.4fr) minmax(330px, 1fr);
+    gap: clamp(12px, 1.2vw, 18px);
+  }
+
+  .featured {
+    min-height: 445px;
+    height: auto;
+    border-radius: 27px;
+  }
+
+  .rightColumn {
+    min-height: 445px;
+    height: auto;
+    grid-template-rows: minmax(165px, 0.85fr) minmax(245px, 1.15fr);
+    gap: clamp(10px, 1.2vw, 16px);
+  }
+
+  .topCards {
+    min-height: 165px;
+    gap: clamp(9px, 1vw, 13px);
+  }
+
+  .weatherCard,
+  .flightsCard {
+    min-height: 165px;
+    padding: clamp(13px, 1.35vw, 20px);
+  }
+
+  .atlasCard {
+    min-height: 245px;
+    padding: clamp(15px, 1.5vw, 21px);
+  }
+
+  .lowerGrid {
+    min-height: 0;
+    flex: 0 0 auto;
+    grid-template-columns: minmax(0, 1.8fr) minmax(280px, 0.95fr);
+    gap: clamp(12px, 1.2vw, 18px);
+    align-items: stretch;
+  }
+
+  .escapesPanel,
+  .journeyPanel {
+    min-height: 275px;
+    height: auto;
+    padding: clamp(17px, 1.5vw, 23px);
+  }
+
+  .journeyPanel {
+    overflow: hidden;
+  }
+
+  .sectionHeading {
+    margin-bottom: clamp(12px, 1.2vh, 19px);
+  }
+
+  .sectionHeading h2 {
+    font-size: clamp(27px, 2.3vw, 35px);
+  }
+
+  .escapeCards {
+    gap: clamp(8px, 0.9vw, 13px);
+  }
+
+  .escapeImage {
+    height: clamp(90px, 10vh, 115px);
+  }
+
+  .escapeInfo {
+    padding: 9px 10px;
+  }
+
+  .escapeInfo strong {
+    font-size: clamp(13px, 1.1vw, 17px);
+  }
+
+  .statsGrid {
+    margin: clamp(12px, 1.7vh, 20px) 0;
+  }
+
+  .stat {
+    min-height: 0;
+  }
+
+  .stat span {
+    font-size: clamp(20px, 1.8vw, 27px);
+  }
+
+  .travelGoal {
+    flex-shrink: 0;
+  }
+
+  .goalLink {
+    flex-shrink: 0;
+  }
+}
+
+/* Short desktop screens */
+
+@media (min-width: 761px) and (max-height: 699px) {
+  .page {
+    padding-bottom: 100px;
+  }
+
+  .dashboardGrid,
+  .rightColumn {
+    min-height: 400px;
+  }
+
+  .featured {
+    min-height: 400px;
+  }
+
+  .aiPlanner {
+    bottom: 12px;
+  }
+}
+
+/* Mobile */
+
+@media (max-width: 760px) {
+  .page {
+    gap: 13px;
+    padding-bottom: 82px;
+  }
+
+  .dashboardGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .featured {
+    min-height: 430px;
+    border-radius: 21px;
+  }
+
+  .featuredContent {
+    right: 20px;
+    bottom: 25px;
+    left: 91px;
+  }
+
+  .featuredContent h1 {
+    font-size: clamp(34px, 9vw, 49px);
+  }
+
+  .featuredDescription {
+    font-size: 13px;
+  }
+
+  .featuredLocation {
+    top: 15px;
+    left: 15px;
+    padding: 8px 12px;
+    font-size: 11px;
+  }
+
+  .featuredControls {
+    top: 15px;
+    right: 15px;
+  }
+
+  .featuredControls button {
+    width: 35px;
+    height: 35px;
+  }
+
+  .thumbnailRail {
+    top: 83px;
+    left: 15px;
+  }
+
+  .thumbnail {
+    width: 48px;
+    height: 43px;
+  }
+
+  .rightColumn {
+    min-height: 390px;
+    grid-template-rows: 155px 220px;
+  }
+
+  .topCards {
+    gap: 9px;
+  }
+
+  .weatherCard,
+  .flightsCard {
+    padding: 14px;
+  }
+
+  .widgetHeading h2,
+  .widgetTitle h2 {
+    font-size: 15px;
+  }
+
+  .weatherReading > span {
+    font-size: 34px;
+  }
+
+  .atlasCard {
+    padding: 17px;
+  }
+
+  .escapesPanel,
+  .journeyPanel {
+    padding: 18px;
+  }
+
+  .sectionHeading {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .sectionDescription {
+    display: none;
+  }
+
+  .escapeCards {
+    grid-template-columns: 1fr;
+  }
+
+  .escapeImage {
+    height: 155px;
+  }
+
+  /* Mobile AI dock: collapsed by default, tap sparkle to expand */
+
+  .aiPlanner {
+    position: fixed;
+    right: auto;
+    bottom: max(12px, env(safe-area-inset-bottom));
+    left: 50%;
+    display: grid;
+    width: calc(100vw - 28px);
+    min-width: 0;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    padding: 6px;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    background: transparent;
+    box-shadow: none;
+    transform: translateX(-50%);
+    animation: none;
+  }
+
+  .aiBrand {
+    display: none;
+  }
+
+  .aiForm {
+    min-height: 48px;
+    gap: 8px;
+    padding-left: 11px;
+  }
+
+  .aiForm input {
+    font-size: 11px;
+  }
+
+  .aiForm > button[type="submit"] {
+    width: 39px;
+    height: 39px;
+    flex-basis: 39px;
+  }
+
+  .aiSuggestions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .aiSuggestions a {
+    text-align: center;
+  }
+
+  .aiPlannerPinned {
+    width: calc(100vw - 28px);
+    padding: 8px;
+    border-color: rgba(255, 255, 255, 0.82);
+    border-radius: 22px;
+    background: rgba(244, 239, 230, 0.96);
+    box-shadow: 0 16px 42px rgba(9, 45, 41, 0.17);
+    backdrop-filter: blur(28px) saturate(155%);
+    -webkit-backdrop-filter: blur(28px) saturate(155%);
+  }
+
+  .aiPlannerPinned .aiSuggestions {
+    max-height: 180px;
+    margin-top: 10px;
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+  }
+}
+
+/* Small mobile */
+
+@media (max-width: 420px) {
+  .featured {
+    min-height: 405px;
+  }
+
+  .featuredContent {
+    left: 78px;
+  }
+
+  .featuredBottomActions {
+    right: 14px;
+    bottom: 14px;
+  }
+
+  .topCards {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .weatherReading {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .weatherReading small {
+    font-size: 9px;
+  }
+
+  .atlasHeading h2 {
+    font-size: 16px;
+  }
+
+  .statsGrid {
+    gap: 5px;
+  }
+
+  .stat span {
+    font-size: 23px;
+  }
+
+  .stat strong {
+    font-size: 8px;
+  }
+}
+
+/* Dark theme */
+
+/* MIDNIGHT LUXURY */
+:global(:root[data-theme="dark"]) .page {
+  color: var(--text-primary);
+}
+
+:global(:root[data-theme="dark"]) .weatherCard,
+:global(:root[data-theme="dark"]) .flightsCard,
+:global(:root[data-theme="dark"]) .atlasCard,
+:global(:root[data-theme="dark"]) .escapesPanel,
+:global(:root[data-theme="dark"]) .journeyPanel {
+  background: linear-gradient(145deg, #18253A, #111C2C);
+  border-color: var(--border-subtle);
+  outline-color: rgba(214, 198, 165, 0.06);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255,255,255,.04);
+}
+
+:global(:root[data-theme="dark"]) .weatherCard,
+:global(:root[data-theme="dark"]) .flightsCard,
+:global(:root[data-theme="dark"]) .atlasCard,
+:global(:root[data-theme="dark"]) .escapeInfo,
+:global(:root[data-theme="dark"]) .viewAll,
+:global(:root[data-theme="dark"]) .goalLink,
+:global(:root[data-theme="dark"]) .journeyPanel {
+  color: var(--text-primary);
+}
+
+:global(:root[data-theme="dark"]) .widgetHeading p,
+:global(:root[data-theme="dark"]) .widgetHint,
+:global(:root[data-theme="dark"]) .weatherReading small,
+:global(:root[data-theme="dark"]) .weatherRange,
+:global(:root[data-theme="dark"]) .flightCaption,
+:global(:root[data-theme="dark"]) .atlasDestination small,
+:global(:root[data-theme="dark"]) .sectionDescription,
+:global(:root[data-theme="dark"]) .escapeInfo span,
+:global(:root[data-theme="dark"]) .travelGoal > div span {
+  color: var(--text-secondary);
+}
+
+:global(:root[data-theme="dark"]) .atlasDestination,
+:global(:root[data-theme="dark"]) .stat,
+:global(:root[data-theme="dark"]) .escapeCard {
+  background: #1B2738;
+  border-color: var(--border-subtle);
+  color: var(--text-primary);
+}
+
+:global(:root[data-theme="dark"]) .travelGoal,
+:global(:root[data-theme="dark"]) .flightRoute {
+  border-color: var(--border-subtle);
+}
+
+:global(:root[data-theme="dark"]) .featuredLocation,
+:global(:root[data-theme="dark"]) .featuredBottomActions button {
+  background: rgba(11, 18, 32, 0.82);
+  color: #EDE6D6;
+  border-color: rgba(214, 198, 165, 0.28);
+}
+
+:global(:root[data-theme="dark"]) .sectionHeading h2,
+:global(:root[data-theme="dark"]) .atlasHeading h2,
+:global(:root[data-theme="dark"]) .widgetHeading h2,
+:global(:root[data-theme="dark"]) .widgetTitle h2 {
+  color: var(--text-primary);
+}
+
+:global(:root[data-theme="dark"]) .exploreButton {
+  background: #D6C6A5;
+  color: #0B1220;
+  border-color: #D6C6A5;
+}
+
+:global(:root[data-theme="dark"]) .thumbnailActive {
+  border-color: #D6C6A5;
+}
+
+/* Animations */
+
+@keyframes imageReveal {
+  from {
+    opacity: 0.55;
+    transform: scale(1.035);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes contentReveal {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes assistantFloatIn {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 16px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+/* Accessibility */
+
+@media (prefers-reduced-motion: reduce) {
+  .featuredImage,
+  .featuredContent {
+    animation: none;
+  }
+
+  .featuredControls button,
+  .featuredBottomActions button,
+  .escapeImage,
+  .escapeCard,
+  .exploreButton,
+  .weatherCard,
+  .flightsCard,
+  .atlasCard,
+  .stat,
+  .aiPlanner,
+  .aiBrand,
+  .aiForm,
+  .aiToggle,
+  .aiForm button,
+  .aiSuggestions,
+  .aiSuggestions a {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* Home now uses the shared in-flow AI footer. Remove the legacy
+   bottom reservation that created a large blank strip. */
+.page {
+  padding-bottom: 0 !important;
+}
+
+.featuredControls {
+  display: none !important;
+}
+
+@media (min-width: 761px) {
+  .page {
+    padding-bottom: 0 !important;
+  }
+}
+
+@media (min-width: 761px) and (max-height: 699px) {
+  .page {
+    padding-bottom: 0 !important;
+  }
+}
+
+@media (max-width: 760px) {
+  .page {
+    padding-bottom: 0 !important;
+  }
+}

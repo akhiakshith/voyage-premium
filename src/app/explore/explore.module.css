@@ -1,0 +1,1225 @@
+
+/* FILE: src/app/explore/explore.module.css */
+
+.explorePage {
+  width: 100%;
+  max-width: 1720px;
+  min-height: 100%;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 245px minmax(0, 1fr);
+  gap: 20px;
+  color: var(--text-primary, #092d29);
+}
+
+.sidebar {
+  position: sticky;
+  top: 18px;
+  align-self: start;
+  min-width: 0;
+  max-height: calc(100svh - 36px);
+  display: flex;
+  flex-direction: column;
+  padding: 24px 16px 18px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(9, 45, 41, 0.2) transparent;
+  border: 1px solid var(--border-subtle, #e4e0d7);
+  border-radius: 24px;
+  background: var(--surface-primary, #fbf9f4);
+  box-shadow: 0 12px 34px rgba(49, 39, 26, 0.045);
+}
+
+.sidebarHeading {
+  padding: 10px 12px 28px;
+}
+
+.eyebrow {
+  display: block;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .2em;
+  line-height: 1.6;
+}
+
+.sidebarHeading h1 {
+  margin: 0 0 8px;
+  font-family: var(--font-editorial-serif, Georgia, serif);
+  font-size: clamp(42px, 4vw, 60px);
+  font-weight: 400;
+  font-style: italic;
+  line-height: 1;
+}
+
+.sideNavigation {
+  display: grid;
+  gap: 7px;
+}
+
+.sideItem {
+  min-height: 47px;
+  padding: 0 14px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-primary, #092d29);
+  text-align: left;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  transition: background 180ms ease, color 180ms ease;
+}
+
+.sideItem:hover {
+  background: var(--surface-secondary, #f0ebe2);
+}
+
+.sideItemActive {
+  background: var(--voyage-forest, #092d29);
+  color: #fffaf2;
+}
+
+.sideItemActive:hover {
+  background: var(--voyage-forest, #092d29);
+}
+
+.sideIcon {
+  width: 22px;
+  font-size: 21px;
+  text-align: center;
+}
+
+.sidebarFeature {
+  position: relative;
+  min-height: 300px;
+  flex: 1;
+  margin-top: auto;
+  overflow: hidden;
+  display: flex;
+  align-items: flex-end;
+  border-radius: 18px;
+  background: #233c33;
+}
+
+.sidebarFeatureImage {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(180deg, transparent 5%, rgba(4, 25, 20, .88) 100%),
+    url("https://images.unsplash.com/photo-1533105079780-92b9be482077?auto=format&fit=crop&w=700&q=85");
+  background-position: center;
+  background-size: cover;
+  transition: transform 500ms ease;
+}
+
+.sidebarFeature:hover .sidebarFeatureImage {
+  transform: scale(1.04);
+}
+
+.sidebarFeatureContent {
+  position: relative;
+  z-index: 1;
+  padding: 22px 18px;
+  color: #fffaf2;
+}
+
+.sidebarFeatureContent > span {
+  color: #f5a36c;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .2em;
+}
+
+.sidebarFeatureContent h3 {
+  margin: 9px 0;
+  font-family: var(--font-editorial-serif, Georgia, serif);
+  font-size: 27px;
+  font-weight: 400;
+  line-height: 1.08;
+}
+
+.sidebarFeatureContent p {
+  margin: 0 0 16px;
+  color: rgba(255, 250, 242, .82);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.sidebarFeatureContent button {
+  min-height: 38px;
+  padding: 0 15px;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  border: 0;
+  border-radius: 999px;
+  background: #f4efe6;
+  color: #092d29;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.mainContent {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 23px;
+  padding-bottom: 14px;
+}
+
+.hero {
+  position: relative;
+  min-height: 335px;
+  overflow: visible;
+  display: flex;
+  align-items: center;
+  border-radius: 26px;
+  isolation: isolate;
+  background: #d9c4ae;
+}
+
+.heroImage {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  background-image:
+    linear-gradient(90deg, rgba(21, 30, 26, .58) 0%, rgba(21, 30, 26, .2) 55%, rgba(21, 30, 26, 0) 100%),
+    url("https://images.unsplash.com/photo-1613395877344-13d4a8e0d49e?auto=format&fit=crop&w=1800&q=90");
+  background-position: center 52%;
+  background-size: cover;
+}
+
+.heroContent {
+  position: relative;
+  width: min(570px, 75%);
+  padding: 34px 44px;
+  color: #fffaf2;
+}
+
+.heroContent .eyebrow {
+  margin-bottom: 10px;
+}
+
+.heroContent h2 {
+  margin: 0;
+  font-family: var(--font-editorial-serif, Georgia, serif);
+  font-size: clamp(42px, 4.4vw, 65px);
+  font-weight: 400;
+  font-style: italic;
+  line-height: .98;
+  letter-spacing: -.035em;
+}
+
+.heroContent > p {
+  margin: 16px 0 20px;
+  font-family: var(--font-editorial-serif, Georgia, serif);
+  font-size: 17px;
+  line-height: 1.45;
+}
+
+.searchForm {
+  position: relative;
+  width: min(560px, 100%);
+  min-height: 56px;
+  padding: 5px 6px 5px 17px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  border: 1px solid rgba(255,255,255,.6);
+  border-radius: 999px;
+  background: #fbf6ed;
+  box-shadow: 0 8px 25px rgba(20, 30, 25, .12);
+  color: #092d29;
+}
+
+.searchIcon {
+  font-size: 24px;
+  line-height: 1;
+}
+
+.searchForm input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: #092d29;
+  font-family: inherit;
+  font-size: 13px;
+}
+
+.searchForm input::placeholder {
+  color: #77756e;
+}
+
+.filterButton {
+  width: 38px;
+  height: 38px;
+  flex: 0 0 auto;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #092d29;
+  font-size: 23px;
+  cursor: pointer;
+}
+
+.filterButton:hover {
+  background: #eee6d9;
+}
+
+.searchSubmit {
+  min-height: 44px;
+  padding: 0 19px;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  border: 0;
+  border-radius: 999px;
+  background: #092d29;
+  color: #fffaf2;
+  font-family: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  transition: background 180ms ease, transform 180ms ease;
+}
+
+.searchSubmit:hover {
+  background: #16483e;
+  transform: translateY(-1px);
+}
+
+.filterPopover {
+  position: absolute;
+  z-index: 5;
+  top: calc(100% - 20px);
+  left: 44px;
+  width: min(340px, calc(100% - 88px));
+  padding: 17px;
+  display: grid;
+  gap: 13px;
+  border: 1px solid var(--border-subtle, #e4e0d7);
+  border-radius: 16px;
+  background: var(--surface-elevated, #fffdfa);
+  color: var(--text-primary, #092d29);
+  box-shadow: 0 15px 40px rgba(30, 35, 30, .17);
+}
+
+.filterPopover label {
+  display: grid;
+  gap: 7px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.filterPopover select {
+  min-height: 39px;
+  padding: 0 10px;
+  border: 1px solid var(--border-subtle, #e4e0d7);
+  border-radius: 9px;
+  background: var(--surface-primary, #fbf9f4);
+  color: inherit;
+  font: inherit;
+}
+
+.filterPopover > button {
+  min-height: 40px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--voyage-forest, #092d29);
+  color: white;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.categorySection,
+.trendingSection {
+  min-width: 0;
+}
+
+.sectionHeading {
+  min-height: 34px;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 17px;
+}
+
+.sectionHeading h2 {
+  margin: 0;
+  flex: 0 0 auto;
+  font-family: var(--font-editorial-serif, Georgia, serif);
+  font-size: clamp(22px, 2vw, 29px);
+  font-weight: 400;
+  font-style: italic;
+  letter-spacing: -.025em;
+}
+
+.headingRule {
+  height: 1px;
+  flex: 1;
+  background: var(--border-subtle, #e4e0d7);
+}
+
+.sectionHeading > button {
+  padding: 5px 0 5px 8px;
+  border: 0;
+  background: transparent;
+  color: var(--text-primary, #092d29);
+  font: inherit;
+  font-size: 11px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.categoryGrid {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 9px;
+}
+
+.categoryCard {
+  min-width: 0;
+  min-height: 87px;
+  padding: 10px 5px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid var(--border-subtle, #e4e0d7);
+  border-radius: 15px;
+  background: var(--surface-primary, #fbf9f4);
+  color: var(--text-primary, #092d29);
+  cursor: pointer;
+  transition: border-color 180ms ease, background 180ms ease, transform 180ms ease;
+}
+
+.categoryCard:hover {
+  transform: translateY(-2px);
+  border-color: var(--voyage-copper, #f45b16);
+}
+
+.categoryCardActive {
+  border-color: var(--voyage-forest, #092d29);
+  background: var(--surface-secondary, #eee7dc);
+}
+
+.categoryCard > span {
+  font-size: 25px;
+  line-height: 1;
+}
+
+.categoryCard small {
+  font-family: var(--font-editorial-serif, Georgia, serif);
+  font-size: 11px;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.sortControls {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.sortControls button {
+  min-height: 30px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-secondary, #64716b);
+  font: inherit;
+  font-size: 10px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.sortControls .sortActive {
+  background: var(--voyage-forest, #092d29);
+  color: #fffaf2;
+}
+
+.destinationGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 13px;
+}
+
+.destinationCard {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--border-subtle, #e4e0d7);
+  border-radius: 17px;
+  background: var(--surface-primary, #fbf9f4);
+}
+
+.destinationImage {
+  position: relative;
+  min-height: 205px;
+  aspect-ratio: 1.03 / 1;
+  overflow: hidden;
+  display: flex;
+  align-items: flex-end;
+  padding: 15px;
+  background-position: center;
+  background-size: cover;
+  color: white;
+  transition: background-size 300ms ease;
+}
+
+.saveButton {
+  position: absolute;
+  top: 11px;
+  right: 11px;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(255,255,255,.6);
+  border-radius: 50%;
+  background: rgba(255,255,255,.85);
+  color: #092d29;
+  font-size: 19px;
+  cursor: pointer;
+  transition: transform 180ms ease, background 180ms ease;
+}
+
+.saveButton:hover {
+  transform: scale(1.08);
+}
+
+.saveButton.saved {
+  background: #092d29;
+  color: #fffaf2;
+}
+
+.destinationInfo {
+  min-width: 0;
+  padding-right: 20px;
+}
+
+.destinationInfo > span {
+  display: block;
+  margin-bottom: 6px;
+  color: rgba(255,255,255,.82);
+  font-size: 8px;
+  font-weight: 600;
+  letter-spacing: .13em;
+}
+
+.destinationInfo h3 {
+  margin: 0 0 5px;
+  font-family: var(--font-editorial-serif, Georgia, serif);
+  font-size: clamp(19px, 1.7vw, 25px);
+  font-weight: 400;
+  line-height: 1.1;
+}
+
+.destinationInfo p {
+  margin: 0;
+  color: rgba(255,255,255,.85);
+  font-size: 10px;
+  line-height: 1.4;
+}
+
+.destinationArrow {
+  position: absolute;
+  right: 12px;
+  bottom: 13px;
+  width: 31px;
+  height: 31px;
+  border: 1px solid rgba(255,255,255,.7);
+  border-radius: 50%;
+  background: rgba(244,239,230,.9);
+  color: #092d29;
+  font-size: 17px;
+  cursor: pointer;
+  transition: transform 180ms ease;
+}
+
+.destinationArrow:hover {
+  transform: translateX(3px);
+}
+
+.emptyState {
+  min-height: 220px;
+  padding: 30px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: 1px dashed var(--border-strong, #d4cec2);
+  border-radius: 18px;
+  text-align: center;
+}
+
+.emptyState > span {
+  font-size: 30px;
+}
+
+.emptyState h3 {
+  margin: 10px 0 5px;
+  font-family: var(--font-editorial-serif, Georgia, serif);
+  font-size: 25px;
+  font-weight: 400;
+}
+
+.emptyState p {
+  margin: 0 0 14px;
+  color: var(--text-secondary, #64716b);
+  font-size: 12px;
+}
+
+.emptyState button,
+.viewMore {
+  min-height: 36px;
+  padding: 0 16px;
+  border: 1px solid var(--border-strong, #d4cec2);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-primary, #092d29);
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.viewMore {
+  margin: 14px auto 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.aiPanel {
+  min-height: 125px;
+  padding: 18px 23px;
+  display: grid;
+  grid-template-columns: minmax(185px, .7fr) minmax(0, 2fr);
+  align-items: center;
+  gap: 22px;
+  border: 1px solid var(--border-subtle, #e4e0d7);
+  border-radius: 21px;
+  background:
+    radial-gradient(ellipse at 0% 100%, rgba(244, 91, 22, .08), transparent 45%),
+    var(--surface-secondary, #f3eee5);
+}
+
+.aiBrand {
+  padding-right: 20px;
+  border-right: 1px solid var(--border-strong, #d4cec2);
+}
+
+.aiBrand > span {
+  color: var(--voyage-copper, #f45b16);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .24em;
+}
+
+.aiBrand h2 {
+  margin: 5px 0 0;
+  font-family: var(--font-editorial-serif, Georgia, serif);
+  font-size: clamp(21px, 2vw, 29px);
+  font-weight: 400;
+  font-style: italic;
+  line-height: 1.08;
+}
+
+.aiContent {
+  min-width: 0;
+}
+
+.aiSearch {
+  min-height: 49px;
+  padding: 5px 6px 5px 15px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border: 1px solid var(--border-strong, #d4cec2);
+  border-radius: 999px;
+  background: var(--surface-primary, #fbf9f4);
+}
+
+.aiSearch > span {
+  color: var(--voyage-copper, #f45b16);
+  font-size: 23px;
+}
+
+.aiSearch input {
+  min-width: 0;
+  flex: 1;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--text-primary, #092d29);
+  font-family: var(--font-editorial-serif, Georgia, serif);
+  font-size: 13px;
+  font-style: italic;
+}
+
+.aiSearch input::placeholder {
+  color: var(--text-secondary, #64716b);
+}
+
+.aiSearch button {
+  width: 38px;
+  height: 38px;
+  flex: 0 0 auto;
+  border: 0;
+  border-radius: 50%;
+  background: var(--voyage-forest, #092d29);
+  color: #fffaf2;
+  font-size: 19px;
+  cursor: pointer;
+}
+
+.suggestions {
+  margin-top: 9px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.suggestions button {
+  min-height: 29px;
+  padding: 0 12px;
+  border: 1px solid var(--border-strong, #d4cec2);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-primary, #092d29);
+  font: inherit;
+  font-size: 10px;
+  cursor: pointer;
+  transition: background 180ms ease;
+}
+
+.suggestions button:hover {
+  background: var(--surface-primary, #fbf9f4);
+}
+
+@media (min-width: 761px) {
+  .explorePage {
+    align-items: stretch;
+  }
+
+  .sidebar {
+    min-height: 0;
+  }
+}
+
+@media (max-width: 1250px) {
+  .explorePage {
+    grid-template-columns: 205px minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  .categoryGrid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .destinationGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .destinationImage {
+    min-height: 190px;
+  }
+}
+
+@media (max-width: 900px) {
+  .explorePage {
+    grid-template-columns: 1fr;
+  }
+
+  .sidebar {
+    position: static;
+    max-height: none;
+    overflow: visible;
+    padding: 15px;
+    box-shadow: none;
+  }
+
+  .sidebarHeading {
+    padding: 4px 5px 13px;
+  }
+
+  .sidebarHeading h1 {
+    font-size: 36px;
+  }
+
+  .sidebarHeading .eyebrow {
+    font-size: 8px;
+  }
+
+  .sideNavigation {
+    display: flex;
+    overflow-x: auto;
+    padding-bottom: 3px;
+  }
+
+  .sideItem {
+    min-height: 39px;
+    flex: 0 0 auto;
+    padding: 0 13px;
+    font-size: 11px;
+  }
+
+  .sideIcon {
+    display: none;
+  }
+
+  .sidebarFeature {
+    display: none;
+  }
+
+  .mainContent {
+    gap: 21px;
+  }
+
+  .hero {
+    min-height: 310px;
+  }
+
+  .heroContent {
+    padding: 27px;
+  }
+}
+
+@media (max-width: 600px) {
+  .explorePage {
+    gap: 14px;
+  }
+
+  .sidebar {
+    padding: 13px 12px;
+    border-radius: 17px;
+  }
+
+  .mainContent {
+    gap: 20px;
+  }
+
+  .hero {
+    min-height: 360px;
+    align-items: flex-end;
+    border-radius: 19px;
+  }
+
+  .heroImage {
+    background-position: 60% center;
+  }
+
+  .heroContent {
+    width: 100%;
+    padding: 25px 19px;
+  }
+
+  .heroContent h2 {
+    font-size: 45px;
+  }
+
+  .heroContent > p {
+    font-size: 15px;
+  }
+
+  .desktopBreak {
+    display: none;
+  }
+
+  .searchForm {
+    min-height: 51px;
+    gap: 5px;
+    padding-left: 12px;
+  }
+
+  .searchForm input {
+    font-size: 11px;
+  }
+
+  .searchSubmit {
+    min-height: 39px;
+    padding: 0 12px;
+    font-size: 11px;
+  }
+
+  .filterButton {
+    width: 30px;
+  }
+
+  .filterPopover {
+    left: 10px;
+    width: calc(100% - 20px);
+  }
+
+  .sectionHeading {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .sectionHeading h2 {
+    font-size: 23px;
+  }
+
+  .headingRule {
+    min-width: 20px;
+  }
+
+  .sectionHeading > button {
+    font-size: 10px;
+  }
+
+  .categoryGrid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 7px;
+  }
+
+  .categoryCard {
+    min-height: 77px;
+    border-radius: 12px;
+  }
+
+  .categoryCard > span {
+    font-size: 21px;
+  }
+
+  .categoryCard small {
+    font-size: 9px;
+  }
+
+  .trendingSection .sectionHeading {
+    align-items: flex-start;
+  }
+
+  .sortControls {
+    width: 100%;
+    overflow-x: auto;
+  }
+
+  .sortControls button {
+    padding-inline: 10px;
+  }
+
+  .destinationGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .destinationImage {
+    min-height: 205px;
+    aspect-ratio: .78 / 1;
+    padding: 11px;
+  }
+
+  .destinationInfo h3 {
+    font-size: 19px;
+  }
+
+  .destinationInfo p {
+    font-size: 9px;
+  }
+
+  .destinationInfo > span {
+    font-size: 7px;
+  }
+
+  .destinationArrow {
+    right: 8px;
+    bottom: 9px;
+    width: 27px;
+    height: 27px;
+  }
+
+  .saveButton {
+    top: 8px;
+    right: 8px;
+    width: 30px;
+    height: 30px;
+  }
+
+  .aiPanel {
+    grid-template-columns: 1fr;
+    gap: 12px;
+    padding: 17px;
+    border-radius: 17px;
+  }
+
+  .aiBrand {
+    padding: 0;
+    border: 0;
+  }
+
+  .aiBrand h2 br {
+    display: none;
+  }
+
+  .aiBrand h2 {
+    font-size: 23px;
+  }
+
+  .aiSearch input {
+    font-size: 11px;
+  }
+
+  .suggestions {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 3px;
+  }
+
+  .suggestions button {
+    flex: 0 0 auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sideItem,
+  .sidebarFeatureImage,
+  .searchSubmit,
+  .categoryCard,
+  .saveButton,
+  .destinationArrow,
+  .suggestions button {
+    transition: none;
+  }
+}
+/* Shared shell alignment: sticky Explore rail sits below the global header. */
+@media (min-width: 901px) {
+  .explorePage {
+    align-items: start;
+    gap: clamp(16px, 1.5vw, 22px);
+    padding-bottom: 0;
+  }
+
+  .sidebar {
+    position: sticky;
+    top: 94px;
+    max-height: calc(100svh - 110px);
+    min-height: 0;
+    align-self: start;
+  }
+
+  .mainContent {
+    min-width: 0;
+    padding-bottom: 0;
+  }
+}
+
+@media (max-width: 900px) {
+  .sidebar {
+    position: static;
+    top: auto;
+    max-height: none;
+  }
+}
+
+/* Leave a deliberate small gap between the Explore rail/promo and
+   the shared AI footer. The rail remains in its own grid column. */
+.explorePage {
+  margin-bottom: 18px;
+}
+
+@media (max-width: 900px) {
+  .explorePage {
+    margin-bottom: 14px;
+  }
+}
+
+/* Desktop rail is anchored to the viewport so it remains visible while the
+   discovery column scrolls. The main column reserves its own rail space. */
+@media (min-width: 901px) {
+  .explorePage {
+    display: block;
+    width: 100%;
+    max-width: 1720px;
+    min-height: 0;
+    margin: 0 auto;
+    padding: 0;
+  }
+
+  .sidebar {
+    position: fixed;
+    top: calc(var(--voyage-header-height, 76px) + 18px);
+    bottom: 18px;
+    left: max(clamp(20px, 3.8vw, 64px), calc((100vw - 1720px) / 2));
+    z-index: 60;
+    width: 245px;
+    max-height: none;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .mainContent {
+    width: auto;
+    min-width: 0;
+    margin-left: 265px;
+    padding-bottom: 0;
+  }
+}
+
+@media (min-width: 901px) and (max-width: 1250px) {
+  .sidebar {
+    width: 205px;
+  }
+
+  .mainContent {
+    margin-left: 225px;
+  }
+}
+
+@media (max-width: 900px) {
+  .explorePage {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sidebar {
+    position: static;
+    width: 100%;
+    max-height: none;
+    overflow: visible;
+  }
+
+  .mainContent {
+    width: 100%;
+    margin-left: 0;
+  }
+}
+
+/* As the shared assistant becomes the page footer, keep the Explore rail
+   above it and temporarily tuck the promo panel away so nothing overlaps. */
+:global(body:has([class*="aiPlannerFooter"])) .sidebar {
+  bottom: 158px;
+}
+
+:global(body:has([class*="aiPlannerFooter"])) .sidebarFeature {
+  display: none;
+}
+
+
+/* =========================================
+   MIDNIGHT LUXURY — EXPLORE
+   ========================================= */
+:global(:root[data-theme="dark"]) .explorePage {
+  color: var(--text-primary);
+}
+
+:global(:root[data-theme="dark"]) .sidebar,
+:global(:root[data-theme="dark"]) .filterPopover,
+:global(:root[data-theme="dark"]) .categoryCard,
+:global(:root[data-theme="dark"]) .destinationCard,
+:global(:root[data-theme="dark"]) .aiPanel {
+  background: #141E2E;
+  border-color: var(--border-subtle);
+  color: var(--text-primary);
+  box-shadow: 0 12px 34px rgba(0,0,0,.16);
+}
+
+:global(:root[data-theme="dark"]) .sideItem,
+:global(:root[data-theme="dark"]) .sortControls button,
+:global(:root[data-theme="dark"]) .sectionHeading > button,
+:global(:root[data-theme="dark"]) .destinationArrow {
+  color: var(--text-secondary);
+}
+
+:global(:root[data-theme="dark"]) .sideItem:hover,
+:global(:root[data-theme="dark"]) .filterButton,
+:global(:root[data-theme="dark"]) .sortControls button,
+:global(:root[data-theme="dark"]) .searchForm,
+:global(:root[data-theme="dark"]) .filterPopover select {
+  background: #1B2738;
+  border-color: var(--border-subtle);
+  color: var(--text-primary);
+}
+
+:global(:root[data-theme="dark"]) .sideItemActive,
+:global(:root[data-theme="dark"]) .categoryCardActive,
+:global(:root[data-theme="dark"]) .sortControls .sortActive {
+  background: rgba(214,198,165,.14);
+  border-color: rgba(214,198,165,.38);
+  color: #EDE6D6;
+}
+
+:global(:root[data-theme="dark"]) .sidebarHeading h2,
+:global(:root[data-theme="dark"]) .sectionHeading h2,
+:global(:root[data-theme="dark"]) .destinationInfo h3,
+:global(:root[data-theme="dark"]) .aiBrand h3 {
+  color: var(--text-primary);
+}
+
+:global(:root[data-theme="dark"]) .sidebarHeading p,
+:global(:root[data-theme="dark"]) .eyebrow,
+:global(:root[data-theme="dark"]) .destinationInfo p,
+:global(:root[data-theme="dark"]) .destinationInfo > span,
+:global(:root[data-theme="dark"]) .emptyState p,
+:global(:root[data-theme="dark"]) .aiBrand > span {
+  color: var(--text-secondary);
+}
+
+:global(:root[data-theme="dark"]) .searchForm input,
+:global(:root[data-theme="dark"]) .filterPopover select,
+:global(:root[data-theme="dark"]) .aiSearch input {
+  color: var(--text-primary);
+}
+
+:global(:root[data-theme="dark"]) .searchForm input::placeholder,
+:global(:root[data-theme="dark"]) .aiSearch input::placeholder {
+  color: var(--text-muted);
+}
+
+:global(:root[data-theme="dark"]) .searchSubmit,
+:global(:root[data-theme="dark"]) .emptyState button,
+:global(:root[data-theme="dark"]) .viewMore {
+  background: #D6C6A5;
+  color: #0B1220;
+}
+
+:global(:root[data-theme="dark"]) .saveButton,
+:global(:root[data-theme="dark"]) .aiSearch {
+  background: rgba(11,18,32,.88);
+  border-color: rgba(214,198,165,.22);
+  color: var(--text-primary);
+}
+
+/* Keep the Explore editorial promo photography rich in dark mode. */
+:global(:root[data-theme="dark"]) .sidebarFeature {
+  border-color: rgba(214,198,165,.22);
+}
+:global(:root[data-theme="dark"]) .sidebarFeatureContent button {
+  background: #D6C6A5;
+  color: #0B1220;
+}
+
+
+:global(:root[data-theme="dark"]) .filterButton,
+:global(:root[data-theme="dark"]) .filterPopover > button,
+:global(:root[data-theme="dark"]) .aiSearch button,
+:global(:root[data-theme="dark"]) .suggestions button,
+:global(:root[data-theme="dark"]) .destinationArrow {
+  background: #D6C6A5;
+  border-color: #D6C6A5;
+  color: #0B1220;
+}
+:global(:root[data-theme="dark"]) .filterButton:hover,
+:global(:root[data-theme="dark"]) .suggestions button:hover {
+  background: #E5D8BE;
+  color: #0B1220;
+}
+:global(:root[data-theme="dark"]) .destinationInfo > span,
+:global(:root[data-theme="dark"]) .destinationInfo p {
+  color: rgba(255,255,255,.86);
+}
+:global(:root[data-theme="dark"]) .destinationArrow {
+  border-color: rgba(214,198,165,.5);
+}

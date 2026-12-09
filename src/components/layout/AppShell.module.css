@@ -1,0 +1,50 @@
+/* FILE: src/components/layout/AppShell.module.css */
+
+.shell {
+  --voyage-header-height: 76px;
+  display: flex;
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100svh;
+  flex-direction: column;
+  overflow: visible;
+  background: var(--surface-primary, #f4efe6);
+}
+
+.main {
+  flex: 0 0 auto;
+  width: 100%;
+  min-height: 0;
+  margin: 0;
+  padding: calc(var(--voyage-header-height) + 20px) clamp(20px, 3.8vw, 64px) 0;
+  box-sizing: border-box;
+  overflow: visible;
+}
+
+@media (max-width: 900px) {
+  .shell {
+    --voyage-header-height: 70px;
+  }
+
+  .main {
+    padding: calc(var(--voyage-header-height) + 16px) 20px 0;
+  }
+}
+
+@media (max-width: 600px) {
+  .main {
+    padding-right: 14px;
+    padding-left: 14px;
+  }
+}
+
+/* Keep the end of every page clear of the fixed AI dock. */
+.main {
+  padding-bottom: 160px;
+}
+
+@media (max-width: 900px) {
+  .main {
+    padding-bottom: 170px;
+  }
+}

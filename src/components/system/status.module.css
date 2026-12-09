@@ -1,0 +1,108 @@
+/* FILE: src/components/system/status.module.css */
+
+.page {
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  padding: clamp(24px, 6vw, 80px);
+  background: var(--surface-primary, #f4efe6);
+  color: var(--text-primary, #092d29);
+  font-family: var(--font-interface, system-ui, sans-serif);
+}
+
+.card {
+  width: 100%;
+  max-width: 560px;
+  display: grid;
+  gap: 18px;
+  justify-items: start;
+}
+
+.eyebrow {
+  margin: 0;
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  color: var(--text-secondary, #64716b);
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-editorial-serif, Georgia, serif);
+  font-size: clamp(2.2rem, 5vw, 3.6rem);
+  font-weight: 400;
+  line-height: 1.05;
+}
+
+.body {
+  margin: 0;
+  color: var(--text-secondary, #64716b);
+  font-size: 1rem;
+  line-height: 1.7;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.primary,
+.secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 20px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 14px;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.primary {
+  background: var(--text-primary, #092d29);
+  color: var(--text-inverse, #fffdfa);
+}
+
+.secondary {
+  background: transparent;
+  border-color: var(--border-strong, #d4cec2);
+  color: var(--text-primary, #092d29);
+}
+
+.primary:focus-visible,
+.secondary:focus-visible {
+  outline: 2px solid var(--accent-primary, #f45b16);
+  outline-offset: 3px;
+}
+
+.notice {
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--surface-secondary, #ede7dc);
+  color: var(--text-secondary, #64716b);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.legal {
+  width: 100%;
+  max-width: 720px;
+  display: grid;
+  gap: 14px;
+}
+
+.legal h2 {
+  margin: 18px 0 0;
+  font-family: var(--font-editorial-serif, Georgia, serif);
+  font-size: 1.5rem;
+  font-weight: 400;
+}
+
+.legal p {
+  margin: 0;
+  color: var(--text-secondary, #64716b);
+  line-height: 1.75;
+}

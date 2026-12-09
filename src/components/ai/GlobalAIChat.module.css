@@ -1,0 +1,519 @@
+/* FILE: src/components/ai/GlobalAIChat.module.css */
+
+.aiPlanner {
+  position: fixed;
+  z-index: 100;
+  right: auto;
+  bottom: max(18px, env(safe-area-inset-bottom));
+  left: 50%;
+  box-sizing: border-box;
+  display: grid;
+  width: min(460px, calc(100vw - 40px));
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: 0;
+  padding: 7px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  box-shadow: none;
+  transform: translateX(-50%);
+  transition:
+    width 520ms cubic-bezier(0.22, 1, 0.36, 1),
+    padding 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-radius 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    background 350ms ease,
+    box-shadow 350ms ease,
+    transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
+  animation: assistantFloatIn 500ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.aiBrand {
+  min-width: 0;
+  max-height: 0;
+  overflow: hidden;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  transform: translateY(8px);
+  transition:
+    opacity 220ms ease,
+    transform 360ms cubic-bezier(0.22, 1, 0.36, 1),
+    max-height 380ms ease,
+    padding 380ms ease;
+  pointer-events: none;
+}
+
+.aiBrand p {
+  margin: 0 0 7px;
+  color: var(--voyage-copper, #f45b16);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+}
+
+.aiBrand h2 {
+  margin: 0;
+  color: var(--text-primary, #092d29);
+  font-family: var(--font-editorial-serif, Georgia, "Times New Roman", serif);
+  font-size: clamp(20px, 1.8vw, 26px);
+  font-weight: 400;
+  font-style: italic;
+  line-height: 1.05;
+}
+
+.aiBrand > span {
+  display: block;
+  margin-top: 8px;
+  color: var(--text-secondary, #64716b);
+  font-size: 10px;
+}
+
+.aiInputArea {
+  width: 100%;
+  min-width: 0;
+}
+
+.aiForm {
+  display: flex;
+  min-height: 50px;
+  align-items: center;
+  gap: 10px;
+  padding: 3px 5px 3px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.94);
+  outline: 1px solid rgba(9, 45, 41, 0.1);
+  border-radius: 999px;
+  background: rgba(255, 253, 250, 0.95);
+  box-shadow:
+    0 5px 18px rgba(65, 49, 31, 0.075),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(22px) saturate(150%);
+  -webkit-backdrop-filter: blur(22px) saturate(150%);
+  transition:
+    min-height 350ms ease,
+    padding 350ms ease,
+    box-shadow 220ms ease,
+    border-color 220ms ease,
+    background 220ms ease;
+}
+
+.aiForm:focus-within {
+  border-color: rgba(244, 91, 22, 0.38);
+  background: rgba(255, 253, 250, 0.99);
+  box-shadow:
+    0 0 0 4px rgba(244, 91, 22, 0.07),
+    0 8px 24px rgba(65, 49, 31, 0.08);
+}
+
+.aiToggle {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  flex: 0 0 30px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--voyage-copper, #f45b16);
+  cursor: pointer;
+  font-size: 24px;
+  line-height: 1;
+  transition:
+    transform 300ms cubic-bezier(0.22, 1, 0.36, 1),
+    background 180ms ease;
+}
+
+.aiToggle:hover {
+  transform: rotate(35deg);
+  background: rgba(244, 91, 22, 0.08);
+}
+
+.aiForm input {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--text-primary, #092d29);
+  font-family: var(--font-editorial-serif, Georgia, "Times New Roman", serif);
+  font-size: 12px;
+  font-style: italic;
+}
+
+.aiForm input::placeholder {
+  color: var(--text-secondary, #85847b);
+  opacity: 0.9;
+}
+
+.aiForm > button[type="submit"] {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: var(--voyage-forest, #092d29);
+  color: #fff;
+  cursor: pointer;
+  font-size: 22px;
+  box-shadow: 0 4px 12px rgba(9, 45, 41, 0.18);
+  transition:
+    background 180ms ease,
+    transform 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.aiForm > button[type="submit"]:hover {
+  transform: translateX(2px);
+  background: #164a43;
+  box-shadow: 0 6px 16px rgba(9, 45, 41, 0.22);
+}
+
+.aiSuggestions {
+  display: flex;
+  max-height: 0;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 0;
+  overflow: hidden;
+  opacity: 0;
+  transform: translateY(-8px);
+  transition:
+    max-height 360ms ease,
+    margin-top 360ms ease,
+    opacity 240ms ease,
+    transform 360ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.aiSuggestions a {
+  padding: 8px 11px;
+  border: 1px solid rgba(9, 45, 41, 0.09);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.56);
+  color: var(--text-primary, #36473e);
+  font-size: 10px;
+  text-decoration: none;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  transition:
+    background 180ms ease,
+    transform 180ms ease,
+    border-color 180ms ease;
+}
+
+.aiSuggestions a:hover {
+  transform: translateY(-1px);
+  border-color: rgba(244, 91, 22, 0.28);
+  background: rgba(255, 255, 255, 0.9);
+}
+
+/* Hover/focus/manual expansion while the user is browsing. */
+.aiPlannerExpanded:not(.aiPlannerFooter) {
+  width: min(860px, calc(100vw - 48px));
+  min-width: 0;
+  grid-template-columns: minmax(175px, 0.58fr) minmax(0, 1.7fr);
+  gap: 18px;
+  padding: 14px 18px;
+  border-color: rgba(255, 255, 255, 0.84);
+  border-radius: 24px;
+  background:
+    radial-gradient(
+      ellipse at 0% 100%,
+      rgba(244, 91, 22, 0.1),
+      transparent 43%
+    ),
+    linear-gradient(
+      135deg,
+      rgba(255, 253, 250, 0.98),
+      rgba(244, 239, 230, 0.97)
+    );
+  box-shadow:
+    0 18px 50px rgba(9, 45, 41, 0.16),
+    0 3px 12px rgba(9, 45, 41, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(30px) saturate(165%);
+  -webkit-backdrop-filter: blur(30px) saturate(165%);
+}
+
+.aiPlannerExpanded .aiBrand,
+.aiPlanner:focus-within .aiBrand {
+  max-height: 110px;
+  padding-right: 16px;
+  border-right: 1px solid rgba(9, 45, 41, 0.14);
+  opacity: 1;
+  transform: translateY(0);
+  transition-delay: 70ms;
+  pointer-events: auto;
+}
+
+.aiPlannerExpanded .aiSuggestions,
+.aiPlanner:focus-within .aiSuggestions {
+  max-height: 76px;
+  margin-top: 9px;
+  opacity: 1;
+  transform: translateY(0);
+  transition-delay: 90ms;
+  pointer-events: auto;
+}
+
+.aiPlannerExpanded .aiForm,
+.aiPlanner:focus-within .aiForm {
+  min-height: 50px;
+}
+
+/* At the end of the page, the same assistant becomes the final in-flow
+   page element. It is no longer fixed over the page content. */
+.aiPlannerFooter {
+  position: relative;
+  right: auto;
+  bottom: auto;
+  left: auto;
+  width: min(1480px, calc(100% - clamp(32px, 5vw, 88px)));
+  min-width: 0;
+  margin: 0 auto;
+  padding: 18px 22px;
+  grid-template-columns: minmax(190px, 0.55fr) minmax(0, 1.65fr);
+  gap: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  border-radius: 26px;
+  background:
+    radial-gradient(
+      ellipse at 0% 100%,
+      rgba(244, 91, 22, 0.1),
+      transparent 40%
+    ),
+    linear-gradient(
+      135deg,
+      rgba(255, 253, 250, 0.98),
+      rgba(244, 239, 230, 0.96)
+    );
+  box-shadow:
+    0 12px 34px rgba(9, 45, 41, 0.09),
+    inset 0 1px 0 rgba(255, 255, 255, 0.96);
+  transform: none;
+  animation: footerArrive 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.aiPlannerFooter .aiBrand {
+  max-height: 110px;
+  padding-right: 16px;
+  border-right: 1px solid rgba(9, 45, 41, 0.14);
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+.aiPlannerFooter .aiSuggestions {
+  max-height: 76px;
+  margin-top: 9px;
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+/* Dark theme */
+:global(:root[data-theme="dark"]) .aiPlannerExpanded:not(.aiPlannerFooter),
+:global(:root[data-theme="dark"]) .aiPlannerFooter {
+  background: linear-gradient(
+    135deg,
+    rgba(25, 73, 65, 0.98),
+    rgba(7, 31, 29, 0.98)
+  );
+  border-color: rgba(225, 235, 226, 0.16);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.35);
+}
+
+:global(:root[data-theme="dark"]) .aiBrand h2 {
+  color: var(--text-primary);
+}
+
+:global(:root[data-theme="dark"]) .aiBrand > span {
+  color: var(--text-secondary);
+}
+
+:global(:root[data-theme="dark"]) .aiForm {
+  background: rgba(5, 29, 26, 0.88);
+  border-color: rgba(225, 235, 226, 0.16);
+  outline-color: rgba(225, 235, 226, 0.08);
+}
+
+:global(:root[data-theme="dark"]) .aiForm input {
+  color: var(--text-primary);
+}
+
+:global(:root[data-theme="dark"]) .aiForm input::placeholder {
+  color: var(--text-muted);
+}
+
+:global(:root[data-theme="dark"]) .aiSuggestions a {
+  background: rgba(5, 29, 26, 0.72);
+  border-color: rgba(225, 235, 226, 0.15);
+  color: var(--text-secondary);
+}
+
+/* Mobile and tablet */
+@media (max-width: 760px) {
+  .aiPlanner {
+    bottom: max(82px, calc(env(safe-area-inset-bottom) + 76px));
+    width: calc(100vw - 24px);
+    padding: 6px;
+    animation: none;
+  }
+
+  .aiBrand {
+    display: none;
+  }
+
+  .aiForm {
+    min-height: 48px;
+    gap: 8px;
+    padding-left: 10px;
+  }
+
+  .aiForm input {
+    font-size: 11px;
+  }
+
+  .aiPlannerExpanded:not(.aiPlannerFooter) {
+    width: calc(100vw - 20px);
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    padding: 8px;
+    border-radius: 21px;
+  }
+
+  .aiPlannerFooter {
+    width: calc(100% - 24px);
+    margin: 0 auto 0;
+    padding: 8px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    border-radius: 21px;
+  }
+
+  .aiPlannerFooter .aiBrand {
+    display: none;
+  }
+
+  .aiSuggestions {
+    flex-direction: row;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 3px;
+  }
+
+  .aiSuggestions a {
+    flex: 0 0 auto;
+    text-align: center;
+  }
+
+  .aiPlannerFooter .aiSuggestions,
+  .aiPlannerExpanded .aiSuggestions,
+  .aiPlanner:focus-within .aiSuggestions {
+    max-height: 58px;
+    margin-top: 8px;
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+  }
+}
+
+@keyframes assistantFloatIn {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 16px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+@keyframes footerArrive {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aiPlanner,
+  .aiBrand,
+  .aiForm,
+  .aiToggle,
+  .aiSuggestions,
+  .aiSuggestions a {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+@media (max-width: 760px) {
+  .aiPlannerFooter {
+    margin-top: 12px;
+  }
+}
+
+/* =========================================
+   MIDNIGHT LUXURY — SHARED AI ASSISTANT
+   ========================================= */
+:global(:root[data-theme="dark"]) .aiPlannerExpanded:not(.aiPlannerFooter),
+:global(:root[data-theme="dark"]) .aiPlannerFooter {
+  background:
+    radial-gradient(ellipse at 0% 100%, rgba(214,198,165,.11), transparent 43%),
+    linear-gradient(135deg, rgba(20,30,46,.98), rgba(11,18,32,.98));
+  border-color: rgba(214,198,165,.20);
+  box-shadow: 0 20px 58px rgba(0,0,0,.42), inset 0 1px 0 rgba(255,255,255,.045);
+}
+
+:global(:root[data-theme="dark"]) .aiBrand p,
+:global(:root[data-theme="dark"]) .aiToggle {
+  color: #D6C6A5;
+}
+
+:global(:root[data-theme="dark"]) .aiBrand h2,
+:global(:root[data-theme="dark"]) .aiBrand > span {
+  color: #EDE6D6;
+}
+
+:global(:root[data-theme="dark"]) .aiForm {
+  background: #0B1220;
+  border-color: rgba(214,198,165,.2);
+  outline-color: rgba(214,198,165,.08);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.035);
+}
+
+:global(:root[data-theme="dark"]) .aiForm input {
+  color: #EDE6D6;
+}
+:global(:root[data-theme="dark"]) .aiForm input::placeholder {
+  color: #8996A9;
+}
+
+:global(:root[data-theme="dark"]) .aiForm > button[type="submit"] {
+  background: #D6C6A5;
+  color: #0B1220;
+  box-shadow: 0 5px 14px rgba(0,0,0,.22);
+}
+:global(:root[data-theme="dark"]) .aiForm > button[type="submit"]:hover {
+  background: #E5D8BE;
+}
+
+:global(:root[data-theme="dark"]) .aiSuggestions a {
+  background: #1B2738;
+  border-color: rgba(214,198,165,.15);
+  color: #B5BFCD;
+}
+:global(:root[data-theme="dark"]) .aiSuggestions a:hover {
+  background: #26344A;
+  color: #EDE6D6;
+}
