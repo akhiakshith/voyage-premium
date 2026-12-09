@@ -376,7 +376,11 @@
   }
 
   .aiForm input {
-    font-size: 11px;
+    /* 16px prevents automatic focus-zoom on iOS Safari while keeping
+       the compact dock layout intact on narrow screens. */
+    min-height: 40px;
+    font-size: 16px;
+    touch-action: manipulation;
   }
 
   .aiPlannerExpanded:not(.aiPlannerFooter) {
