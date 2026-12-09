@@ -427,3 +427,124 @@ body:has([class*="studio"]) {
 :root[data-theme="dark"] :focus-visible {
   outline-color: #D6C6A5;
 }
+
+/* =========================================
+   VOYAGE GLOBAL MOTION SYSTEM
+   Cinematic, controlled, and flicker-resistant
+   ========================================= */
+
+:root {
+  --motion-micro: 180ms;
+  --motion-control: 240ms;
+  --motion-surface: 320ms;
+  --motion-enter: 520ms;
+  --motion-cinematic: 720ms;
+  --motion-ease-standard: cubic-bezier(0.2, 0.75, 0.25, 1);
+  --motion-ease-cinematic: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Theme is selected before paint. Transitions become available only after
+   hydration so the first frame never animates from a fallback theme. */
+html {
+  background-color: var(--surface-primary);
+  color: var(--text-primary);
+  transition: none;
+}
+
+html[data-voyage-ready="true"],
+html[data-voyage-ready="true"] body {
+  transition:
+    background-color var(--motion-surface) var(--motion-ease-standard),
+    color var(--motion-surface) var(--motion-ease-standard);
+}
+
+/* Animate visual properties only; avoid layout-changing transitions. */
+:where(button, a, [role="button"], input, select, textarea) {
+  transition:
+    color var(--motion-control) var(--motion-ease-standard),
+    background-color var(--motion-control) var(--motion-ease-standard),
+    border-color var(--motion-control) var(--motion-ease-standard),
+    box-shadow var(--motion-control) var(--motion-ease-standard),
+    opacity var(--motion-control) var(--motion-ease-standard),
+    transform var(--motion-control) var(--motion-ease-standard);
+}
+
+:where(button, a, [role="button"]):active {
+  transition-duration: var(--motion-micro);
+}
+
+/* Opt-in for cards, tiles, and interactive panels. */
+.voyage-motion-surface {
+  transition:
+    transform var(--motion-surface) var(--motion-ease-standard),
+    box-shadow var(--motion-surface) var(--motion-ease-standard),
+    border-color var(--motion-surface) var(--motion-ease-standard),
+    background-color var(--motion-surface) var(--motion-ease-standard);
+  backface-visibility: hidden;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .voyage-motion-surface:hover {
+    transform: translate3d(0, -2px, 0);
+  }
+}
+
+/* Reserve a stable frame to avoid media-load layout shifts. */
+.voyage-media-frame {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--surface-secondary);
+}
+
+.voyage-media-frame > img,
+.voyage-media-frame > video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+@keyframes voyage-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.voyage-enter {
+  animation: voyage-enter var(--motion-enter) var(--motion-ease-cinematic) both;
+}
+
+/* Prevent transition flashes during the initial paint and hydration. */
+html:not([data-voyage-ready="true"]) *,
+html:not([data-voyage-ready="true"]) *::before,
+html:not([data-voyage-ready="true"]) *::after {
+  transition: none !important;
+  animation: none !important;
+}
+
+/* Native scrolling is more stable in nested panels, maps, and long pages. */
+html {
+  scroll-behavior: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html,
+  html[data-voyage-ready="true"],
+  html[data-voyage-ready="true"] body {
+    scroll-behavior: auto !important;
+    transition: none !important;
+  }
+
+  .voyage-motion-surface,
+  .voyage-enter {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+  }
+}
