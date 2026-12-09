@@ -48,7 +48,7 @@ function AssistantDock({ page }: { page: "stays" | "trips" | "maps" | "default" 
       frame = window.requestAnimationFrame(() => {
         const root = document.documentElement;
         const distanceToBottom = root.scrollHeight - (window.scrollY + window.innerHeight);
-        setAtPageBottom(distanceToBottom <= 56);
+        setAtPageBottom(distanceToBottom <= 240);
       });
     };
 
@@ -59,7 +59,7 @@ function AssistantDock({ page }: { page: "stays" | "trips" | "maps" | "default" 
     resizeObserver.observe(document.documentElement);
     if (document.body) resizeObserver.observe(document.body);
     const mutationObserver = new MutationObserver(updatePagePosition);
-    mutationObserver.observe(document.body, { childList: true, subtree: true, attributes: true });
+    mutationObserver.observe(document.body, { childList: true, subtree: true });
     return () => {
       window.cancelAnimationFrame(frame);
       window.removeEventListener("scroll", updatePagePosition);
