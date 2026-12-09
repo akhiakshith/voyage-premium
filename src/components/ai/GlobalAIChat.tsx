@@ -25,7 +25,7 @@ export default function GlobalAIChat() {
   return <AssistantDock />;
 }
 
-function AssistantDock({ page }: { page: "stays" | "trips" | "maps" | "default" }) {
+function AssistantDock() {
   const [expanded, setExpanded] = useState(false);
   const [atPageBottom, setAtPageBottom] = useState(false);
   const footerSentinelRef = useRef<HTMLSpanElement>(null);
