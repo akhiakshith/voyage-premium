@@ -641,9 +641,16 @@
   font-size: 10px;
 }
 
-.modalPage .close {
+/* The modal close control is anchored to the full dialog, not the
+   form column, so it sits precisely at the top centre of the window. */
+.modalPage .authWindow > .close {
+  position: absolute;
+  z-index: 10;
   top: 18px;
-  right: 18px;
+  left: 50%;
+  right: auto;
+  transform: translateX(-50%);
+  cursor: pointer;
 }
 
 .modalPage .visual {
