@@ -48,17 +48,24 @@ function AssistantDock({ page }: { page: "stays" | "trips" | "maps" | "default" 
       frame = window.requestAnimationFrame(() => {
         const root = document.documentElement;
         const distanceToBottom = root.scrollHeight - (window.scrollY + window.innerHeight);
-        setAtPageBottom(distanceToBottom <= 56);
+        setAtPageBottom(distanceToBottom > 56 ? distanceToBottom <= 56 : false);
       });
     };
 
     updatePagePosition();
     window.addEventListener("scroll", updatePagePosition, { passive: true });
     window.addEventListener("resize", updatePagePosition);
+    const resizeObserver = new ResizeObserver(updatePagePosition);
+    resizeObserver.observe(document.documentElement);
+    if (document.body) resizeObserver.observe(document.body);
+    const mutationObserver = new MutationObserver(updatePagePosition);
+    mutationObserver.observe(document.body, { childList: true, subtree: true, attributes: true });
     return () => {
       window.cancelAnimationFrame(frame);
       window.removeEventListener("scroll", updatePagePosition);
       window.removeEventListener("resize", updatePagePosition);
+      resizeObserver.disconnect();
+      mutationObserver.disconnect();
     };
   }, []);
 
@@ -68,7 +75,7 @@ function AssistantDock({ page }: { page: "stays" | "trips" | "maps" | "default" 
     .join(" ");
 
   return (
-    <div className={styles.aiDockHost}>
+    <div className={`${styles.aiDockHost} ${atPageBottom ? styles.aiDockHostFooter : ""}`}>
       <section className={className} aria-label="VOYAGE AI travel assistant">
       <div className={styles.aiBrand}>
         <p>VOYAGE AI</p>
