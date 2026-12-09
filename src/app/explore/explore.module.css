@@ -1283,7 +1283,3 @@
   }
 }
 
-/* Never remove the promotional panel when the global assistant is present. */
-:global(body:has([class*="aiPlannerFooter"])) .sidebarFeature {
-  display: flex;
-}
