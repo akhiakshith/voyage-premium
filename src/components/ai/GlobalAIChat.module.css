@@ -953,3 +953,41 @@
 :global(:root[data-theme="dark"]) .aiDockHost .aiPlanner.aiPlannerExpanded { background:radial-gradient(ellipse at 0% 100%,rgba(214,198,165,.11),transparent 43%),linear-gradient(135deg,rgba(20,30,46,.98),rgba(11,18,32,.98)); border-color:rgba(214,198,165,.2); }
 @media(max-width:760px) { .aiDockHost { padding:14px 12px 24px; } .aiDockHost .aiPlanner,.aiDockHost .aiPlanner.aiPlannerExpanded { width:100% !important; max-width:100%; padding:7px; grid-template-columns:minmax(0,1fr); gap:8px; border-radius:20px; } .aiDockHost .aiPlannerExpanded .aiBrand { display:none; } .aiDockHost .aiPlannerExpanded .aiSuggestions { max-height:58px; margin-top:8px; flex-wrap:nowrap; overflow-x:auto; } }
 @media(prefers-reduced-motion:reduce) { .aiDockHost .aiPlanner,.aiDockHost .aiPlanner * { animation:none !important; transition:none !important; } }
+
+
+/* Stable AI dock interaction: expand only on an explicit click. Hover and
+   input focus must not resize the dock underneath the pointer/caret, which
+   caused the apparent flicker and repeated layout shifts. */
+.aiDockHost .aiPlanner:not(.aiPlannerExpanded):hover,
+.aiDockHost .aiPlanner:not(.aiPlannerExpanded):focus-within {
+  width: min(460px, 100%) !important;
+}
+
+.aiDockHost .aiPlanner:not(.aiPlannerExpanded):not(:hover):not(:focus-within) .aiBrand,
+.aiDockHost .aiPlanner:not(.aiPlannerExpanded):focus-within .aiBrand {
+  max-height: 0;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  transform: translateY(6px);
+  pointer-events: none;
+}
+
+.aiDockHost .aiPlanner:not(.aiPlannerExpanded) .aiSuggestions {
+  max-height: 0;
+  margin-top: 0;
+  opacity: 0;
+  transform: translateY(-4px);
+  pointer-events: none;
+}
+
+.aiDockHost .aiPlanner {
+  will-change: width;
+  backface-visibility: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aiDockHost .aiPlanner {
+    will-change: auto;
+  }
+}
