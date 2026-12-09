@@ -1139,8 +1139,8 @@
 
   .filterSidebar {
     position: static;
-    height: max-content;
-    max-height: calc(100svh - var(--voyage-header-height, 76px) - 36px);
+    height: auto;
+    max-height: none;
     overflow: visible;
   }
 
