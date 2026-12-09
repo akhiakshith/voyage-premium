@@ -679,3 +679,65 @@ html {
     transform: none !important;
   }
 }
+
+
+/* CSS Modules emit scoped class names; substring selectors intentionally
+   target the stable local class names without requiring component rewrites. */
+:where(
+  [class*="explorePage"] [class*="categoryCard"],
+  [class*="explorePage"] [class*="destinationCard"],
+  [class*="explorePage"] [class*="aiPanel"],
+  [class*="staysPage"] [class*="stayCard"],
+  [class*="tripsPage"] [class*="tripCard"],
+  [class*="tripsPage"] [class*="featuredTrip"],
+  [class*="mapsPage"] [class*="tripCard"],
+  [class*="studio"] [class*="planCard"],
+  [class*="studio"] [class*="cityCard"],
+  [class*="studio"] [class*="tripDetails"],
+  [class*="studio"] [class*="itinerarySection"]
+) {
+  transition:
+    transform var(--motion-surface) var(--motion-ease-standard),
+    box-shadow var(--motion-surface) var(--motion-ease-standard),
+    border-color var(--motion-surface) var(--motion-ease-standard),
+    background-color var(--motion-surface) var(--motion-ease-standard);
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  :where(
+    [class*="explorePage"] [class*="categoryCard"],
+    [class*="explorePage"] [class*="destinationCard"],
+    [class*="staysPage"] [class*="stayCard"],
+    [class*="tripsPage"] [class*="tripCard"],
+    [class*="studio"] [class*="cityCard"]
+  ):hover {
+    transform: translate3d(0, -3px, 0);
+    box-shadow: 0 16px 36px rgba(9, 45, 41, 0.09);
+  }
+
+  [class*="explorePage"] [class*="destinationCard"]:hover [class*="destinationImage"],
+  [class*="staysPage"] [class*="stayCard"]:hover [class*="cardImage"],
+  [class*="tripsPage"] [class*="tripCard"]:hover [class*="cardImage"],
+  [class*="studio"] [class*="cityCard"]:hover [class*="cityImage"] {
+    transform: scale(1.035);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :where(
+    [class*="explorePage"] [class*="categoryCard"],
+    [class*="explorePage"] [class*="destinationCard"],
+    [class*="explorePage"] [class*="aiPanel"],
+    [class*="staysPage"] [class*="stayCard"],
+    [class*="tripsPage"] [class*="tripCard"],
+    [class*="tripsPage"] [class*="featuredTrip"],
+    [class*="mapsPage"] [class*="tripCard"],
+    [class*="studio"] [class*="planCard"],
+    [class*="studio"] [class*="cityCard"],
+    [class*="studio"] [class*="tripDetails"],
+    [class*="studio"] [class*="itinerarySection"]
+  ) {
+    transition: none !important;
+    transform: none !important;
+  }
+}
