@@ -2,7 +2,7 @@
 
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import styles from "./GlobalAIChat.module.css";
@@ -39,9 +39,31 @@ export default function GlobalAIChat() {
 
 function AssistantDock({ page }: { page: "stays" | "trips" | "maps" | "default" }) {
   const [expanded, setExpanded] = useState(false);
+  const [atPageBottom, setAtPageBottom] = useState(false);
+
+  useEffect(() => {
+    let frame = 0;
+    const updatePagePosition = () => {
+      window.cancelAnimationFrame(frame);
+      frame = window.requestAnimationFrame(() => {
+        const root = document.documentElement;
+        const distanceToBottom = root.scrollHeight - (window.scrollY + window.innerHeight);
+        setAtPageBottom(distanceToBottom <= 56);
+      });
+    };
+
+    updatePagePosition();
+    window.addEventListener("scroll", updatePagePosition, { passive: true });
+    window.addEventListener("resize", updatePagePosition);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", updatePagePosition);
+      window.removeEventListener("resize", updatePagePosition);
+    };
+  }, []);
 
   const pageClass = page === "stays" ? styles.aiPlannerStays : page === "trips" ? styles.aiPlannerTrips : page === "maps" ? styles.aiPlannerMaps : "";
-  const className = [styles.aiPlanner, pageClass, expanded ? styles.aiPlannerExpanded : ""]
+  const className = [styles.aiPlanner, pageClass, expanded ? styles.aiPlannerExpanded : "", atPageBottom ? styles.aiPlannerFooter : ""]
     .filter(Boolean)
     .join(" ");
 
