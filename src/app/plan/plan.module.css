@@ -480,17 +480,22 @@
 }
 
 .summaryRail {
-  grid-area: summary;
-  grid-column: 3;
-  grid-row: 1;
-  position: sticky;
+  /* Fixed to the viewport so the summary never scrolls away with the
+     long planning canvas. Its own contents can scroll on short screens. */
+  position: fixed;
+  z-index: 25;
   top: calc(var(--voyage-header-height, 76px) + 18px);
-  align-self: start;
+  right: max(clamp(20px, 3.8vw, 64px), calc((100vw - 1660px) / 2));
+  bottom: 18px;
+  display: grid;
+  width: 282px;
   min-width: 0;
-  max-height: calc(100svh - var(--voyage-header-height, 76px) - 36px);
-  height: max-content;
-  overflow: visible;
+  align-content: start;
+  gap: 12px;
+  overflow-x: hidden;
+  overflow-y: auto;
   overscroll-behavior: contain;
+  scrollbar-width: thin;
 }
 
 /* Medium desktop: retain the fixed planning rail and move the
@@ -515,13 +520,13 @@
   }
 
   .summaryRail {
-    position: static;
-    grid-column: 2;
-    grid-row: 2;
+    position: fixed;
+    top: calc(var(--voyage-header-height, 76px) + 18px);
+    right: 18px;
+    bottom: 18px;
+    width: 250px;
     max-height: none;
-    overflow: visible;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-items: start;
+    overflow-y: auto;
   }
 
   .summaryActions {
