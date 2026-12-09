@@ -21,13 +21,16 @@ export default function IntroExperience({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
+    let alreadySeen = false;
     try {
-      if (window.sessionStorage.getItem("voyage-intro-seen") === "true") {
-        setShowIntro(false);
-      }
+      alreadySeen = window.sessionStorage.getItem("voyage-intro-seen") === "true";
     } catch {
       // If storage is unavailable, keep the opening available for this visit.
     }
+
+    if (!alreadySeen) return;
+    const frame = window.requestAnimationFrame(() => setShowIntro(false));
+    return () => window.cancelAnimationFrame(frame);
   }, []);
 
   useEffect(() => {
