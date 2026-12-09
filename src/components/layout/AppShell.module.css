@@ -37,16 +37,3 @@
     padding-left: 14px;
   }
 }
-
-/* The AI assistant owns a reserved in-flow slot at the end of main,
-   so no extra bottom padding or content-obscuring overlay is required. */
-.main {
-  /* Keep the final interactive content clear of the floating AI dock. */
-  padding-bottom: 116px;
-}
-
-@media (max-width: 900px) {
-  .main {
-    padding-bottom: 104px;
-  }
-}
