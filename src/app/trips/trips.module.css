@@ -173,13 +173,6 @@
 .draftArrow { width: 34px; height: 34px; display: grid; place-items: center; margin-left: auto; flex: none; border-radius: 50%; background: #f8e2ce; color: var(--trip-copper); }
 .draftArrow svg { width: 17px; height: 17px; }
 
-.aiBar { position: fixed; z-index: 30; left: max(250px, calc((100vw - 1500px)/2 + 220px)); right: max(28px, calc((100vw - 1500px)/2 + 20px)); bottom: 18px; min-height: 58px; display: flex; align-items: center; gap: 14px; padding: 7px 10px 7px 20px; border: 1px solid rgba(9,45,41,.12); border-radius: 999px; background: rgba(255,253,248,.96); box-shadow: 0 10px 28px rgba(45,37,25,.12); backdrop-filter: blur(18px); }
-.aiSpark { color: var(--trip-copper); font: 31px/1 Georgia, serif; }
-.aiBar input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--trip-ink); font: italic 14px var(--font-editorial-serif, Georgia, serif); }
-.aiBar input::placeholder { color: #7d817a; opacity: 1; }
-.aiBar button { width: 42px; height: 42px; display: grid; place-items: center; flex: none; border: 0; border-radius: 50%; background: var(--voyage-forest, #092d29); color: white; cursor: pointer; }
-.aiBar button svg { width: 19px; height: 19px; }
-
 @media (min-width: 1500px) {
   .contentGrid { margin-left: 228px; padding-right: 24px; }
   .leftRail { width: 205px; }
@@ -189,7 +182,6 @@
   .leftRail { left: 12px; width: 184px; }
   .filterBar { align-items: flex-start; flex-direction: column; }
   .viewControls { align-self: flex-end; }
-  .aiBar { left: 215px; right: 18px; }
 }
 @media (max-width: 900px) {
   .leftRail { position: static; width: auto; height: auto; border: 1px solid var(--trip-line); border-radius: 18px; padding: 14px; margin: 0 0 18px; }
@@ -202,7 +194,6 @@
   .contentGrid { margin: 0; padding: 0; grid-template-columns: minmax(0,1fr); }
   .rightRail { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .timelinePanel { grid-row: span 2; }
-  .aiBar { left: 22px; right: 22px; }
 }
 @media (max-width: 620px) {
   .tripsPage { padding-bottom: 110px; }
@@ -228,10 +219,6 @@
   .tripList .cardImage { min-height: 170px; }
   .rightRail { grid-template-columns: 1fr; }
   .timelinePanel { grid-row: auto; }
-  .aiBar { left: 12px; right: 12px; bottom: 12px; min-height: 54px; gap: 9px; padding-left: 14px; }
-  .aiSpark { font-size: 25px; }
-  .aiBar input { font-size: 12px; }
-  .aiBar button { width: 38px; height: 38px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .sideNavItem, .createButton, .tripCard, .draftPanel { transition: none; }
@@ -259,6 +246,10 @@
     overflow-y: auto;
     overscroll-behavior: contain;
     scrollbar-width: thin;
+    border: 1px solid var(--trip-line);
+    border-radius: 22px;
+    background: var(--surface-elevated, #fffdfa);
+    box-shadow: 0 10px 28px rgba(49, 39, 26, 0.045);
     padding: 20px 13px;
     border: 1px solid var(--trip-line);
     border-radius: 20px;
@@ -388,22 +379,6 @@
 :global(:root[data-theme="dark"]) .timelineDot {
   background: #D6C6A5;
 }
-:global(:root[data-theme="dark"]) .aiBar {
-  background: #141E2E;
-  border-color: var(--border-subtle);
-}
-:global(:root[data-theme="dark"]) .aiBar input {
-  color: var(--text-primary);
-}
-:global(:root[data-theme="dark"]) .aiBar input::placeholder {
-  color: var(--text-muted);
-}
-:global(:root[data-theme="dark"]) .aiBar button {
-  background: #D6C6A5;
-  color: #0B1220;
-}
-
-
 /* =========================================================
    VOYAGE FIXED TRIPS RAIL
    Keep the first desktop grid track as a spacer while the
@@ -423,10 +398,11 @@
     position: fixed;
     z-index: 40;
     top: calc(var(--voyage-header-height, 76px) + 18px);
-    bottom: 18px;
+    bottom: auto;
     left: clamp(20px, 3.8vw, 64px);
     width: 204px;
-    max-height: none;
+    height: max-content;
+    max-height: calc(100svh - var(--voyage-header-height, 76px) - 36px);
     min-height: 0;
     box-sizing: border-box;
     overflow-x: hidden;
