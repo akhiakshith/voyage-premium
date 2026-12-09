@@ -213,7 +213,8 @@
 }
 
 /* Hover/focus/manual expansion while the user is browsing. */
-.aiPlannerExpanded:not(.aiPlannerFooter) {
+.aiPlannerExpanded:not(.aiPlannerFooter),
+.aiPlanner:not(.aiPlannerFooter):hover {
   width: min(860px, calc(100vw - 48px));
   min-width: 0;
   grid-template-columns: minmax(175px, 0.58fr) minmax(0, 1.7fr);
@@ -241,6 +242,7 @@
 }
 
 .aiPlannerExpanded .aiBrand,
+.aiPlanner:not(.aiPlannerFooter):hover .aiBrand,
 .aiPlanner:focus-within .aiBrand {
   max-height: 110px;
   padding-right: 16px;
@@ -252,6 +254,7 @@
 }
 
 .aiPlannerExpanded .aiSuggestions,
+.aiPlanner:not(.aiPlannerFooter):hover .aiSuggestions,
 .aiPlanner:focus-within .aiSuggestions {
   max-height: 76px;
   margin-top: 9px;
@@ -318,6 +321,7 @@
 
 /* Dark theme */
 :global(:root[data-theme="dark"]) .aiPlannerExpanded:not(.aiPlannerFooter),
+:global(:root[data-theme="dark"]) .aiPlanner:not(.aiPlannerFooter):hover,
 :global(:root[data-theme="dark"]) .aiPlannerFooter {
   background: linear-gradient(
     135deg,
@@ -583,5 +587,96 @@
 
   .aiPlannerMaps {
     left: calc(50% + 109px);
+  }
+}
+
+
+/* At the page end, transform the floating dock into a full-width,
+   expanded footer. It stays at the viewport edge without changing
+   document height, so the bottom detector cannot oscillate. */
+.aiPlannerFooter {
+  position: fixed;
+  z-index: 110;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  max-width: none;
+  min-height: 142px;
+  margin: 0;
+  padding: 22px clamp(24px, 6vw, 100px);
+  grid-template-columns: minmax(190px, 0.55fr) minmax(0, 1.65fr);
+  align-items: center;
+  gap: clamp(20px, 4vw, 64px);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  border-bottom: 0;
+  border-radius: 26px 26px 0 0;
+  background:
+    radial-gradient(ellipse at 0% 100%, rgba(244, 91, 22, 0.1), transparent 40%),
+    linear-gradient(135deg, rgba(255, 253, 250, 0.99), rgba(244, 239, 230, 0.98));
+  box-shadow: 0 -12px 42px rgba(9, 45, 41, 0.13), inset 0 1px 0 rgba(255, 255, 255, 0.96);
+  transform: none;
+  animation: footerArrive 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.aiPlannerFooter .aiBrand {
+  display: block;
+  max-height: 110px;
+  padding-right: 20px;
+  border-right: 1px solid rgba(9, 45, 41, 0.14);
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+.aiPlannerFooter .aiSuggestions {
+  max-height: 76px;
+  margin-top: 9px;
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+:global(:root[data-theme="dark"]) .aiPlannerFooter {
+  background:
+    radial-gradient(ellipse at 0% 100%, rgba(214, 198, 165, 0.11), transparent 43%),
+    linear-gradient(135deg, rgba(20, 30, 46, 0.99), rgba(11, 18, 32, 0.99));
+  border-color: rgba(214, 198, 165, 0.2);
+  box-shadow: 0 -16px 48px rgba(0, 0, 0, 0.38);
+}
+
+@media (min-width: 901px) {
+  .aiPlannerFooter,
+  .aiPlannerStays.aiPlannerFooter,
+  .aiPlannerTrips.aiPlannerFooter,
+  .aiPlannerMaps.aiPlannerFooter {
+    right: 0;
+    left: 0;
+    width: 100%;
+  }
+}
+
+@media (max-width: 760px) {
+  .aiPlannerFooter {
+    min-height: 0;
+    padding: 12px 14px max(12px, env(safe-area-inset-bottom));
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    border-radius: 20px 20px 0 0;
+  }
+
+  .aiPlannerFooter .aiBrand {
+    display: none;
+  }
+
+  .aiPlannerFooter .aiSuggestions {
+    max-height: 58px;
+    margin-top: 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aiPlannerFooter {
+    animation: none !important;
   }
 }
