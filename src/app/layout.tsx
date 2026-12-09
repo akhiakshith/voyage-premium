@@ -64,6 +64,12 @@ export const viewport: Viewport = {
 const themeBootstrap = `
 (function () {
   try {
+    if (sessionStorage.getItem("voyage-intro-seen") === "true") {
+      document.documentElement.dataset.voyageIntroSeen = "true";
+    }
+  } catch (_) {}
+
+  try {
     var preference = localStorage.getItem("voyage-theme") || "light";
 
     var resolved = preference === "system"
