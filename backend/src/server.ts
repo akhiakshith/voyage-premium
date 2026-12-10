@@ -266,14 +266,15 @@ app.post("/api/v1/saved-items", requireUser, async (req: AuthenticatedRequest, r
 });
 
 app.delete("/api/v1/saved-items/:id", requireUser, async (req: AuthenticatedRequest, res: Response) => {
-  if (!isUuid(req.params.id)) {
+  const tripId = typeof req.params.id === "string" ? req.params.id : "";
+  if (!isUuid(tripId)) {
     res.status(400).json({ error: "Saved item id must be a valid UUID." });
     return;
   }
   const { data, error } = await req.supabase!
     .from("saved_items")
     .delete()
-    .eq("id", req.params.id)
+    .eq("id", tripId)
     .select("id")
     .maybeSingle();
   if (error) {
@@ -324,14 +325,15 @@ app.post("/api/v1/trips", requireUser, async (req: AuthenticatedRequest, res: Re
 });
 
 app.get("/api/v1/trips/:id", requireUser, async (req: AuthenticatedRequest, res: Response) => {
-  if (!isUuid(req.params.id)) {
+  const tripId = typeof req.params.id === "string" ? req.params.id : "";
+  if (!isUuid(tripId)) {
     res.status(400).json({ error: "Trip id must be a valid UUID." });
     return;
   }
   const { data, error } = await req.supabase!
     .from("trips")
     .select("id,title,destination,duration,travellers,budget,currency,status,itinerary,created_at,updated_at")
-    .eq("id", req.params.id)
+    .eq("id", tripId)
     .maybeSingle();
 
   if (error) {
@@ -347,7 +349,8 @@ app.get("/api/v1/trips/:id", requireUser, async (req: AuthenticatedRequest, res:
 });
 
 app.patch("/api/v1/trips/:id", requireUser, async (req: AuthenticatedRequest, res: Response) => {
-  if (!isUuid(req.params.id)) {
+  const tripId = typeof req.params.id === "string" ? req.params.id : "";
+  if (!isUuid(tripId)) {
     res.status(400).json({ error: "Trip id must be a valid UUID." });
     return;
   }
@@ -360,7 +363,7 @@ app.patch("/api/v1/trips/:id", requireUser, async (req: AuthenticatedRequest, re
   const { data, error } = await req.supabase!
     .from("trips")
     .update(validation.data)
-    .eq("id", req.params.id)
+    .eq("id", tripId)
     .select("id,title,destination,duration,travellers,budget,currency,status,itinerary,created_at,updated_at")
     .maybeSingle();
 
@@ -377,14 +380,15 @@ app.patch("/api/v1/trips/:id", requireUser, async (req: AuthenticatedRequest, re
 });
 
 app.delete("/api/v1/trips/:id", requireUser, async (req: AuthenticatedRequest, res: Response) => {
-  if (!isUuid(req.params.id)) {
+  const tripId = typeof req.params.id === "string" ? req.params.id : "";
+  if (!isUuid(tripId)) {
     res.status(400).json({ error: "Trip id must be a valid UUID." });
     return;
   }
   const { data, error } = await req.supabase!
     .from("trips")
     .delete()
-    .eq("id", req.params.id)
+    .eq("id", tripId)
     .select("id")
     .maybeSingle();
 
