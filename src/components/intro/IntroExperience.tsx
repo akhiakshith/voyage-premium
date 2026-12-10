@@ -21,6 +21,13 @@ export default function IntroExperience({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
+    // Skip the cinematic opening entirely when the visitor requests reduced motion.
+    // The matching CSS rule also prevents a pre-hydration flash of the intro.
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setShowIntro(false);
+      return;
+    }
+
     let alreadySeen = false;
     try {
       alreadySeen = window.sessionStorage.getItem("voyage-intro-seen") === "true";
