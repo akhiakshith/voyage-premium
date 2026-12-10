@@ -25,8 +25,10 @@
 .aiBrand p{margin:0 0 8px;color:var(--voyage-copper,#f45b16);font-size:9px;font-weight:750;letter-spacing:.25em}
 .aiBrand h2{margin:0;color:var(--text-primary,#092d29);font-family:var(--font-editorial-serif,Georgia,"Times New Roman",serif);font-size:clamp(21px,1.9vw,28px);font-weight:400;font-style:italic;line-height:1.04}
 .aiBrand>span{display:block;margin-top:9px;color:var(--text-secondary,#64716b);font-size:10px;letter-spacing:.02em}
-.aiInputArea{position:absolute;z-index:2;left:50%;bottom:8px;width:min(460px,calc(100vw - 40px));min-width:0;transform:translateX(-50%);transition:left 560ms var(--ai-ease),right 560ms var(--ai-ease),bottom 560ms var(--ai-ease),width 560ms var(--ai-ease),transform 560ms var(--ai-ease)}
-.aiPlannerExpanded .aiInputArea{left:auto;right:20px;bottom:18px;width:calc(66.666% - 20px);transform:none}
+.aiInputArea{position:absolute;z-index:2;left:50%;bottom:8px;width:min(460px,calc(100vw - 40px));min-width:0;transform:translateX(-50%);transition:left 560ms var(--ai-ease),bottom 560ms var(--ai-ease),width 560ms var(--ai-ease),transform 560ms var(--ai-ease)}
+/* Keep one interpolable anchor: percentage-based left/width and transform avoid
+   the discrete auto-to-pixel jump that made the old expansion feel abrupt. */
+.aiPlannerExpanded .aiInputArea{left:31%;bottom:18px;width:calc(66.666% - 8px);transform:translateX(0)}
 .aiForm{display:flex;min-width:0;min-height:50px;align-items:center;gap:10px;padding:3px 5px 3px 12px;border:1px solid rgba(9,45,41,.11);border-radius:999px;background:rgba(255,255,255,.88);box-shadow:inset 0 1px 0 rgba(255,255,255,.96);transition:border-color 260ms ease,box-shadow 300ms ease,background 300ms ease}
 .aiForm:focus-within{border-color:rgba(244,91,22,.42);background:#fff;box-shadow:0 0 0 4px rgba(244,91,22,.075),0 8px 24px rgba(9,45,41,.07),inset 0 1px 0 #fff}
 .aiToggle,.aiForm>button[type=submit]{display:grid;width:40px;height:40px;flex:0 0 40px;place-items:center;padding:0;border:0;border-radius:50%;cursor:pointer}
@@ -75,5 +77,8 @@
  .aiPlanner,.aiPlanner::before,.aiBrand,.aiInputArea,.aiForm,.aiToggle,.aiSuggestions,.aiSuggestions a{animation:none!important;transition:none!important;filter:none!important}
  .aiPlanner{will-change:auto;clip-path:inset(106px max(0px,calc((100% - min(460px,calc(100vw - 40px)))/2)) 0 round 999px);transform:translate3d(-50%,0,0)}
  .aiPlannerExpanded{clip-path:inset(0 0 0 0 round 28px)}
- @media(max-width:760px){.aiPlanner{clip-path:inset(58px 0 0 0 round 22px)}.aiPlannerExpanded{clip-path:inset(0 0 0 0 round 20px)}}
+}
+@media(max-width:760px) and (prefers-reduced-motion:reduce){
+ .aiPlanner{clip-path:inset(58px 0 0 0 round 22px)}
+ .aiPlannerExpanded{clip-path:inset(0 0 0 0 round 20px)}
 }
