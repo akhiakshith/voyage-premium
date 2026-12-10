@@ -221,7 +221,8 @@ app.patch("/api/v1/profile", requireUser, async (req: AuthenticatedRequest, res:
   }
   const { data, error } = await req.supabase!
     .from("profiles")
-    .upsert({ id: req.voyageUser!.id, ...validation.data }, { onConflict: "id" })
+    .update(validation.data)
+    .eq("id", req.voyageUser!.id)
     .select("id,full_name,home_city,preferred_language,travel_preferences,created_at,updated_at")
     .single();
   if (error) {
