@@ -1,6 +1,6 @@
 # VOYAGE
 
-A premium travel-planning front end built with Next.js 16 (App Router), React 19 and TypeScript.
+A premium travel-planning application built with Next.js 16 (App Router), React 19 and TypeScript, with a separate Express API.
 
 ## Getting started
 
@@ -9,54 +9,91 @@ npm install
 npm run dev        # http://localhost:3000
 ```
 
-### Environment
+## Backend API
 
-The AI trip planner calls Google's Gemini API from the server route `src/app/api/plan/route.ts`.
-Create `.env.local` in the project root:
+The Express API lives in `backend/`.
 
 ```bash
-GEMINI_API_KEY=your-key-here
-# Optional: override the model fallback order (comma-separated)
-# GEMINI_MODELS=model-a,model-b
-# Optional: canonical site URL used for metadata and social previews
-# NEXT_PUBLIC_SITE_URL=https://your-domain.example
+cd backend
+npm install
+npm run dev        # http://localhost:4000
 ```
 
-Never commit `.env.local`. The planner route is rate limited per client (best effort, per instance);
-use a shared store such as Redis when you deploy to several instances.
+Configure the backend environment (never commit secrets):
+
+```bash
+PORT=4000
+FRONTEND_URL=http://localhost:3000
+SUPABASE_URL=https://YOUR_PROJECT.supabase.co
+SUPABASE_ANON_KEY=YOUR_SUPABASE_PUBLISHABLE_OR_ANON_KEY
+```
+
+For the existing Next.js Supabase setup, `SUPABASE_URL` may fall back to
+`NEXT_PUBLIC_SUPABASE_URL`, and `SUPABASE_ANON_KEY` may fall back to
+`NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. The API verifies each bearer token with Supabase Auth and
+uses that same user's token for database requests. Row Level Security remains the data boundary;
+the API does not use or require a service-role key.
+
+### Trip endpoints
+
+All trip endpoints require `Authorization: Bearer <Supabase access token>`.
+
+| Method | Endpoint | Purpose |
+| --- | --- | --- |
+| GET | `/api/v1/trips` | List the signed-in user's trips |
+| POST | `/api/v1/trips` | Create a trip |
+| GET | `/api/v1/trips/:id` | Read one owned trip |
+| PATCH | `/api/v1/trips/:id` | Update an owned trip |
+| DELETE | `/api/v1/trips/:id` | Delete an owned trip |
+
+Example create request:
+
+```json
+{
+  "title": "Japan Adventure",
+  "destination": "Tokyo, Japan",
+  "duration": "7 days",
+  "travellers": 2,
+  "budget": "₹150,000",
+  "currency": "INR",
+  "status": "draft",
+  "itinerary": {
+    "dailyItinerary": []
+  }
+}
+```
+
+The API never accepts a client-supplied `user_id`; ownership is derived from the verified
+Supabase session. Run `supabase/migrations/202612100001_create_trips.sql` in the Supabase
+project before using the trip endpoints.
+
+### Environment
+
+The AI trip planner currently calls Google's Gemini API from
+`src/app/api/plan/route.ts`. Configure `GEMINI_API_KEY` in the Next.js environment.
+Optional `GEMINI_MODELS` overrides the model fallback order.
 
 ## Scripts
 
 | Command | Purpose |
 | --- | --- |
-| `npm run dev` | Development server |
-| `npm run build` | Production build (includes type-checking) |
-| `npm start` | Serve the production build |
-| `npm run lint` | ESLint (Next.js core-web-vitals + TypeScript rules) |
+| `npm run dev` | Next.js development server |
+| `npm run build` | Next.js production build |
+| `npm run start` | Serve the Next.js production build |
+| `npm run lint` | ESLint |
 | `npm run typecheck` | TypeScript without emitting files |
 
-## Project structure
+## Database and security
 
-```
-src/
-  app/                 Routes (App Router). Each route folder pairs a server page.tsx with a client component.
-  components/          Shared UI: layout shell, navigation, AI dock, theme, system states, account layout.
-  lib/design-tokens.ts  Brand tokens (colours, type scale, spacing, motion).
-public/
-  images/              Optimised WebP imagery.
-  videos/              Opening sequence (H.264, muted, shown once per page load).
-```
+The core trip schema and user-scoped Row Level Security policies are in
+`supabase/migrations/202612100001_create_trips.sql`. Apply migrations before enabling trip
+persistence. Never expose a Supabase service-role key to the browser or commit it to Git.
 
-## Design system
+## Current limitations
 
-Colours, typography and radii are defined as CSS custom properties in `src/app/globals.css`, with a
-"Midnight Luxury" dark theme selected via `data-theme`. Theme preference is stored in `localStorage`
-under `voyage-theme` and applied before first paint to avoid a flash of the wrong theme.
-
-## Known limitations (preview)
-
-- Authentication, account storage, booking and payments are not connected yet; the forms show
-  "coming soon" states rather than pretending to work.
-- Stays, destinations and trips are sample data. Live weather and flight data are not connected.
-- The Maps page uses OpenStreetMap tiles and the public OSRM demo router. Both are fine for
-  development but need a commercial provider or self-hosted services for production traffic.
+- The trip API and schema provide the first persistence layer; the existing Trips and Plan screens
+  still need to be connected to these endpoints.
+- The AI planner uses Gemini but does not yet persist generated plans automatically.
+- Stays, destinations, live weather, flight inventory, bookings and payments are not connected.
+- The Maps page uses OpenStreetMap tiles and the public OSRM demo router; production traffic needs
+  a suitable provider or self-hosted services.
