@@ -136,6 +136,56 @@ function validateTripInput(value: unknown, partial = false): { error?: string; d
   return { data: result };
 }
 
+
+function isUuid(value: string) {
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
+}
+
+function validateProfileInput(value: unknown) {
+  if (!isObject(value)) return { error: "The request body must be a JSON object." };
+  const data: Record<string, unknown> = {};
+  const fields: Record<string, number> = { full_name: 120, home_city: 120, preferred_language: 40 };
+  for (const [field, maxLength] of Object.entries(fields)) {
+    if (!(field in value)) continue;
+    if (value[field] !== null && typeof value[field] !== "string") {
+      return { error: `${field} must be a string.` };
+    }
+    const clean = typeof value[field] === "string" ? value[field].trim() : "";
+    if (clean.length > maxLength) return { error: `${field} is too long.` };
+    data[field] = clean || null;
+  }
+  if ("travel_preferences" in value) {
+    if (!isObject(value.travel_preferences)) return { error: "travel_preferences must be a JSON object." };
+    if (JSON.stringify(value.travel_preferences).length > 10_000) {
+      return { error: "Travel preferences are too large." };
+    }
+    data.travel_preferences = value.travel_preferences;
+  }
+  if (Object.keys(data).length === 0) return { error: "Provide at least one profile field to update." };
+  return { data };
+}
+
+function validateSavedItem(value: unknown) {
+  if (!isObject(value)) return { error: "The request body must be a JSON object." };
+  const itemType = value.item_type;
+  if (!["destination", "stay", "plan"].includes(String(itemType))) {
+    return { error: "item_type must be destination, stay, or plan." };
+  }
+  const itemKey = cleanText(value.item_key, 180);
+  const title = cleanText(value.title, 160);
+  const subtitle = value.subtitle === undefined || value.subtitle === null
+    ? null : cleanText(value.subtitle, 240);
+  if (!itemKey || !title) return { error: "item_key and title are required." };
+  if (value.subtitle !== undefined && value.subtitle !== null && subtitle === null) {
+    return { error: "subtitle must be a non-empty string when provided." };
+  }
+  const metadata = value.metadata === undefined ? {} : value.metadata;
+  if (!isObject(metadata) || JSON.stringify(metadata).length > 20_000) {
+    return { error: "metadata must be a JSON object under 20 KB." };
+  }
+  return { data: { item_type: itemType, item_key: itemKey, title, subtitle, metadata } };
+}
+
 app.get("/health", (_req, res) => {
   res.status(200).json({
     status: "healthy",
@@ -146,6 +196,95 @@ app.get("/health", (_req, res) => {
 
 app.get("/api/v1/health", (_req, res) => {
   res.status(200).json({ status: "healthy", service: "voyage-api" });
+});
+
+
+app.get("/api/v1/profile", requireUser, async (req: AuthenticatedRequest, res: Response) => {
+  const { data, error } = await req.supabase!
+    .from("profiles")
+    .select("id,full_name,home_city,preferred_language,travel_preferences,created_at,updated_at")
+    .eq("id", req.voyageUser!.id)
+    .maybeSingle();
+  if (error) {
+    console.error("Get profile failed:", error.message);
+    res.status(500).json({ error: "Your profile could not be loaded." });
+    return;
+  }
+  res.json({ profile: data });
+});
+
+app.patch("/api/v1/profile", requireUser, async (req: AuthenticatedRequest, res: Response) => {
+  const validation = validateProfileInput(req.body);
+  if (validation.error || !validation.data) {
+    res.status(400).json({ error: validation.error });
+    return;
+  }
+  const { data, error } = await req.supabase!
+    .from("profiles")
+    .upsert({ id: req.voyageUser!.id, ...validation.data }, { onConflict: "id" })
+    .select("id,full_name,home_city,preferred_language,travel_preferences,created_at,updated_at")
+    .single();
+  if (error) {
+    console.error("Update profile failed:", error.message);
+    res.status(500).json({ error: "Your profile could not be saved." });
+    return;
+  }
+  res.json({ profile: data });
+});
+
+app.get("/api/v1/saved-items", requireUser, async (req: AuthenticatedRequest, res: Response) => {
+  const { data, error } = await req.supabase!
+    .from("saved_items")
+    .select("id,item_type,item_key,title,subtitle,metadata,created_at")
+    .order("created_at", { ascending: false });
+  if (error) {
+    console.error("List saved items failed:", error.message);
+    res.status(500).json({ error: "Your saved items could not be loaded." });
+    return;
+  }
+  res.json({ items: data ?? [] });
+});
+
+app.post("/api/v1/saved-items", requireUser, async (req: AuthenticatedRequest, res: Response) => {
+  const validation = validateSavedItem(req.body);
+  if (validation.error || !validation.data) {
+    res.status(400).json({ error: validation.error });
+    return;
+  }
+  const { data, error } = await req.supabase!
+    .from("saved_items")
+    .upsert({ ...validation.data, user_id: req.voyageUser!.id }, { onConflict: "user_id,item_type,item_key" })
+    .select("id,item_type,item_key,title,subtitle,metadata,created_at")
+    .single();
+  if (error) {
+    console.error("Save item failed:", error.message);
+    res.status(500).json({ error: "This item could not be saved." });
+    return;
+  }
+  res.status(201).json({ item: data });
+});
+
+app.delete("/api/v1/saved-items/:id", requireUser, async (req: AuthenticatedRequest, res: Response) => {
+  if (!isUuid(req.params.id)) {
+    res.status(400).json({ error: "Saved item id must be a valid UUID." });
+    return;
+  }
+  const { data, error } = await req.supabase!
+    .from("saved_items")
+    .delete()
+    .eq("id", req.params.id)
+    .select("id")
+    .maybeSingle();
+  if (error) {
+    console.error("Delete saved item failed:", error.message);
+    res.status(500).json({ error: "This saved item could not be removed." });
+    return;
+  }
+  if (!data) {
+    res.status(404).json({ error: "Saved item not found." });
+    return;
+  }
+  res.status(204).send();
 });
 
 app.get("/api/v1/trips", requireUser, async (req: AuthenticatedRequest, res: Response) => {
@@ -183,7 +322,11 @@ app.post("/api/v1/trips", requireUser, async (req: AuthenticatedRequest, res: Re
   res.status(201).json({ trip: data });
 });
 
-app.get("/api/v1/trips/:id", requireUser, async (req: AuthenticatedRequest, res: Response) => {\n  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(req.params.id)) {\n    res.status(400).json({ error: "Trip id must be a valid UUID." });\n    return;\n  }
+app.get("/api/v1/trips/:id", requireUser, async (req: AuthenticatedRequest, res: Response) => {
+  if (!isUuid(req.params.id)) {
+    res.status(400).json({ error: "Trip id must be a valid UUID." });
+    return;
+  }
   const { data, error } = await req.supabase!
     .from("trips")
     .select("id,title,destination,duration,travellers,budget,currency,status,itinerary,created_at,updated_at")
@@ -202,7 +345,11 @@ app.get("/api/v1/trips/:id", requireUser, async (req: AuthenticatedRequest, res:
   res.json({ trip: data });
 });
 
-app.patch("/api/v1/trips/:id", requireUser, async (req: AuthenticatedRequest, res: Response) => {\n  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(req.params.id)) {\n    res.status(400).json({ error: "Trip id must be a valid UUID." });\n    return;\n  }
+app.patch("/api/v1/trips/:id", requireUser, async (req: AuthenticatedRequest, res: Response) => {
+  if (!isUuid(req.params.id)) {
+    res.status(400).json({ error: "Trip id must be a valid UUID." });
+    return;
+  }
   const validation = validateTripInput(req.body, true);
   if (validation.error || !validation.data) {
     res.status(400).json({ error: validation.error });
@@ -228,7 +375,11 @@ app.patch("/api/v1/trips/:id", requireUser, async (req: AuthenticatedRequest, re
   res.json({ trip: data });
 });
 
-app.delete("/api/v1/trips/:id", requireUser, async (req: AuthenticatedRequest, res: Response) => {\n  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(req.params.id)) {\n    res.status(400).json({ error: "Trip id must be a valid UUID." });\n    return;\n  }
+app.delete("/api/v1/trips/:id", requireUser, async (req: AuthenticatedRequest, res: Response) => {
+  if (!isUuid(req.params.id)) {
+    res.status(400).json({ error: "Trip id must be a valid UUID." });
+    return;
+  }
   const { data, error } = await req.supabase!
     .from("trips")
     .delete()
