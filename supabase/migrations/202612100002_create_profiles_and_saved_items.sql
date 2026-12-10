@@ -81,6 +81,14 @@ create trigger set_profiles_updated_at
   for each row execute function public.set_account_row_updated_at();
 
 -- Create a profile automatically after Supabase Auth creates a user.
+-- Backfill profiles for accounts that existed before this migration.
+insert into public.profiles (id, full_name)
+select
+  users.id,
+  nullif(trim(coalesce(users.raw_user_meta_data ->> 'full_name', '')), '')
+from auth.users as users
+on conflict (id) do nothing;
+
 create or replace function public.handle_new_auth_user()
 returns trigger
 language plpgsql
