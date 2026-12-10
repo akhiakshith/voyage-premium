@@ -78,7 +78,7 @@ function cleanText(value: unknown, maxLength: number): string | null {
 
 const statuses: TripStatus[] = ["draft", "planned", "upcoming", "completed", "archived"];
 
-function validateTripInput(value: unknown, partial = false) {
+function validateTripInput(value: unknown, partial = false): { error?: string; data?: Record<string, unknown> } {
   if (!isObject(value)) return { error: "The request body must be a JSON object." };
   const result: Record<string, unknown> = {};
 
@@ -171,7 +171,7 @@ app.post("/api/v1/trips", requireUser, async (req: AuthenticatedRequest, res: Re
 
   const { data, error } = await req.supabase!
     .from("trips")
-    .insert(validation.data)
+    .insert({ ...validation.data, user_id: req.voyageUser!.id })
     .select("id,title,destination,duration,travellers,budget,currency,status,itinerary,created_at,updated_at")
     .single();
 
@@ -183,7 +183,7 @@ app.post("/api/v1/trips", requireUser, async (req: AuthenticatedRequest, res: Re
   res.status(201).json({ trip: data });
 });
 
-app.get("/api/v1/trips/:id", requireUser, async (req: AuthenticatedRequest, res: Response) => {
+app.get("/api/v1/trips/:id", requireUser, async (req: AuthenticatedRequest, res: Response) => {\n  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(req.params.id)) {\n    res.status(400).json({ error: "Trip id must be a valid UUID." });\n    return;\n  }
   const { data, error } = await req.supabase!
     .from("trips")
     .select("id,title,destination,duration,travellers,budget,currency,status,itinerary,created_at,updated_at")
@@ -202,7 +202,7 @@ app.get("/api/v1/trips/:id", requireUser, async (req: AuthenticatedRequest, res:
   res.json({ trip: data });
 });
 
-app.patch("/api/v1/trips/:id", requireUser, async (req: AuthenticatedRequest, res: Response) => {
+app.patch("/api/v1/trips/:id", requireUser, async (req: AuthenticatedRequest, res: Response) => {\n  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(req.params.id)) {\n    res.status(400).json({ error: "Trip id must be a valid UUID." });\n    return;\n  }
   const validation = validateTripInput(req.body, true);
   if (validation.error || !validation.data) {
     res.status(400).json({ error: validation.error });
@@ -228,7 +228,7 @@ app.patch("/api/v1/trips/:id", requireUser, async (req: AuthenticatedRequest, re
   res.json({ trip: data });
 });
 
-app.delete("/api/v1/trips/:id", requireUser, async (req: AuthenticatedRequest, res: Response) => {
+app.delete("/api/v1/trips/:id", requireUser, async (req: AuthenticatedRequest, res: Response) => {\n  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(req.params.id)) {\n    res.status(400).json({ error: "Trip id must be a valid UUID." });\n    return;\n  }
   const { data, error } = await req.supabase!
     .from("trips")
     .delete()
