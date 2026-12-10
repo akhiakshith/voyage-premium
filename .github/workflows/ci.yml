@@ -40,3 +40,7 @@ jobs:
       - name: Build backend
         run: npm run build
         working-directory: backend
+
+      - name: Run backend smoke tests
+        run: npm test
+        working-directory: backend
