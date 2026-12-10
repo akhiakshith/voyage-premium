@@ -40,6 +40,11 @@ All trip endpoints require `Authorization: Bearer <Supabase access token>`.
 
 | Method | Endpoint | Purpose |
 | --- | --- | --- |
+| GET | `/api/v1/profile` | Read the signed-in user's profile |
+| PATCH | `/api/v1/profile` | Update profile details and travel preferences |
+| GET | `/api/v1/saved-items` | List saved destinations, stays and plans |
+| POST | `/api/v1/saved-items` | Save or update a saved item |
+| DELETE | `/api/v1/saved-items/:id` | Remove a saved item |
 | GET | `/api/v1/trips` | List the signed-in user's trips |
 | POST | `/api/v1/trips` | Create a trip |
 | GET | `/api/v1/trips/:id` | Read one owned trip |
@@ -85,14 +90,14 @@ Optional `GEMINI_MODELS` overrides the model fallback order.
 
 ## Database and security
 
-The core trip schema and user-scoped Row Level Security policies are in
-`supabase/migrations/202612100001_create_trips.sql`. Apply migrations before enabling trip
-persistence. Never expose a Supabase service-role key to the browser or commit it to Git.
+The trip schema is in `supabase/migrations/202612100001_create_trips.sql`. Profile and saved-item
+schemas, the automatic auth-user profile trigger, and their user-scoped Row Level Security policies
+are in `supabase/migrations/202612100002_create_profiles_and_saved_items.sql`. Apply both migrations
+in order before using these endpoints. Never expose a Supabase service-role key to the browser or commit it to Git.
 
 ## Current limitations
 
-- The trip API and schema provide the first persistence layer; the existing Trips and Plan screens
-  still need to be connected to these endpoints.
+- The profile, saved-item and trip APIs provide persistence endpoints; the existing account, Trips and Plan screens still need to be connected to these endpoints.
 - The AI planner uses Gemini but does not yet persist generated plans automatically.
 - Stays, destinations, live weather, flight inventory, bookings and payments are not connected.
 - The Maps page uses OpenStreetMap tiles and the public OSRM demo router; production traffic needs
