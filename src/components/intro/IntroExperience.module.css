@@ -119,6 +119,7 @@
 
 
 @media (prefers-reduced-motion: reduce) {
+  /* Keep the dashboard visible from the first paint; do not autoplay the intro. */
   .homeShellBehindIntro,
   .dashboardRevealing {
     opacity: 1;
@@ -126,8 +127,13 @@
     transition: none;
   }
 
-  .intro,
+  .intro {
+    display: none !important;
+    animation: none !important;
+    transition: none !important;
+  }
+
   .introVideo {
-    transition-duration: 1ms;
+    transition: none !important;
   }
 }
