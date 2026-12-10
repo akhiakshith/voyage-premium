@@ -1,4 +1,5 @@
 import "dotenv/config";
+import { connectRedis, redisClient } from "./lib/redis";
 import express, { type NextFunction, type Request, type Response } from "express";
 import cors from "cors";
 import helmet from "helmet";
@@ -28,6 +29,58 @@ app.use(cors({
   credentials: true,
 }));
 app.use(express.json({ limit: "1mb" }));
+
+app.set("trust proxy", 1);
+
+const RATE_LIMIT = 100;
+const RATE_WINDOW_SECONDS = 60;
+
+const rateLimitScript = `
+  local count = redis.call("INCR", KEYS[1])
+  if count == 1 then
+    redis.call("EXPIRE", KEYS[1], ARGV[1])
+  end
+  local ttl = redis.call("TTL", KEYS[1])
+  return {count, ttl}
+`;
+
+async function redisRateLimit(req: Request, res: Response, next: NextFunction) {
+  if (!redisClient?.isReady) {
+    return next();
+  }
+
+  try {
+    const ip = req.ip || req.socket.remoteAddress || "unknown";
+    const key = `voyage:ratelimit:${ip}`;
+
+    const result = await redisClient.eval(rateLimitScript, {
+      keys: [key],
+      arguments: [String(RATE_WINDOW_SECONDS)]
+    }) as number[];
+
+    const count = Number(result[0]);
+    const ttl = Math.max(0, Number(result[1]));
+
+    res.setHeader("RateLimit-Limit", RATE_LIMIT);
+    res.setHeader("RateLimit-Remaining", Math.max(0, RATE_LIMIT - count));
+    res.setHeader("RateLimit-Reset", ttl);
+
+    if (count > RATE_LIMIT) {
+      res.setHeader("Retry-After", ttl);
+      return res.status(429).json({
+        error: "Too many requests. Please try again later."
+      });
+    }
+
+    next();
+  } catch (error) {
+    console.error("Redis rate limiter unavailable:", error);
+    next();
+  }
+}
+
+app.use("/api/v1", redisRateLimit);
+
 
 function getSupabaseConfig() {
   const url = process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -137,6 +190,38 @@ function validateTripInput(value: unknown, partial = false): { error?: string; d
 }
 
 
+async function getRedisCache<T>(key: string): Promise<T | null> {
+  if (!redisClient?.isReady) return null;
+
+  try {
+    const cached = await redisClient.get(key);
+    return cached ? JSON.parse(cached) as T : null;
+  } catch (error) {
+    console.error("Redis cache read failed:", error);
+    return null;
+  }
+}
+
+async function setRedisCache(key: string, value: unknown): Promise<void> {
+  if (!redisClient?.isReady) return;
+
+  try {
+    await redisClient.set(key, JSON.stringify(value), { EX: 30 });
+  } catch (error) {
+    console.error("Redis cache write failed:", error);
+  }
+}
+
+async function deleteRedisCache(...keys: string[]): Promise<void> {
+  if (!redisClient?.isReady || keys.length === 0) return;
+
+  try {
+    await redisClient.del(keys);
+  } catch (error) {
+    console.error("Redis cache invalidation failed:", error);
+  }
+}
+
 function isUuid(value: string) {
   return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
 }
@@ -200,17 +285,32 @@ app.get("/api/v1/health", (_req, res) => {
 
 
 app.get("/api/v1/profile", requireUser, async (req: AuthenticatedRequest, res: Response) => {
+  const userId = req.voyageUser!.id;
+  const cacheKey = `voyage:user:${userId}:profile`;
+
+  const cached = await getRedisCache<{ profile: unknown }>(cacheKey);
+  if (cached) {
+    res.setHeader("X-Cache", "HIT");
+    res.json(cached);
+    return;
+  }
+
   const { data, error } = await req.supabase!
     .from("profiles")
     .select("id,full_name,home_city,preferred_language,travel_preferences,created_at,updated_at")
-    .eq("id", req.voyageUser!.id)
+    .eq("id", userId)
     .maybeSingle();
+
   if (error) {
     console.error("Get profile failed:", error.message);
     res.status(500).json({ error: "Your profile could not be loaded." });
     return;
   }
-  res.json({ profile: data });
+
+  const response = { profile: data };
+  await setRedisCache(cacheKey, response);
+  res.setHeader("X-Cache", "MISS");
+  res.json(response);
 });
 
 app.patch("/api/v1/profile", requireUser, async (req: AuthenticatedRequest, res: Response) => {
@@ -230,20 +330,36 @@ app.patch("/api/v1/profile", requireUser, async (req: AuthenticatedRequest, res:
     res.status(500).json({ error: "Your profile could not be saved." });
     return;
   }
+  await deleteRedisCache(`voyage:user:${req.voyageUser!.id}:profile`);
   res.json({ profile: data });
 });
 
 app.get("/api/v1/saved-items", requireUser, async (req: AuthenticatedRequest, res: Response) => {
+  const userId = req.voyageUser!.id;
+  const cacheKey = `voyage:user:${userId}:saved-items`;
+
+  const cached = await getRedisCache<{ items: unknown[] }>(cacheKey);
+  if (cached) {
+    res.setHeader("X-Cache", "HIT");
+    res.json(cached);
+    return;
+  }
+
   const { data, error } = await req.supabase!
     .from("saved_items")
     .select("id,item_type,item_key,title,subtitle,metadata,created_at")
     .order("created_at", { ascending: false });
+
   if (error) {
     console.error("List saved items failed:", error.message);
     res.status(500).json({ error: "Your saved items could not be loaded." });
     return;
   }
-  res.json({ items: data ?? [] });
+
+  const response = { items: data ?? [] };
+  await setRedisCache(cacheKey, response);
+  res.setHeader("X-Cache", "MISS");
+  res.json(response);
 });
 
 app.post("/api/v1/saved-items", requireUser, async (req: AuthenticatedRequest, res: Response) => {
@@ -262,6 +378,7 @@ app.post("/api/v1/saved-items", requireUser, async (req: AuthenticatedRequest, r
     res.status(500).json({ error: "This item could not be saved." });
     return;
   }
+  await deleteRedisCache(`voyage:user:${req.voyageUser!.id}:saved-items`);
   res.status(201).json({ item: data });
 });
 
@@ -286,10 +403,21 @@ app.delete("/api/v1/saved-items/:id", requireUser, async (req: AuthenticatedRequ
     res.status(404).json({ error: "Saved item not found." });
     return;
   }
+  await deleteRedisCache(`voyage:user:${req.voyageUser!.id}:saved-items`);
   res.status(204).send();
 });
 
 app.get("/api/v1/trips", requireUser, async (req: AuthenticatedRequest, res: Response) => {
+  const userId = req.voyageUser!.id;
+  const cacheKey = `voyage:user:${userId}:trips:list`;
+
+  const cached = await getRedisCache<{ trips: unknown[] }>(cacheKey);
+  if (cached) {
+    res.setHeader("X-Cache", "HIT");
+    res.json(cached);
+    return;
+  }
+
   const { data, error } = await req.supabase!
     .from("trips")
     .select("id,title,destination,duration,travellers,budget,currency,status,itinerary,created_at,updated_at")
@@ -300,7 +428,11 @@ app.get("/api/v1/trips", requireUser, async (req: AuthenticatedRequest, res: Res
     res.status(500).json({ error: "Your trips could not be loaded." });
     return;
   }
-  res.json({ trips: data ?? [] });
+
+  const response = { trips: data ?? [] };
+  await setRedisCache(cacheKey, response);
+  res.setHeader("X-Cache", "MISS");
+  res.json(response);
 });
 
 app.post("/api/v1/trips", requireUser, async (req: AuthenticatedRequest, res: Response) => {
@@ -321,6 +453,7 @@ app.post("/api/v1/trips", requireUser, async (req: AuthenticatedRequest, res: Re
     res.status(500).json({ error: "Your trip could not be saved." });
     return;
   }
+  await deleteRedisCache(`voyage:user:${req.voyageUser!.id}:trips:list`);
   res.status(201).json({ trip: data });
 });
 
@@ -330,6 +463,17 @@ app.get("/api/v1/trips/:id", requireUser, async (req: AuthenticatedRequest, res:
     res.status(400).json({ error: "Trip id must be a valid UUID." });
     return;
   }
+
+  const userId = req.voyageUser!.id;
+  const cacheKey = `voyage:user:${userId}:trips:${tripId}`;
+
+  const cached = await getRedisCache<{ trip: unknown }>(cacheKey);
+  if (cached) {
+    res.setHeader("X-Cache", "HIT");
+    res.json(cached);
+    return;
+  }
+
   const { data, error } = await req.supabase!
     .from("trips")
     .select("id,title,destination,duration,travellers,budget,currency,status,itinerary,created_at,updated_at")
@@ -345,7 +489,11 @@ app.get("/api/v1/trips/:id", requireUser, async (req: AuthenticatedRequest, res:
     res.status(404).json({ error: "Trip not found." });
     return;
   }
-  res.json({ trip: data });
+
+  const response = { trip: data };
+  await setRedisCache(cacheKey, response);
+  res.setHeader("X-Cache", "MISS");
+  res.json(response);
 });
 
 app.patch("/api/v1/trips/:id", requireUser, async (req: AuthenticatedRequest, res: Response) => {
@@ -376,6 +524,10 @@ app.patch("/api/v1/trips/:id", requireUser, async (req: AuthenticatedRequest, re
     res.status(404).json({ error: "Trip not found." });
     return;
   }
+  await deleteRedisCache(
+    `voyage:user:${req.voyageUser!.id}:trips:list`,
+    `voyage:user:${req.voyageUser!.id}:trips:${tripId}`
+  );
   res.json({ trip: data });
 });
 
@@ -401,6 +553,10 @@ app.delete("/api/v1/trips/:id", requireUser, async (req: AuthenticatedRequest, r
     res.status(404).json({ error: "Trip not found." });
     return;
   }
+  await deleteRedisCache(
+    `voyage:user:${req.voyageUser!.id}:trips:list`,
+    `voyage:user:${req.voyageUser!.id}:trips:${tripId}`
+  );
   res.status(204).send();
 });
 
@@ -413,6 +569,55 @@ app.use((error: unknown, _req: Request, res: Response, _next: NextFunction) => {
   res.status(500).json({ error: "An unexpected server error occurred." });
 });
 
-app.listen(PORT, "0.0.0.0", () => {
-  console.log(`VOYAGE API running on port ${PORT}`);
+let httpServer: ReturnType<typeof app.listen> | null = null;
+let shuttingDown = false;
+
+async function startServer() {
+  const redisConnected = await connectRedis();
+
+  console.log(
+    redisConnected
+      ? "VOYAGE Redis: connected"
+      : "VOYAGE Redis: unavailable — continuing without Redis"
+  );
+
+  httpServer = app.listen(PORT, "0.0.0.0", () => {
+    console.log(`VOYAGE API running on port ${PORT}`);
+  });
+}
+
+startServer().catch((error) => {
+  console.error("VOYAGE API startup failed:", error);
+  process.exit(1);
 });
+
+async function shutdown() {
+  if (shuttingDown) return;
+  shuttingDown = true;
+
+  console.log("Shutting down VOYAGE API...");
+
+  try {
+    if (httpServer) {
+      await new Promise<void>((resolve, reject) => {
+        httpServer!.close((error) => {
+          if (error) reject(error);
+          else resolve();
+        });
+      });
+    }
+
+    if (redisClient?.isOpen) {
+      await redisClient.quit();
+    }
+
+    console.log("VOYAGE API shutdown complete.");
+    process.exit(0);
+  } catch (error) {
+    console.error("VOYAGE API shutdown error:", error);
+    process.exit(1);
+  }
+}
+
+process.on("SIGINT", shutdown);
+process.on("SIGTERM", shutdown);
