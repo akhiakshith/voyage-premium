@@ -18,7 +18,16 @@ function AssistantDock() {
   const [expanded, setExpanded] = useState(false);
   return (
     <div className={styles.aiDockHost}>
-      <section className={[styles.aiPlanner, expanded ? styles.aiPlannerExpanded : ""].filter(Boolean).join(" ")} aria-label="VOYAGE AI travel assistant">
+      <section
+        className={[styles.aiPlanner, expanded ? styles.aiPlannerExpanded : ""].filter(Boolean).join(" ")}
+        aria-label="VOYAGE AI travel assistant"
+        onMouseEnter={() => {
+          if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) setExpanded(true);
+        }}
+        onMouseLeave={() => {
+          if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) setExpanded(false);
+        }}
+      >
         <div className={styles.aiBrand}><p>VOYAGE AI</p><h2>Your Personal<br />Travel Planner</h2><span>One companion for every journey.</span></div>
         <div className={styles.aiInputArea}>
           <form action="/plan" method="get" className={styles.aiForm}>
