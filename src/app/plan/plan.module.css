@@ -205,7 +205,11 @@
 .detailsGrid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 10px; }
 .detailField { display: grid; min-width: 0; gap: 7px; padding: 12px 13px; border: 1px solid var(--border-subtle); border-radius: 13px; background: var(--surface-primary); }
 .detailField > span { color: var(--text-secondary); font-size: 9px; }
-.detailField select { width: 100%; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--text-primary); font: inherit; font-size: 12px; }
+.detailField select,
+.detailField input { width: 100%; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--text-primary); font: inherit; font-size: 12px; }
+.detailField input::placeholder { color: var(--text-muted); }
+.detailField input[type="date"] { min-height: 20px; color-scheme: light; }
+:global(:root[data-theme="dark"]) .detailField input[type="date"] { color-scheme: dark; }
 
 .itinerarySection { scroll-margin-top: 100px; }
 .cityGrid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px; margin-bottom: 16px; }
