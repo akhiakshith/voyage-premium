@@ -302,7 +302,7 @@ export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
               <label className={styles.detailField}>
                 <span>Duration</span>
                 <select value={duration} onChange={(event) => setDuration(event.target.value)}>
-                  <option>5 days</option><option>7 days</option><option>10 days</option><option>14 days</option>
+                  <option>4 days</option><option>5 days</option><option>7 days</option><option>10 days</option><option>14 days</option>
                 </select>
               </label>
               <label className={styles.detailField}>
