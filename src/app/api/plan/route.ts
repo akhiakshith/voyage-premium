@@ -148,7 +148,7 @@ function isStringArray(value: unknown): value is string[] {
 }
 
 /** Checks the model output against the shape the client renders. */
-function isTrip(value: unknown): value is Trip {
+function isTrip(value: unknown, expectedDays: number): value is Trip {
   const trip = asRecord(value);
   if (!trip) return false;
 
@@ -159,7 +159,7 @@ function isTrip(value: unknown): value is Trip {
   const cities: unknown = trip.cities;
   const days: unknown = trip.dailyItinerary;
   if (!Array.isArray(cities) || cities.length === 0) return false;
-  if (!Array.isArray(days) || days.length === 0) return false;
+  if (!Array.isArray(days) || days.length !== expectedDays) return false;
 
   const citiesValid = cities.every((item) => {
     const city = asRecord(item);
@@ -250,6 +250,10 @@ function buildPrompt(args: {
   duration: string;
   travellers: string;
   budget: string;
+  departureCity: string;
+  startDate: string;
+  endDate: string;
+  ageGroup: string;
   conversation: string;
 }) {
   return `
@@ -258,23 +262,24 @@ You are VOYAGE, a thoughtful, premium travel-planning assistant.
 Create and update practical travel itineraries based on the traveller's request.
 
 IMPORTANT RULES:
-- Follow the latest traveller request.
-- Use the conversation history to understand follow-up requests.
-- If the traveller asks to make changes, return the complete updated itinerary.
-- Never assume a destination if the traveller has not provided one. Ask for clarification in the overview and create a useful starting response.
-- Respect the selected duration, number of travellers and budget.
-- Provide realistic travel suggestions.
-- Do not invent confirmed flight prices, hotel availability, bookings or live schedules.
-- Treat budget figures as estimates, not confirmed quotes.
-- Use the currency appropriate to the destination or the currency requested by the traveller.
-- Keep the itinerary useful, clear and day-by-day.
-- Keep the number of itinerary days consistent with the requested duration.
+- The latest traveller request and supplied trip details are the source of truth. Never change the requested destination, country, trip style, traveller count or budget to something unrelated.
+- Do not choose a destination unless the traveller explicitly asks for destination recommendations. If they ask for recommendations, suggest a short list of suitable, meaningfully different destinations in the overview and make clear that a detailed itinerary should follow their choice.
+- If the destination is unclear, do not invent a destination or fabricate city names. Ask one concise clarification question in the overview.
+- Respect the selected duration, travel dates, starting city, traveller count, age group and budget. If dates conflict with the selected duration, flag the mismatch rather than silently changing either.
+- Make every day specific to the actual destination. Avoid generic or repeated activities and geographically unrealistic routes.
+- Do not invent confirmed flight prices, hotel availability, bookings, visa rules or live schedules. Label cost figures as estimates and state the currency.
+- Prefer practical pacing, realistic transfer times and age-appropriate activities.
+- The dailyItinerary array MUST contain exactly the selected number of days. Number each day sequentially; do not omit or duplicate days.
 - Do not include markdown or code fences. Return only JSON matching the supplied schema.
 
 CURRENT TRIP DETAILS:
 Duration: ${args.duration}
 Travellers: ${args.travellers}
 Budget: ${args.budget}
+Starting city: ${args.departureCity}
+Departure date: ${args.startDate}
+Return date: ${args.endDate}
+Age group: ${args.ageGroup}
 
 PREVIOUS CONVERSATION:
 ${args.conversation || "This is the beginning of the conversation."}
@@ -342,6 +347,10 @@ export async function POST(request: Request) {
       duration: trimmedField(input.duration),
       travellers: trimmedField(input.travellers),
       budget: trimmedField(input.budget),
+      departureCity: trimmedField(input.departureCity),
+      startDate: trimmedField(input.startDate),
+      endDate: trimmedField(input.endDate),
+      ageGroup: trimmedField(input.ageGroup),
       conversation,
     });
 
@@ -404,7 +413,8 @@ export async function POST(request: Request) {
       try {
         const parsed = parseTripJson(outputText);
 
-        if (!isTrip(parsed)) {
+        const expectedDays = Number.parseInt(trimmedField(input.duration), 10);
+        if (!Number.isFinite(expectedDays) || !isTrip(parsed, expectedDays)) {
           console.warn(`Gemini model ${model} returned an itinerary with an unexpected structure.`);
           continue;
         }
