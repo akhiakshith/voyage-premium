@@ -63,6 +63,10 @@ export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
   const [travellers, setTravellers] = useState("To confirm");
   const [budget, setBudget] = useState("To confirm");
   const [duration, setDuration] = useState("7 days");
+  const [departureCity, setDepartureCity] = useState("");
+  const [startDate, setStartDate] = useState("");
+  const [endDate, setEndDate] = useState("");
+  const [ageGroup, setAgeGroup] = useState("Adults");
   const [trip, setTrip] = useState<Trip | null>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [loading, setLoading] = useState(false);
@@ -96,6 +100,10 @@ export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
           duration,
           travellers,
           budget,
+          departureCity,
+          startDate,
+          endDate,
+          ageGroup,
         }),
       });
       const data = await response.json();
@@ -156,6 +164,10 @@ export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
     setTravellers("To confirm");
     setBudget("To confirm");
     setDuration("7 days");
+    setDepartureCity("");
+    setStartDate("");
+    setEndDate("");
+    setAgeGroup("Adults");
     setExpandedDay(0);
     setActiveNavigation("Create Trip");
     autoStarted.current = true;
@@ -229,7 +241,7 @@ export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
                 ref={promptInputRef}
                 value={message}
                 onChange={(event) => setMessage(event.target.value)}
-                placeholder="Plan a 7-day Japan trip for 5 people under ₹10 lakh…"
+                placeholder="Where would you like to go? Share your interests, or ask for destination ideas…"
                 aria-label="Describe the trip you want to plan"
                 disabled={loading}
               />
@@ -290,7 +302,7 @@ export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
               <label className={styles.detailField}>
                 <span>Duration</span>
                 <select value={duration} onChange={(event) => setDuration(event.target.value)}>
-                  <option>5 days</option><option>7 days</option><option>10 days</option><option>14 days</option>
+                  <option>4 days</option><option>5 days</option><option>7 days</option><option>10 days</option><option>14 days</option>
                 </select>
               </label>
               <label className={styles.detailField}>
@@ -303,6 +315,24 @@ export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
                 <span>Budget range</span>
                 <select value={budget} onChange={(event) => setBudget(event.target.value)}>
                   <option>To confirm</option><option>Under ₹50,000</option><option>₹50,000 – ₹1 lakh</option><option>₹1 lakh – ₹2 lakh</option><option>₹2 lakh – ₹5 lakh</option><option>₹5 lakh+</option>
+                </select>
+              </label>
+              <label className={styles.detailField}>
+                <span>Starting city</span>
+                <input value={departureCity} onChange={(event) => setDepartureCity(event.target.value)} placeholder="e.g. Bengaluru" maxLength={80} />
+              </label>
+              <label className={styles.detailField}>
+                <span>Departure date</span>
+                <input type="date" value={startDate} onChange={(event) => setStartDate(event.target.value)} />
+              </label>
+              <label className={styles.detailField}>
+                <span>Return date</span>
+                <input type="date" value={endDate} min={startDate || undefined} onChange={(event) => setEndDate(event.target.value)} />
+              </label>
+              <label className={styles.detailField}>
+                <span>Age group</span>
+                <select value={ageGroup} onChange={(event) => setAgeGroup(event.target.value)}>
+                  <option>Adults</option><option>Families with children</option><option>Teenagers and adults</option><option>Senior travellers</option><option>Mixed age group</option>
                 </select>
               </label>
             </div>
