@@ -47,7 +47,7 @@ const CONFIGURED_MODELS = (process.env.GEMINI_MODELS ?? "")
   .filter(Boolean);
 const PLANNER_MODELS = CONFIGURED_MODELS.length > 0 ? CONFIGURED_MODELS : DEFAULT_MODELS;
 
-const REQUEST_TIMEOUT_MS = 30_000;
+const REQUEST_TIMEOUT_MS = 25_000;
 const MAX_PROMPT_LENGTH = 4000;
 const MAX_HISTORY_MESSAGES = 12;
 const MAX_HISTORY_MESSAGE_LENGTH = 4000;
@@ -311,7 +311,7 @@ export async function POST(request: Request) {
         {
           error:
             process.env.NODE_ENV === "production"
-              ? "The planner is not connected yet. Add GEMINI_API_KEY to the voyage-development Vercel project environment variables, then redeploy the dev branch."
+              ? "The planner's AI provider is not configured for this deployment. Add the required server-side provider environment variable in your hosting platform and redeploy."
               : "Gemini API key is missing. Add GEMINI_API_KEY to your .env.local file and restart the development server.",
         },
         { status: 503 },
