@@ -248,10 +248,10 @@ function trimmedField(value: unknown) {
 // An explicit duration in the traveller's message takes precedence over the
 // UI's default duration, preventing a "4-day" request from being sent as 7 days.
 function resolveDuration(prompt: string, selectedDuration: string) {
-  const dayMatch = prompt.match(/\\b(\\d{1,2})\\s*[- ]?days?\\b/i);
+  const dayMatch = prompt.match(/\b(\d{1,2})\s*[- ]?days?\b/i);
   if (dayMatch) return `${Number(dayMatch[1])} days`;
 
-  const weekMatch = prompt.match(/\\b(\\d{1,2})\\s*[- ]?weeks?\\b/i);
+  const weekMatch = prompt.match(/\b(\d{1,2})\s*[- ]?weeks?\b/i);
   if (weekMatch) return `${Number(weekMatch[1]) * 7} days`;
 
   return selectedDuration;
