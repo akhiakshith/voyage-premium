@@ -3,11 +3,12 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import AccountLayout from "@/components/account/AccountLayout";
 import styles from "@/components/account/account.module.css";
-import { listTrips, type StoredTrip } from "@/lib/supabase/data";
+import { authenticatedSupabase, listTrips, type StoredTrip } from "@/lib/supabase/data";
 import { createTripInvitation, listTripInvitations, listTripMembers, revokeTripInvitation, type TripInvitation, type TripMember } from "@/lib/supabase/collaboration";
 
 export default function CollaboratorsContent() {
   const [trips,setTrips]=useState<StoredTrip[]>([]);
+  const [userId,setUserId]=useState("");
   const [tripId,setTripId]=useState("");
   const [members,setMembers]=useState<TripMember[]>([]);
   const [invitations,setInvitations]=useState<TripInvitation[]>([]);
@@ -21,7 +22,7 @@ export default function CollaboratorsContent() {
 
   useEffect(()=>{
     let active=true;
-    void listTrips().then(rows=>{if(!active)return;setTrips(rows);if(rows[0])setTripId(rows[0].id);})
+    void Promise.all([listTrips(),authenticatedSupabase()]).then(([rows,{user}])=>{if(!active)return;setTrips(rows);setUserId(user.id);if(rows[0])setTripId(rows[0].id);})
       .catch(e=>{if(active)setError(e instanceof Error?e.message:"Your trips could not be loaded.");})
       .finally(()=>{if(active)setLoading(false);});
     return()=>{active=false;};
@@ -30,13 +31,14 @@ export default function CollaboratorsContent() {
   useEffect(()=>{
     if(!tripId)return;
     let active=true;
-    void Promise.all([listTripMembers(tripId),listTripInvitations(tripId)]).then(([people,invites])=>{
+    void Promise.all([listTripMembers(tripId),isOwner?listTripInvitations(tripId):Promise.resolve([])]).then(([people,invites])=>{
       if(!active)return;setMembers(people);setInvitations(invites);
     }).catch(e=>{if(active)setError(e instanceof Error?e.message:"Trip sharing details could not be loaded.");});
     return()=>{active=false;};
-  },[tripId]);
+  },[tripId,isOwner]);
 
   const selectedTrip=useMemo(()=>trips.find(trip=>trip.id===tripId),[trips,tripId]);
+  const isOwner=selectedTrip?.user_id===userId;
   async function invite(event:FormEvent<HTMLFormElement>){
     event.preventDefault();if(!tripId||!email.trim())return;
     setSaving(true);setError("");setNotice("");setInviteLink("");
@@ -64,7 +66,7 @@ export default function CollaboratorsContent() {
         <div className={styles.panelHeader}><div><h2>Invite a traveller</h2><p>Invitations expire after seven days and can only be accepted by the matching email account.</p></div><span className={styles.chip}>Private invitation</span></div>
         {error&&<p className={styles.notice} role="alert">{error}</p>}
         {notice&&<p className={styles.notice} role="status">{notice}</p>}
-        {loading?<p className={styles.small}>Loading your trips…</p>:trips.length===0?<div className={styles.empty}><h3>Create a trip first</h3><p>Save an itinerary to My Trips before inviting someone.</p></div>:<form onSubmit={invite}>
+        {loading?<p className={styles.small}>Loading your trips…</p>:trips.length===0?<div className={styles.empty}><h3>Create a trip first</h3><p>Save an itinerary to My Trips before inviting someone.</p></div>:!isOwner?<p className={styles.notice}>You can collaborate on this trip, but only its owner can invite additional travellers.</p>:<form onSubmit={invite}>
           <div className={styles.twoCol}>
             <div className={styles.field}><label htmlFor="invite-trip">Trip</label><select id="invite-trip" value={tripId} onChange={e=>{setTripId(e.target.value);setInviteLink("");}}>{trips.map(trip=><option key={trip.id} value={trip.id}>{trip.title} · {trip.destination}</option>)}</select></div>
             <div className={styles.field}><label htmlFor="invite-email">Invitee email</label><input id="invite-email" type="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="traveller@example.com" required/></div>
