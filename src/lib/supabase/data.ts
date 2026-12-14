@@ -1,0 +1,97 @@
+import { createClient } from "@/lib/supabase/client";
+
+export async function authenticatedSupabase() {
+  const supabase = createClient();
+  const { data, error } = await supabase.auth.getUser();
+  if (error || !data.user) throw new Error("Please sign in to access your travel data.");
+  return { supabase, user: data.user };
+}
+
+export type StoredTrip = {
+  id: string;
+  title: string;
+  destination: string;
+  duration: string | null;
+  travellers: number;
+  budget: string | null;
+  currency: string | null;
+  status: "draft" | "planned" | "upcoming" | "completed" | "archived";
+  start_date: string | null;
+  end_date: string | null;
+  itinerary: Record<string, unknown>;
+  created_at: string;
+  updated_at: string;
+};
+
+export async function listTrips() {
+  const { supabase } = await authenticatedSupabase();
+  const { data, error } = await supabase.from("trips")
+    .select("id,title,destination,duration,travellers,budget,currency,status,start_date,end_date,itinerary,created_at,updated_at")
+    .order("updated_at", { ascending: false });
+  if (error) throw new Error(error.message);
+  return (data ?? []) as StoredTrip[];
+}
+
+export async function saveTrip(input: {
+  title: string; destination: string; duration: string; travellers: number;
+  budget?: string; currency?: string; status?: StoredTrip["status"];
+  start_date?: string | null; end_date?: string | null; itinerary: Record<string, unknown>;
+}) {
+  const { supabase, user } = await authenticatedSupabase();
+  const { data, error } = await supabase.from("trips")
+    .insert({ ...input, user_id: user.id, status: input.status ?? "planned" })
+    .select("id,title,destination,duration,travellers,budget,currency,status,start_date,end_date,itinerary,created_at,updated_at")
+    .single();
+  if (error) throw new Error(error.message);
+  return data as StoredTrip;
+}
+
+export async function updateTrip(id: string, patch: Partial<Pick<StoredTrip, "status" | "title" | "destination" | "duration" | "travellers" | "budget" | "currency" | "start_date" | "end_date" | "itinerary">>) {
+  const { supabase } = await authenticatedSupabase();
+  const { data, error } = await supabase.from("trips").update(patch).eq("id", id)
+    .select("id,title,destination,duration,travellers,budget,currency,status,start_date,end_date,itinerary,created_at,updated_at").single();
+  if (error) throw new Error(error.message);
+  return data as StoredTrip;
+}
+
+export async function deleteTrip(id: string) {
+  const { supabase } = await authenticatedSupabase();
+  const { error } = await supabase.from("trips").delete().eq("id", id);
+  if (error) throw new Error(error.message);
+}
+
+export async function listSavedItems() {
+  const { supabase } = await authenticatedSupabase();
+  const { data, error } = await supabase.from("saved_items")
+    .select("id,item_type,item_key,title,subtitle,metadata,created_at")
+    .order("created_at", { ascending: false });
+  if (error) throw new Error(error.message);
+  return data ?? [];
+}
+
+export async function removeSavedItem(id: string) {
+  const { supabase } = await authenticatedSupabase();
+  const { error } = await supabase.from("saved_items").delete().eq("id", id);
+  if (error) throw new Error(error.message);
+}
+
+export async function loadProfile() {
+  const { supabase, user } = await authenticatedSupabase();
+  const { data, error } = await supabase.from("profiles")
+    .select("id,full_name,home_city,preferred_language,travel_preferences")
+    .eq("id", user.id).maybeSingle();
+  if (error) throw new Error(error.message);
+  return { profile: data, email: user.email ?? "" };
+}
+
+export async function updateProfile(input: {
+  full_name: string | null; home_city: string | null;
+  preferred_language: string; travel_preferences: Record<string, unknown>;
+}) {
+  const { supabase, user } = await authenticatedSupabase();
+  const { data, error } = await supabase.from("profiles")
+    .upsert({ id: user.id, ...input }, { onConflict: "id" })
+    .select("id,full_name,home_city,preferred_language,travel_preferences").single();
+  if (error) throw new Error(error.message);
+  return data;
+}

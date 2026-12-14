@@ -1,104 +1,61 @@
 # VOYAGE
 
-A premium travel-planning application built with Next.js 16 (App Router), React 19 and TypeScript, with a separate Express API.
+VOYAGE is a premium travel-planning application built with Next.js 16, React 19, TypeScript and Supabase. The main web application uses Supabase Auth and Row Level Security for user-owned data. A separate Express API remains available for integrations that need a server-to-server API.
 
-## Getting started
+## Local development
 
-```bash
-npm install
-npm run dev        # http://localhost:3000
-```
-
-## Backend API
-
-The Express API lives in `backend/`.
+1. Copy `.env.example` to `.env.local`.
+2. Add the Supabase project URL and publishable key.
+3. Apply every SQL migration in `supabase/migrations/` in filename order (or use the Supabase CLI).
+4. Install and start the website:
 
 ```bash
-cd backend
-npm install
-npm run dev        # http://localhost:4000
+npm ci
+npm run dev
 ```
 
-Configure the backend environment (never commit secrets):
+The site runs at http://localhost:3000.
 
-```bash
-PORT=4000
-FRONTEND_URL=http://localhost:3000
-SUPABASE_URL=https://YOUR_PROJECT.supabase.co
-SUPABASE_ANON_KEY=YOUR_SUPABASE_PUBLISHABLE_OR_ANON_KEY
-```
+## Supabase setup
 
-For the existing Next.js Supabase setup, `SUPABASE_URL` may fall back to
-`NEXT_PUBLIC_SUPABASE_URL`, and `SUPABASE_ANON_KEY` may fall back to
-`NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. The API verifies each bearer token with Supabase Auth and
-uses that same user's token for database requests. Row Level Security remains the data boundary;
-the API does not use or require a service-role key.
+The migrations create:
+- `trips`: private trip records and itinerary JSON.
+- `profiles`: per-user profile and travel preferences.
+- `saved_items`: per-user saved destinations, stays and plans.
+- `travel_documents`: metadata for private travel-wallet files.
+- `notifications`: per-user in-app notifications.
+- A private `travel-documents` Storage bucket with user-folder access policies.
 
-### Trip endpoints
+Run all migrations before using these screens. User data is accessed with the signed-in user's Supabase session and RLS; the browser never receives a service-role key.
 
-All trip endpoints require `Authorization: Bearer <Supabase access token>`.
+## Optional Express API
 
-| Method | Endpoint | Purpose |
-| --- | --- | --- |
-| GET | `/api/v1/profile` | Read the signed-in user's profile |
-| PATCH | `/api/v1/profile` | Update profile details and travel preferences |
-| GET | `/api/v1/saved-items` | List saved destinations, stays and plans |
-| POST | `/api/v1/saved-items` | Save or update a saved item |
-| DELETE | `/api/v1/saved-items/:id` | Remove a saved item |
-| GET | `/api/v1/trips` | List the signed-in user's trips |
-| POST | `/api/v1/trips` | Create a trip |
-| GET | `/api/v1/trips/:id` | Read one owned trip |
-| PATCH | `/api/v1/trips/:id` | Update an owned trip |
-| DELETE | `/api/v1/trips/:id` | Delete an owned trip |
+The Express service is in `backend/`. It verifies Supabase bearer tokens and uses the same user token for database operations. Deploy it as a separate Render web service with:
+- Root directory: `backend`
+- Build command: `npm ci && npm run build`
+- Start command: `npm start`
+- Health check path: `/health`
 
-Example create request:
-
-```json
-{
-  "title": "Japan Adventure",
-  "destination": "Tokyo, Japan",
-  "duration": "7 days",
-  "travellers": 2,
-  "budget": "₹150,000",
-  "currency": "INR",
-  "status": "draft",
-  "itinerary": {
-    "dailyItinerary": []
-  }
-}
-```
-
-The API never accepts a client-supplied `user_id`; ownership is derived from the verified
-Supabase session. Run `supabase/migrations/202612100001_create_trips.sql` in the Supabase
-project before using the trip endpoints.
-
-### Environment
-
-The AI trip planner currently calls Google's Gemini API from
-`src/app/api/plan/route.ts`. Configure `GEMINI_API_KEY` in the Next.js environment.
-Optional `GEMINI_MODELS` overrides the model fallback order.
+Configure `PORT`, `FRONTEND_URL`, `SUPABASE_URL`, `SUPABASE_ANON_KEY` and optionally `REDIS_URL` in that service. Do not add a service-role key. The current Next.js account and trip screens use Supabase directly with RLS and do not depend on the Express service being available.
 
 ## Scripts
 
 | Command | Purpose |
 | --- | --- |
-| `npm run dev` | Next.js development server |
-| `npm run build` | Next.js production build |
-| `npm run start` | Serve the Next.js production build |
+| `npm run dev` | Start Next.js development server |
+| `npm run build` | Production build |
+| `npm run start` | Start production server |
 | `npm run lint` | ESLint |
-| `npm run typecheck` | TypeScript without emitting files |
+| `npm run typecheck` | TypeScript validation |
 
-## Database and security
+For the backend, run `npm ci && npm run build && npm test` from `backend/`.
 
-The trip schema is in `supabase/migrations/202612100001_create_trips.sql`. Profile and saved-item
-schemas, the automatic auth-user profile trigger, and their user-scoped Row Level Security policies
-are in `supabase/migrations/202612100002_create_profiles_and_saved_items.sql`. Apply both migrations
-in order before using these endpoints. Never expose a Supabase service-role key to the browser or commit it to Git.
+## Deployment
 
-## Current limitations
+Deploy the Next.js project from the repository root on Vercel. Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` in the Vercel project for every environment used. AI provider secrets are server-only and must be configured separately in the hosting platform.
 
-- The profile, saved-item and trip APIs provide persistence endpoints; the existing account, Trips and Plan screens still need to be connected to these endpoints.
-- The AI planner uses Gemini but does not yet persist generated plans automatically.
-- Stays, destinations, live weather, flight inventory, bookings and payments are not connected.
-- The Maps page uses OpenStreetMap tiles and the public OSRM demo router; production traffic needs
-  a suitable provider or self-hosted services.
+If using the optional Express API, deploy the `backend/` directory as its own Render service using the settings above.
+
+## Current external integrations
+
+Live flight inventory, hotel availability, booking, payment processing, live weather and production navigation require their own provider integrations. VOYAGE must label estimates and sample/demo content clearly and must not imply a booking or live availability has been confirmed when it has not.
