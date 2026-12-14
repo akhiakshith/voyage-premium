@@ -262,6 +262,9 @@ function buildPrompt(args: {
   duration: string;
   travellers: string;
   budget: string;
+  startDate: string;
+  endDate: string;
+  ageGroup: string;
   conversation: string;
 }) {
   return `
@@ -287,6 +290,8 @@ CURRENT TRIP DETAILS:
 Duration: ${args.duration}
 Travellers: ${args.travellers}
 Budget: ${args.budget}
+Travel dates: ${args.startDate !== "To confirm" && args.endDate !== "To confirm" ? `${args.startDate} to ${args.endDate}` : "To confirm"}
+Traveller age group: ${args.ageGroup}
 
 PREVIOUS CONVERSATION:
 ${args.conversation || "This is the beginning of the conversation."}
@@ -354,6 +359,9 @@ export async function POST(request: Request) {
       duration: resolveDuration(prompt, trimmedField(input.duration)),
       travellers: trimmedField(input.travellers),
       budget: trimmedField(input.budget),
+      startDate: trimmedField(input.startDate),
+      endDate: trimmedField(input.endDate),
+      ageGroup: trimmedField(input.ageGroup),
       conversation,
     });
 
