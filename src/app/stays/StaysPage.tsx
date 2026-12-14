@@ -392,7 +392,7 @@ function StaysContent({ initialSearch }: { initialSearch: string }) {
             <span>{filteredStays.length} examples</span>
           </div>
 
-          <p className={styles.helperText}>Illustrative listings and indicative INR nightly prices only. Availability, reviews and booking are not verified or connected.</p>
+          <p>Illustrative listings and indicative INR nightly prices only. Availability, reviews and booking are not verified or connected.</p>
 
           <div className={styles.sortTabs}>
             {["Featured", "Best Deals", "Top Rated", "Recently Added"].map(
