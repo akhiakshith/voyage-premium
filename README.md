@@ -24,9 +24,10 @@ The migrations create:
 - `saved_items`: per-user saved destinations, stays and plans.
 - `travel_documents`: metadata for private travel-wallet files.
 - `notifications`: per-user in-app notifications, including a trigger when a trip is saved.
+- `trip_members` and `trip_invitations`: owner-controlled, email-bound sharing with viewer/editor roles and expiring invitation links.
 - A private `travel-documents` Storage bucket with user-folder access policies.
 
-Run every migration in filename order before using these screens. The migration set is cumulative; do not skip the trip/profile/saved-item migrations. User data is accessed with the signed-in user's Supabase session and RLS; the browser never receives a service-role key. Profile, Saved, Trips, Wallet and Notifications are connected to Supabase. Generated itineraries can be explicitly saved to Trips. Destinations and stays can be saved from their respective discovery screens.
+Run every migration in filename order before using these screens. The migration set is cumulative; do not skip the trip/profile/saved-item migrations. User data is accessed with the signed-in user's Supabase session and RLS; the browser never receives a service-role key. Profile, Saved, Trips, Wallet, Notifications and trip collaboration are connected to Supabase. Generated itineraries can be explicitly saved to Trips. Destinations and stays can be saved from their respective discovery screens. Collaboration links must be shared manually; no email delivery provider is configured.
 
 ## Optional Express API
 
