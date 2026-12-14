@@ -351,7 +351,7 @@ export async function POST(request: Request) {
 
     const startDate = isString(input.startDate) ? input.startDate.trim() : "";
     const endDate = isString(input.endDate) ? input.endDate.trim() : "";
-    const datePattern = /^\\d{4}-\\d{2}-\\d{2}$/;
+    const datePattern = /^\d{4}-\d{2}-\d{2}$/;
     if ((startDate && !datePattern.test(startDate)) || (endDate && !datePattern.test(endDate))) {
       return NextResponse.json({ error: "Please enter travel dates in the calendar fields." }, { status: 400 });
     }
