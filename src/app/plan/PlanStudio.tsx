@@ -106,6 +106,7 @@ export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
           endDate,
           ageGroup,
         }),
+        signal: AbortSignal.timeout(55_000),
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Unable to generate your itinerary.");
@@ -119,7 +120,7 @@ export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
       // Roll back the optimistic message so a retry never duplicates it.
       setMessages(conversation);
       setMessage(cleanText);
-      setError(err instanceof Error ? err.message : "Something went wrong. Please try again.");
+      setError(err instanceof Error && (err.name === "TimeoutError" || err.name === "AbortError") ? "Planning took too long. Please try again; your request has been stopped." : err instanceof Error ? err.message : "Something went wrong. Please try again.");
     } finally {
       setLoading(false);
     }
