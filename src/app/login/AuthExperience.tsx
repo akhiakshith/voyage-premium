@@ -25,7 +25,6 @@ export default function AuthExperience({
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [remember, setRemember] = useState(true);
   const [showPassword, setShowPassword] = useState(false);
   const [feedback, setFeedback] = useState(initialFeedback);
   const [loading, setLoading] = useState(false);
@@ -332,14 +331,7 @@ export default function AuthExperience({
 
               {mode === "signin" && (
                 <div className={styles.metaRow}>
-                  <label className={styles.remember}>
-                    <input
-                      type="checkbox"
-                      checked={remember}
-                      onChange={(event) => setRemember(event.target.checked)}
-                    />
-                    Remember me
-                  </label>
+                  <span />
                   <button type="button" onClick={() => switchMode("forgot")}>
                     Forgot Password?
                   </button>

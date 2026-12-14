@@ -7,7 +7,7 @@ export async function GET(request: NextRequest) {
   const next = searchParams.get("next") ?? "/";
 
   // Only allow redirects to paths on this application.
-  const safeNext = next.startsWith("/") && !next.startsWith("//")
+  const safeNext = next.startsWith("/") && !next.startsWith("//") && !next.startsWith("/\\") && !/[\\\r\n]/.test(next)
     ? next
     : "/";
 

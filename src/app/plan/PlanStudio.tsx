@@ -67,6 +67,7 @@ export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
   const [ageGroup, setAgeGroup] = useState("Not specified");
+  const [departureCity, setDepartureCity] = useState("");
   const [trip, setTrip] = useState<Trip | null>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [loading, setLoading] = useState(false);
@@ -97,7 +98,7 @@ export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          prompt: cleanText,
+          prompt: departureCity.trim() ? `Starting city: ${departureCity.trim()}. ${cleanText}` : cleanText,
           messages: conversation,
           duration,
           travellers,
@@ -111,6 +112,7 @@ export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Unable to generate your itinerary.");
       setTrip(data.trip as Trip);
+      setHasSavedTrip(false);
       setExpandedDay(0);
       setMessages([
         ...updatedMessages,
@@ -169,6 +171,7 @@ export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
     setStartDate("");
     setEndDate("");
     setAgeGroup("Not specified");
+    setDepartureCity("");
     setExpandedDay(0);
     setActiveNavigation("Create Trip");
     autoStarted.current = true;
@@ -318,6 +321,10 @@ export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
               <span className={styles.helperText}>Changes apply to your next AI refinement.</span>
             </div>
             <div className={styles.detailsGrid}>
+              <label className={styles.detailField}>
+                <span>Starting city / airport</span>
+                <input type="text" value={departureCity} onChange={(event) => setDepartureCity(event.target.value)} placeholder="e.g. Bengaluru (BLR)" maxLength={100} />
+              </label>
               <label className={styles.detailField}>
                 <span>Duration</span>
                 <select value={duration} onChange={(event) => setDuration(event.target.value)}>

@@ -50,7 +50,7 @@ export async function saveTrip(input: {
 export async function updateTrip(id: string, patch: Partial<Pick<StoredTrip, "status" | "title" | "destination" | "duration" | "travellers" | "budget" | "currency" | "start_date" | "end_date" | "itinerary">>) {
   const { supabase } = await authenticatedSupabase();
   const { data, error } = await supabase.from("trips").update(patch).eq("id", id)
-    .select("id,title,destination,duration,travellers,budget,currency,status,start_date,end_date,itinerary,created_at,updated_at").single();
+    .select("id,user_id,title,destination,duration,travellers,budget,currency,status,start_date,end_date,itinerary,created_at,updated_at").single();
   if (error) throw new Error(error.message);
   return data as StoredTrip;
 }

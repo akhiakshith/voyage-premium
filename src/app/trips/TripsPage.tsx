@@ -5,8 +5,8 @@ import Link from "next/link";
 import { deleteTrip, listTrips, updateTrip, type StoredTrip } from "@/lib/supabase/data";
 import styles from "./trips.module.css";
 
-type Filter = "All Trips" | "Upcoming" | "Ongoing" | "Completed" | "Planned" | "Drafts" | "Archived";
-const filters: Filter[] = ["All Trips", "Upcoming", "Ongoing", "Completed", "Planned", "Drafts"];
+type Filter = "All Trips" | "Upcoming" | "Completed" | "Planned" | "Drafts" | "Archived";
+const filters: Filter[] = ["All Trips", "Upcoming", "Completed", "Planned", "Drafts", "Archived"];
 const imageFor = (destination: string) => {
   const value = destination.toLowerCase();
   if (value.includes("japan") || value.includes("kyoto") || value.includes("tokyo")) return "https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=1200&q=88";
@@ -43,6 +43,7 @@ export default function TripsPage() {
       if (active === "All Trips") return trip.status !== "archived";
       if (active === "Drafts") return trip.status === "draft";
       if (active === "Planned") return trip.status === "planned";
+      if (active === "Archived") return trip.status === "archived";
       return trip.status === active.toLowerCase();
     });
     if (sort === "A–Z") rows = [...rows].sort((a,b) => a.title.localeCompare(b.title));
@@ -71,7 +72,7 @@ export default function TripsPage() {
       <aside className={styles.leftRail} aria-label="Trips navigation">
         <div className={styles.sidebarIntro}><h1>Trips</h1><p>Every journey has a story. Keep them all in one place.</p></div>
         <nav className={styles.sideNav}>
-          {(["All Trips","Upcoming","Ongoing","Completed","Planned","Drafts","Archived"] as Filter[]).map((item) => (
+          {(["All Trips","Upcoming","Completed","Planned","Drafts","Archived"] as Filter[]).map((item) => (
             <button key={item} type="button" className={`${styles.sideNavItem} ${active === item ? styles.sideActive : ""}`} onClick={() => setActive(item)}>{item}</button>
           ))}
         </nav>
@@ -95,10 +96,10 @@ export default function TripsPage() {
                   <h3>{trip.title}</h3><p className={styles.cardDestination}>{trip.destination}</p>
                   <div className={styles.cardMeta}><span>▦ {dateLabel(trip.start_date, trip.end_date)}</span><span>♙ {trip.travellers} travellers</span></div>
                   <div className={styles.cardFooter}><span className={styles.status}>{statusLabel(trip.status)}</span><span>{trip.duration || "Duration not set"}</span></div>
-                  <div className={styles.cardFooter}>
+                  {trip.access_role === "owner" ? <div className={styles.cardFooter}>
                     {trip.status !== "archived" ? <button type="button" disabled={busyId === trip.id} onClick={() => void changeStatus(trip,"archived")}>Archive</button> : <button type="button" disabled={busyId === trip.id} onClick={() => void changeStatus(trip,"planned")}>Restore</button>}
                     <button type="button" disabled={busyId === trip.id} onClick={() => void removeTrip(trip)}>Delete</button>
-                  </div>
+                  </div> : <div className={styles.cardFooter}><span className={styles.status}>Shared with you · {trip.access_role}</span></div>}
                 </div>
               </article>
             ))}</div> : <div className={styles.emptyState}><h3>{active === "All Trips" ? "Your next journey starts here" : `No ${active.toLowerCase()} yet`}</h3><p>Generate an itinerary and save it to your account to see it here.</p><Link href="/plan">Start planning →</Link></div>}

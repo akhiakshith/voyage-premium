@@ -101,6 +101,8 @@ const sidebarItems = [
   { label: "Experiences", symbol: "✳" },
 ];
 
+const destinationsCatalog = ["Amalfi Coast", "Kyoto", "Bora Bora", "Santorini", "Swiss Alps", "Bali"];
+
 type SortMode = "Featured" | "A–Z" | "Saved first";
 
 function ExploreContent({ initialSearch }: { initialSearch: string }) {
@@ -108,11 +110,11 @@ function ExploreContent({ initialSearch }: { initialSearch: string }) {
   const [query, setQuery] = useState(initialSearch);
   const [activeCategory, setActiveCategory] = useState("All Destinations");
   const [sortMode, setSortMode] = useState<SortMode>("Featured");
-  const [saved, setSaved] = useState<number[]>([]);
+  const [saved, setSaved] = useState<string[]>([]);
   const [savedRows, setSavedRows] = useState<{id:string;item_key:string}[]>([]);
   const [saveError, setSaveError] = useState("");
 
-  useEffect(() => { let active = true; void listSavedItems().then((rows) => { if (!active) return; const destinations = rows.filter((row) => row.item_type === "destination"); setSavedRows(destinations.map((row) => ({id:row.id,item_key:row.item_key}))); setSaved(destinations.map((row) => Number(row.item_key)).filter(Number.isFinite)); }).catch(() => { /* Browsing remains available while signed out. */ }); return () => { active = false; }; }, []);
+  useEffect(() => { let active = true; void listSavedItems().then((rows) => { if (!active) return; const destinations = rows.filter((row) => row.item_type === "destination"); setSavedRows(destinations.map((row) => ({id:row.id,item_key:row.item_key}))); setSaved(destinations.map((row) => { const legacy = Number(row.item_key); return Number.isFinite(legacy) && legacy > 0 ? (destinationsCatalog[legacy - 1] ?? row.item_key) : row.item_key; })); }).catch(() => { /* Browsing remains available while signed out. */ }); return () => { active = false; }; }, []);
   const [showAll, setShowAll] = useState(false);
 
   const filteredDestinations = useMemo(() => {
@@ -148,7 +150,7 @@ function ExploreContent({ initialSearch }: { initialSearch: string }) {
 
     if (sortMode === "Saved first") {
       result.sort(
-        (a, b) => Number(saved.includes(b.id)) - Number(saved.includes(a.id))
+        (a, b) => Number(saved.includes(b.name)) - Number(saved.includes(a.name))
       );
     }
 
@@ -164,15 +166,15 @@ function ExploreContent({ initialSearch }: { initialSearch: string }) {
     if (!destination) return;
     setSaveError("");
     try {
-      const existing = savedRows.find((row) => row.item_key === String(id));
+      const existing = savedRows.find((row) => row.item_key === destination.name || row.item_key === String(id));
       if (existing) {
         await removeSavedItem(existing.id);
         setSavedRows((rows) => rows.filter((row) => row.id !== existing.id));
-        setSaved((rows) => rows.filter((item) => item !== id));
+        setSaved((rows) => rows.filter((item) => item !== destination.name));
       } else {
-        const row = await saveSavedItem({ item_type: "destination", item_key: String(id), title: destination.name, subtitle: destination.country + " · " + destination.category, metadata: { description: destination.description, image: destination.image } });
+        const row = await saveSavedItem({ item_type: "destination", item_key: destination.name, title: destination.name, subtitle: destination.country + " · " + destination.category, metadata: { description: destination.description, image: destination.image } });
         setSavedRows((rows) => [...rows, { id: row.id, item_key: row.item_key }]);
-        setSaved((rows) => [...rows, id]);
+        setSaved((rows) => [...rows, destination.name]);
       }
     } catch (error) {
       setSaveError(error instanceof Error ? error.message : "Sign in to save destinations.");
@@ -354,7 +356,7 @@ function ExploreContent({ initialSearch }: { initialSearch: string }) {
                     <button
                       type="button"
                       className={`${styles.saveButton} ${
-                        saved.includes(destination.id) ? styles.saved : ""
+                        saved.includes(destination.name) ? styles.saved : ""
                       }`}
                       onClick={() => toggleSaved(destination.id)}
                       aria-label={

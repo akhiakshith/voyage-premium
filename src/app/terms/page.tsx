@@ -6,7 +6,7 @@ import styles from "@/components/system/status.module.css";
 
 export const metadata: Metadata = {
   title: "Terms of use",
-  description: "The terms that will govern your use of VOYAGE.",
+  description: "Important conditions and limitations for using the VOYAGE travel-planning preview.",
 };
 
 export default function TermsPage() {
@@ -16,19 +16,20 @@ export default function TermsPage() {
         <p className={styles.eyebrow}>LEGAL</p>
         <h1 className={styles.title}>Terms of use</h1>
         <div className={styles.notice}>
-          VOYAGE is currently a preview. These terms are a placeholder and are not yet a binding
-          agreement. The final terms will be published before accounts, bookings or payments go live.
+          These product terms describe the current VOYAGE preview. They should be reviewed and completed by the operating entity before public commercial launch. Creating an account does not mean a travel booking or payment has been made.
         </div>
         <h2>What the preview includes</h2>
         <p>
-          The preview lets you explore destinations, browse sample stays, draft itineraries with the
-          AI planner and review sample trips. Stays, prices and itineraries are illustrative and are
-          not confirmed offers or bookings.
+          VOYAGE lets users create accounts, save travel ideas, draft AI-assisted itineraries, manage trip records, store travel documents, collaborate on trips and submit support requests. Some destination, stay, map and price information is illustrative or estimated. Unless a live provider explicitly confirms otherwise, it is not an offer, availability guarantee, reservation or booking.
         </p>
-        <h2>Your responsibilities</h2>
+        <h2>Accounts and user content</h2>
+        <p>Keep your sign-in credentials secure and use only information you are authorised to share. You are responsible for the content you submit and for checking that shared-trip invitations go to the intended email address. Do not upload unlawful content or information belonging to another person without permission.</p>
+        <h2>AI and travel information</h2>
         <p>
-          Confirm prices, availability, entry requirements and travel documents directly with
-          providers before you travel. Do not rely on AI-generated itineraries as professional advice.
+          AI-generated itineraries can be incomplete, inaccurate or out of date. Independently verify prices, availability, schedules, entry requirements, safety information and travel documents with authoritative providers before making decisions. VOYAGE does not currently process travel bookings or payments.
+        </p>
+        <p>
+          Features may change while the service is being developed. Do not use VOYAGE as the sole record of essential travel documents or reservations. Formal liability, governing-law, termination and dispute provisions must be added and reviewed before commercial launch.
         </p>
         <p>
           <Link href="/help">Visit Help &amp; support</Link> with any questions.
