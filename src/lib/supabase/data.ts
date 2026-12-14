@@ -9,6 +9,7 @@ export async function authenticatedSupabase() {
 
 export type StoredTrip = {
   id: string;
+  user_id: string;
   title: string;
   destination: string;
   duration: string | null;
@@ -26,7 +27,7 @@ export type StoredTrip = {
 export async function listTrips() {
   const { supabase } = await authenticatedSupabase();
   const { data, error } = await supabase.from("trips")
-    .select("id,title,destination,duration,travellers,budget,currency,status,start_date,end_date,itinerary,created_at,updated_at")
+    .select("id,user_id,title,destination,duration,travellers,budget,currency,status,start_date,end_date,itinerary,created_at,updated_at")
     .order("updated_at", { ascending: false });
   if (error) throw new Error(error.message);
   return (data ?? []) as StoredTrip[];
