@@ -64,7 +64,9 @@ drop policy if exists "Users can update their own notifications" on public.notif
 create policy "Users can update their own notifications" on public.notifications
   for update to authenticated using ((select auth.uid()) = user_id)
   with check ((select auth.uid()) = user_id);
-grant select, update on public.notifications to authenticated;
+grant select on public.notifications to authenticated;
+revoke update on public.notifications from authenticated;
+grant update (read_at) on public.notifications to authenticated;
 
 create or replace function public.notify_trip_created()
 returns trigger language plpgsql security definer set search_path = ''
