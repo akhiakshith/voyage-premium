@@ -30,14 +30,13 @@ export default function TripsPage() {
   const [busyId, setBusyId] = useState<string | null>(null);
   const [error, setError] = useState("");
 
-  async function refresh() {
-    setLoading(true);
-    setError("");
-    try { setTrips(await listTrips()); }
-    catch (e) { setError(e instanceof Error ? e.message : "Your trips could not be loaded."); }
-    finally { setLoading(false); }
-  }
-  useEffect(() => { void refresh(); }, []);
+  useEffect(() => {
+    let active = true;
+    void listTrips().then((rows) => { if (active) setTrips(rows); })
+      .catch((e: unknown) => { if (active) setError(e instanceof Error ? e.message : "Your trips could not be loaded."); })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, []);
 
   const visible = useMemo(() => {
     let rows = trips.filter((trip) => {
