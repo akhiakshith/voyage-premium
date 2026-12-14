@@ -349,6 +349,19 @@ export async function POST(request: Request) {
       );
     }
 
+    const startDate = isString(input.startDate) ? input.startDate.trim() : "";
+    const endDate = isString(input.endDate) ? input.endDate.trim() : "";
+    const datePattern = /^\\d{4}-\\d{2}-\\d{2}$/;
+    if ((startDate && !datePattern.test(startDate)) || (endDate && !datePattern.test(endDate))) {
+      return NextResponse.json({ error: "Please enter travel dates in the calendar fields." }, { status: 400 });
+    }
+    if (Boolean(startDate) !== Boolean(endDate)) {
+      return NextResponse.json({ error: "Please provide both a start date and an end date, or leave both blank." }, { status: 400 });
+    }
+    if (startDate && endDate && endDate < startDate) {
+      return NextResponse.json({ error: "Your return date must be on or after your departure date." }, { status: 400 });
+    }
+
     const history = parseHistory(input.messages);
     const conversation = history
       .map((message) => `${message.role === "user" ? "TRAVELLER" : "VOYAGE AI"}: ${message.content}`)
@@ -359,8 +372,8 @@ export async function POST(request: Request) {
       duration: resolveDuration(prompt, trimmedField(input.duration)),
       travellers: trimmedField(input.travellers),
       budget: trimmedField(input.budget),
-      startDate: trimmedField(input.startDate),
-      endDate: trimmedField(input.endDate),
+      startDate: startDate || "To confirm",
+      endDate: endDate || "To confirm",
       ageGroup: trimmedField(input.ageGroup),
       conversation,
     });
