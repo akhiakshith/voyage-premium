@@ -10,8 +10,13 @@ type SavedItem = {id:string;title:string;subtitle:string|null;item_type:"destina
 export default function SavedContent() {
   const [items,setItems]=useState<SavedItem[]>([]); const [filter,setFilter]=useState("All");
   const [loading,setLoading]=useState(true); const [error,setError]=useState(""); const [busy,setBusy]=useState<string|null>(null);
-  async function refresh(){setLoading(true);setError("");try{setItems(await listSavedItems() as SavedItem[]);}catch(e){setError(e instanceof Error?e.message:"Saved items could not be loaded.");}finally{setLoading(false);}}
-  useEffect(()=>{void refresh();},[]);
+  useEffect(() => {
+    let active = true;
+    void listSavedItems().then((rows) => { if (active) setItems(rows as SavedItem[]); })
+      .catch((e: unknown) => { if (active) setError(e instanceof Error ? e.message : "Saved items could not be loaded."); })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, []);
   const visible=useMemo(()=>filter==="All"?items:items.filter(item=>item.item_type===filter.toLowerCase()),[filter,items]);
   async function remove(id:string){setBusy(id);setError("");try{await removeSavedItem(id);setItems(rows=>rows.filter(row=>row.id!==id));}catch(e){setError(e instanceof Error?e.message:"Could not remove saved item.");}finally{setBusy(null);}}
   return <AccountLayout active="saved" title="Saved for later" description="A collection of places and ideas worth coming back to.">
