@@ -299,6 +299,7 @@ export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
                 </div>
               </div>
             )}
+            {saveNotice && <p className={styles.helperText} role="status">{saveNotice}</p>}
           </section>
 
           <section className={styles.tripDetails} id="plan-budget">
