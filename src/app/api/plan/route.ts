@@ -40,7 +40,7 @@ type GeminiResponse = {
 const GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/interactions";
 
 // Model IDs can be overridden without a code change, e.g. GEMINI_MODELS="model-a,model-b".
-const DEFAULT_MODELS = ["gemini-3.5-flash-lite", "gemini-3.8-flash"];
+const DEFAULT_MODELS = ["gemini-3.8-flash", "gemini-3.5-flash-lite"];
 const CONFIGURED_MODELS = (process.env.GEMINI_MODELS ?? "")
   .split(",")
   .map((model) => model.trim())
@@ -245,6 +245,18 @@ function trimmedField(value: unknown) {
     : "To confirm";
 }
 
+// An explicit duration in the traveller's message takes precedence over the
+// UI's default duration, preventing a "4-day" request from being sent as 7 days.
+function resolveDuration(prompt: string, selectedDuration: string) {
+  const dayMatch = prompt.match(/\\b(\\d{1,2})\\s*[- ]?days?\\b/i);
+  if (dayMatch) return `${Number(dayMatch[1])} days`;
+
+  const weekMatch = prompt.match(/\\b(\\d{1,2})\\s*[- ]?weeks?\\b/i);
+  if (weekMatch) return `${Number(weekMatch[1]) * 7} days`;
+
+  return selectedDuration;
+}
+
 function buildPrompt(args: {
   prompt: string;
   duration: string;
@@ -294,10 +306,10 @@ export async function POST(request: Request) {
         {
           error:
             process.env.NODE_ENV === "production"
-              ? "The planner is not configured yet."
+              ? "The planner is not connected yet. Add GEMINI_API_KEY to the voyage-development Vercel project environment variables, then redeploy the dev branch."
               : "Gemini API key is missing. Add GEMINI_API_KEY to your .env.local file and restart the development server.",
         },
-        { status: 500 },
+        { status: 503 },
       );
     }
 
@@ -339,7 +351,7 @@ export async function POST(request: Request) {
 
     const planningPrompt = buildPrompt({
       prompt,
-      duration: trimmedField(input.duration),
+      duration: resolveDuration(prompt, trimmedField(input.duration)),
       travellers: trimmedField(input.travellers),
       budget: trimmedField(input.budget),
       conversation,
