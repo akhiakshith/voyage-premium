@@ -189,14 +189,14 @@ export default function HomeDashboard() {
         <div className={styles.rightColumn}>
           <div className={styles.topCards}>
             <Link
-              href="/explore?category=weather"
+              href="/explore"
               className={styles.weatherCard}
             >
               <div className={styles.widgetHeading}>
                 <span className={styles.weatherIcon}>☁</span>
                 <div>
                   <h2>JAPAN</h2>
-                  <p>Destination weather</p>
+                  <p>Seasonal inspiration · not a live forecast</p>
                 </div>
               </div>
               <div className={styles.weatherReading}>
@@ -213,14 +213,12 @@ export default function HomeDashboard() {
                 <span>✈</span>
                 <h2>FLIGHTS</h2>
               </div>
-              <p className={styles.widgetHint}>Your travel connections</p>
+              <p className={styles.widgetHint}>Flight search and live fares are not connected yet.</p>
               <div className={styles.flightRoute}>
-                <span>BLR</span>
-                <span>→</span>
-                <span>NRT</span>
+                <span>Plan your route</span>
               </div>
               <div className={styles.flightCaption}>
-                View and manage your trips ↗
+                View your saved journeys ↗
               </div>
             </Link>
           </div>
