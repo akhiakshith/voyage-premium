@@ -159,12 +159,24 @@ function ExploreContent({ initialSearch }: { initialSearch: string }) {
     ? filteredDestinations
     : filteredDestinations.slice(0, 4);
 
-  function toggleSaved(id: number) {
-    setSaved((current) =>
-      current.includes(id)
-        ? current.filter((item) => item !== id)
-        : [...current, id]
-    );
+  async function toggleSaved(id: number) {
+    const destination = destinations.find((item) => item.id === id);
+    if (!destination) return;
+    setSaveError("");
+    try {
+      const existing = savedRows.find((row) => row.item_key === String(id));
+      if (existing) {
+        await removeSavedItem(existing.id);
+        setSavedRows((rows) => rows.filter((row) => row.id !== existing.id));
+        setSaved((rows) => rows.filter((item) => item !== id));
+      } else {
+        const row = await saveSavedItem({ item_type: "destination", item_key: String(id), title: destination.name, subtitle: destination.country + " · " + destination.category, metadata: { description: destination.description, image: destination.image } });
+        setSavedRows((rows) => [...rows, { id: row.id, item_key: row.item_key }]);
+        setSaved((rows) => [...rows, id]);
+      }
+    } catch (error) {
+      setSaveError(error instanceof Error ? error.message : "Sign in to save destinations.");
+    }
   }
 
   function chooseCategory(category: string) {
