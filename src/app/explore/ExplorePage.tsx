@@ -3,7 +3,8 @@
 
 "use client";
 
-import { useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { listSavedItems, removeSavedItem, saveSavedItem } from "@/lib/supabase/data";
 import { useRouter, useSearchParams } from "next/navigation";
 import styles from "./explore.module.css";
 
@@ -108,6 +109,10 @@ function ExploreContent({ initialSearch }: { initialSearch: string }) {
   const [activeCategory, setActiveCategory] = useState("All Destinations");
   const [sortMode, setSortMode] = useState<SortMode>("Featured");
   const [saved, setSaved] = useState<number[]>([]);
+  const [savedRows, setSavedRows] = useState<{id:string;item_key:string}[]>([]);
+  const [saveError, setSaveError] = useState("");
+
+  useEffect(() => { let active = true; void listSavedItems().then((rows) => { if (!active) return; const destinations = rows.filter((row) => row.item_type === "destination"); setSavedRows(destinations.map((row) => ({id:row.id,item_key:row.item_key}))); setSaved(destinations.map((row) => Number(row.item_key)).filter(Number.isFinite)); }).catch(() => { /* Browsing remains available while signed out. */ }); return () => { active = false; }; }, []);
   const [showAll, setShowAll] = useState(false);
 
   const filteredDestinations = useMemo(() => {
@@ -322,7 +327,7 @@ function ExploreContent({ initialSearch }: { initialSearch: string }) {
             </div>
           </div>
 
-          {visibleDestinations.length > 0 ? (
+          {saveError && <p className={styles.emptyState} role="alert">{saveError}</p>}\n\n          {visibleDestinations.length > 0 ? (
             <div className={styles.destinationGrid}>
               {visibleDestinations.map((destination) => (
                 <article className={styles.destinationCard} key={destination.id}>
