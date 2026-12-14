@@ -34,6 +34,7 @@ app.set("trust proxy", 1);
 
 const RATE_LIMIT = 100;
 const RATE_WINDOW_SECONDS = 60;
+const localRateBuckets = new Map<string, { count: number; resetAt: number }>();
 
 const rateLimitScript = `
   local count = redis.call("INCR", KEYS[1])
@@ -44,38 +45,54 @@ const rateLimitScript = `
   return {count, ttl}
 `;
 
-async function redisRateLimit(req: Request, res: Response, next: NextFunction) {
-  if (!redisClient?.isReady) {
-    return next();
+function localRateLimit(req: Request, res: Response, next: NextFunction) {
+  const now = Date.now();
+  const ip = req.ip || req.socket.remoteAddress || "unknown";
+  if (localRateBuckets.size > 10000) {
+    for (const [key, value] of localRateBuckets) {
+      if (value.resetAt <= now) localRateBuckets.delete(key);
+    }
   }
+  const current = localRateBuckets.get(ip);
+  const bucket = !current || current.resetAt <= now
+    ? { count: 0, resetAt: now + RATE_WINDOW_SECONDS * 1000 }
+    : current;
+  bucket.count += 1;
+  localRateBuckets.set(ip, bucket);
+  const retryAfter = Math.max(1, Math.ceil((bucket.resetAt - now) / 1000));
+  res.setHeader("RateLimit-Limit", RATE_LIMIT);
+  res.setHeader("RateLimit-Remaining", Math.max(0, RATE_LIMIT - bucket.count));
+  res.setHeader("RateLimit-Reset", retryAfter);
+  if (bucket.count > RATE_LIMIT) {
+    res.setHeader("Retry-After", retryAfter);
+    return res.status(429).json({ error: "Too many requests. Please try again later." });
+  }
+  return next();
+}
+
+async function redisRateLimit(req: Request, res: Response, next: NextFunction) {
+  if (!redisClient?.isReady) return localRateLimit(req, res, next);
 
   try {
     const ip = req.ip || req.socket.remoteAddress || "unknown";
     const key = `voyage:ratelimit:${ip}`;
-
     const result = await redisClient.eval(rateLimitScript, {
       keys: [key],
       arguments: [String(RATE_WINDOW_SECONDS)]
     }) as number[];
-
     const count = Number(result[0]);
     const ttl = Math.max(0, Number(result[1]));
-
     res.setHeader("RateLimit-Limit", RATE_LIMIT);
     res.setHeader("RateLimit-Remaining", Math.max(0, RATE_LIMIT - count));
     res.setHeader("RateLimit-Reset", ttl);
-
     if (count > RATE_LIMIT) {
       res.setHeader("Retry-After", ttl);
-      return res.status(429).json({
-        error: "Too many requests. Please try again later."
-      });
+      return res.status(429).json({ error: "Too many requests. Please try again later." });
     }
-
-    next();
+    return next();
   } catch (error) {
-    console.error("Redis rate limiter unavailable:", error);
-    next();
+    console.error("Redis rate limiter unavailable; using instance-local protection:", error);
+    return localRateLimit(req, res, next);
   }
 }
 
