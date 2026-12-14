@@ -5,8 +5,8 @@ import Link from "next/link";
 import { deleteTrip, listTrips, updateTrip, type StoredTrip } from "@/lib/supabase/data";
 import styles from "./trips.module.css";
 
-type Filter = "All Trips" | "Upcoming" | "Ongoing" | "Completed" | "Drafts" | "Archived";
-const filters: Filter[] = ["All Trips", "Upcoming", "Ongoing", "Completed", "Drafts"];
+type Filter = "All Trips" | "Upcoming" | "Ongoing" | "Completed" | "Planned" | "Drafts" | "Archived";
+const filters: Filter[] = ["All Trips", "Upcoming", "Ongoing", "Completed", "Planned", "Drafts"];
 const imageFor = (destination: string) => {
   const value = destination.toLowerCase();
   if (value.includes("japan") || value.includes("kyoto") || value.includes("tokyo")) return "https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=1200&q=88";
@@ -19,7 +19,7 @@ const dateLabel = (start: string | null, end: string | null) => {
   const fmt = (value: string) => new Date(value + "T12:00:00").toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
   return end ? `${fmt(start)} – ${fmt(end)}` : fmt(start);
 };
-const statusLabel = (status: StoredTrip["status"]) => status === "planned" ? "Draft" : status.charAt(0).toUpperCase() + status.slice(1);
+const statusLabel = (status: StoredTrip["status"]) => status.charAt(0).toUpperCase() + status.slice(1);
 
 export default function TripsPage() {
   const [trips, setTrips] = useState<StoredTrip[]>([]);
@@ -42,7 +42,8 @@ export default function TripsPage() {
   const visible = useMemo(() => {
     let rows = trips.filter((trip) => {
       if (active === "All Trips") return trip.status !== "archived";
-      if (active === "Drafts") return trip.status === "draft" || trip.status === "planned";
+      if (active === "Drafts") return trip.status === "draft";
+      if (active === "Planned") return trip.status === "planned";
       return trip.status === active.toLowerCase();
     });
     if (sort === "A–Z") rows = [...rows].sort((a,b) => a.title.localeCompare(b.title));
@@ -71,7 +72,7 @@ export default function TripsPage() {
       <aside className={styles.leftRail} aria-label="Trips navigation">
         <div className={styles.sidebarIntro}><h1>Trips</h1><p>Every journey has a story. Keep them all in one place.</p></div>
         <nav className={styles.sideNav}>
-          {(["All Trips","Upcoming","Ongoing","Completed","Drafts","Archived"] as Filter[]).map((item) => (
+          {(["All Trips","Upcoming","Ongoing","Completed","Planned","Drafts","Archived"] as Filter[]).map((item) => (
             <button key={item} type="button" className={`${styles.sideNavItem} ${active === item ? styles.sideActive : ""}`} onClick={() => setActive(item)}>{item}</button>
           ))}
         </nav>
