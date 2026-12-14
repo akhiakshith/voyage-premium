@@ -64,6 +64,9 @@ export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
   const [travellers, setTravellers] = useState("To confirm");
   const [budget, setBudget] = useState("To confirm");
   const [duration, setDuration] = useState("7 days");
+  const [startDate, setStartDate] = useState("");
+  const [endDate, setEndDate] = useState("");
+  const [ageGroup, setAgeGroup] = useState("Not specified");
   const [trip, setTrip] = useState<Trip | null>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [loading, setLoading] = useState(false);
@@ -99,6 +102,9 @@ export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
           duration,
           travellers,
           budget,
+          startDate,
+          endDate,
+          ageGroup,
         }),
       });
       const data = await response.json();
@@ -159,6 +165,9 @@ export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
     setTravellers("To confirm");
     setBudget("To confirm");
     setDuration("7 days");
+    setStartDate("");
+    setEndDate("");
+    setAgeGroup("Not specified");
     setExpandedDay(0);
     setActiveNavigation("Create Trip");
     autoStarted.current = true;
@@ -173,7 +182,7 @@ export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
       await saveTrip({
         title: trip.title, destination: trip.destination, duration: trip.duration,
         travellers: Math.min(50, Math.max(1, travellerCount)), budget: trip.estimatedBudget,
-        currency: trip.currency, status: "planned",
+        currency: trip.currency, status: "planned", start_date: startDate || null, end_date: endDate || null,
         itinerary: { overview: trip.overview, cities: trip.cities, dailyItinerary: trip.dailyItinerary, practicalNotes: trip.practicalNotes },
       });
       setSaveNotice("Your itinerary is saved to My Trips.");
@@ -324,6 +333,20 @@ export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
                 <span>Budget range</span>
                 <select value={budget} onChange={(event) => setBudget(event.target.value)}>
                   <option>To confirm</option><option>Under ₹50,000</option><option>₹50,000 – ₹1 lakh</option><option>₹1 lakh – ₹2 lakh</option><option>₹2 lakh – ₹5 lakh</option><option>₹5 lakh+</option>
+                </select>
+              </label>
+              <label className={styles.detailField}>
+                <span>Departure date</span>
+                <input type="date" value={startDate} max={endDate || undefined} onChange={(event) => setStartDate(event.target.value)} />
+              </label>
+              <label className={styles.detailField}>
+                <span>Return date</span>
+                <input type="date" value={endDate} min={startDate || undefined} onChange={(event) => setEndDate(event.target.value)} />
+              </label>
+              <label className={styles.detailField}>
+                <span>Traveller age group</span>
+                <select value={ageGroup} onChange={(event) => setAgeGroup(event.target.value)}>
+                  <option>Not specified</option><option>Adults only</option><option>Families with children</option><option>Mixed ages</option><option>Senior travellers</option>
                 </select>
               </label>
             </div>
