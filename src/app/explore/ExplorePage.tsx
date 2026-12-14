@@ -161,12 +161,12 @@ function ExploreContent({ initialSearch }: { initialSearch: string }) {
     ? filteredDestinations
     : filteredDestinations.slice(0, 4);
 
-  async function toggleSaved(id: number) {
-    const destination = destinations.find((item) => item.id === id);
+  async function toggleSaved(name: string) {
+    const destination = destinations.find((item) => item.name === name);
     if (!destination) return;
     setSaveError("");
     try {
-      const existing = savedRows.find((row) => row.item_key === destination.name || row.item_key === String(id));
+      const existing = savedRows.find((row) => row.item_key === destination.name || row.item_key === String(destination.id));
       if (existing) {
         await removeSavedItem(existing.id);
         setSavedRows((rows) => rows.filter((row) => row.id !== existing.id));
@@ -358,9 +358,9 @@ function ExploreContent({ initialSearch }: { initialSearch: string }) {
                       className={`${styles.saveButton} ${
                         saved.includes(destination.name) ? styles.saved : ""
                       }`}
-                      onClick={() => toggleSaved(destination.id)}
+                      onClick={() => toggleSaved(destination.name)}
                       aria-label={
-                        saved.includes(destination.id)
+                        saved.includes(destination.name)
                           ? `Remove ${destination.name} from saved destinations`
                           : `Save ${destination.name}`
                       }
