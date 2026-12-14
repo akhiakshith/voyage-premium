@@ -182,12 +182,24 @@ function StaysContent({ initialSearch }: { initialSearch: string }) {
     locationFilter,
   ]);
 
-  function toggleSaved(id: number) {
-    setSaved((current) =>
-      current.includes(id)
-        ? current.filter((item) => item !== id)
-        : [...current, id],
-    );
+  async function toggleSaved(id: number) {
+    const stay = stays.find((item) => item.id === id);
+    if (!stay) return;
+    setSaveError("");
+    try {
+      const existing = savedRows.find((row) => row.item_key === String(id));
+      if (existing) {
+        await removeSavedItem(existing.id);
+        setSavedRows((rows) => rows.filter((row) => row.id !== existing.id));
+        setSaved((rows) => rows.filter((item) => item !== id));
+      } else {
+        const row = await saveSavedItem({ item_type: "stay", item_key: String(id), title: stay.name, subtitle: stay.location + " · " + stay.category, metadata: { image: stay.image, indicativePriceINR: stay.price } });
+        setSavedRows((rows) => [...rows, { id: row.id, item_key: row.item_key }]);
+        setSaved((rows) => [...rows, id]);
+      }
+    } catch (error) {
+      setSaveError(error instanceof Error ? error.message : "Sign in to save stays.");
+    }
   }
 
   function toggleFilter(name: string) {
