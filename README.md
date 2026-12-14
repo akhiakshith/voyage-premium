@@ -19,14 +19,14 @@ The site runs at http://localhost:3000.
 ## Supabase setup
 
 The migrations create:
-- `trips`: private trip records and itinerary JSON.
+- `trips`: private trip records, itinerary JSON and optional travel dates.
 - `profiles`: per-user profile and travel preferences.
 - `saved_items`: per-user saved destinations, stays and plans.
 - `travel_documents`: metadata for private travel-wallet files.
-- `notifications`: per-user in-app notifications.
+- `notifications`: per-user in-app notifications, including a trigger when a trip is saved.
 - A private `travel-documents` Storage bucket with user-folder access policies.
 
-Run all migrations before using these screens. User data is accessed with the signed-in user's Supabase session and RLS; the browser never receives a service-role key.
+Run every migration in filename order before using these screens. The migration set is cumulative; do not skip the trip/profile/saved-item migrations. User data is accessed with the signed-in user's Supabase session and RLS; the browser never receives a service-role key. Profile, Saved, Trips, Wallet and Notifications are connected to Supabase. Generated itineraries can be explicitly saved to Trips. Destinations and stays can be saved from their respective discovery screens.
 
 ## Optional Express API
 
