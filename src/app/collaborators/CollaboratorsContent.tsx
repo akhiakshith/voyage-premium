@@ -28,6 +28,9 @@ export default function CollaboratorsContent() {
     return()=>{active=false;};
   },[]);
 
+  const selectedTrip=useMemo(()=>trips.find(trip=>trip.id===tripId),[trips,tripId]);
+  const isOwner=selectedTrip?.user_id===userId;
+
   useEffect(()=>{
     if(!tripId)return;
     let active=true;
@@ -37,8 +40,6 @@ export default function CollaboratorsContent() {
     return()=>{active=false;};
   },[tripId,isOwner]);
 
-  const selectedTrip=useMemo(()=>trips.find(trip=>trip.id===tripId),[trips,tripId]);
-  const isOwner=selectedTrip?.user_id===userId;
   async function invite(event:FormEvent<HTMLFormElement>){
     event.preventDefault();if(!tripId||!email.trim())return;
     setSaving(true);setError("");setNotice("");setInviteLink("");
@@ -80,7 +81,7 @@ export default function CollaboratorsContent() {
         <div className={styles.panelHeader}><div><h2>People on this trip</h2><p>{selectedTrip.title} · {members.length} accepted collaborator{members.length===1?"":"s"}</p></div></div>
         {members.length?<div className={styles.itemList}>{members.map(member=><div className={styles.listItem} key={member.id}><span className={styles.itemIcon}>{member.role==="editor"?"E":"V"}</span><span className={styles.itemCopy}><strong>{member.email}</strong><small>Joined {new Date(member.created_at).toLocaleDateString()}</small></span><span className={styles.itemMeta}>{member.role}</span></div>)}</div>:<div className={styles.empty}><h3>No collaborators yet</h3><p>Create an invitation link above to share this journey.</p></div>}
       </section>}
-      {selectedTrip&&<section className={styles.panel}>
+      {selectedTrip&&isOwner&&<section className={styles.panel}>
         <div className={styles.panelHeader}><div><h2>Invitations</h2><p>Review or revoke invitations for this trip.</p></div></div>
         {invitations.length?<div className={styles.itemList}>{invitations.map(item=><div className={styles.listItem} key={item.id}><span className={styles.itemIcon}>✉</span><span className={styles.itemCopy}><strong>{item.invited_email}</strong><small>{item.accepted_at?"Accepted":new Date(item.expires_at)<new Date()?"Expired":`Expires ${new Date(item.expires_at).toLocaleDateString()}`}</small></span><span className={styles.itemMeta}>{item.role}</span>{!item.accepted_at&&<button className={styles.buttonSecondary} type="button" onClick={()=>void revoke(item.id)}>Revoke</button>}</div>)}</div>:<p className={styles.small}>No invitations have been created for this trip.</p>}
         <p className={styles.notice}>VOYAGE creates and validates invitation links here. It does not send email automatically; share the copied link yourself. The invited person must sign in with the email address you entered.</p>
