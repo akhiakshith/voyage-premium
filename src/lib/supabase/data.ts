@@ -95,3 +95,18 @@ export async function updateProfile(input: {
   if (error) throw new Error(error.message);
   return data;
 }
+
+export async function saveSavedItem(input: {
+  item_type: "destination" | "stay" | "plan";
+  item_key: string;
+  title: string;
+  subtitle?: string | null;
+  metadata?: Record<string, unknown>;
+}) {
+  const { supabase, user } = await authenticatedSupabase();
+  const { data, error } = await supabase.from("saved_items")
+    .upsert({ ...input, user_id: user.id, metadata: input.metadata ?? {} }, { onConflict: "user_id,item_type,item_key" })
+    .select("id,item_type,item_key,title,subtitle,metadata,created_at").single();
+  if (error) throw new Error(error.message);
+  return data;
+}
