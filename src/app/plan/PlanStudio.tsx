@@ -77,6 +77,7 @@ export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
   const [expandedDay, setExpandedDay] = useState<number | null>(0);
   const [copied, setCopied] = useState(false);
   const [savingTrip, setSavingTrip] = useState(false);
+  const [hasSavedTrip, setHasSavedTrip] = useState(false);
   const [saveNotice, setSaveNotice] = useState("");
   const autoStarted = useRef(false);
   const promptInputRef = useRef<HTMLInputElement>(null);
@@ -163,6 +164,7 @@ export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
     setPrompt("");
     setMessage("");
     setTrip(null);
+    setHasSavedTrip(false);
     setMessages([]);
     setError("");
     setTravellers("To confirm");
@@ -179,16 +181,18 @@ export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
   }
 
   async function persistTrip() {
-    if (!trip || savingTrip) return;
+    if (!trip || savingTrip || hasSavedTrip) return;
+    if (travellers === "To confirm") { setSaveNotice("Choose the number of travellers before saving this trip."); return; }
     setSavingTrip(true); setSaveNotice(""); setError("");
     try {
-      const travellerCount = Number.parseInt(travellers, 10) || 1;
+      const travellerCount = Number.parseInt(travellers, 10);
       await saveTrip({
         title: trip.title, destination: trip.destination, duration: trip.duration,
         travellers: Math.min(50, Math.max(1, travellerCount)), budget: trip.estimatedBudget,
         currency: trip.currency, status: "planned", start_date: startDate || null, end_date: endDate || null,
         itinerary: { overview: trip.overview, cities: trip.cities, dailyItinerary: trip.dailyItinerary, practicalNotes: trip.practicalNotes },
       });
+      setHasSavedTrip(true);
       setSaveNotice("Your itinerary is saved to My Trips.");
     } catch (err) {
       setSaveNotice(err instanceof Error ? err.message : "Please sign in before saving this trip.");
@@ -301,7 +305,7 @@ export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
                   <span>{trip.destination}</span>
                   <div className={styles.tripMeta}><span>▦ {trip.duration}</span><span>♙ {travellers}</span><span>{trip.estimatedBudget}</span></div>
                 </div>
-                <div style={{display:"flex",gap:8,alignItems:"center"}}><button type="button" className={styles.copyButton} onClick={copyItinerary}>{copied ? "Copied" : "Copy plan"}</button><button type="button" className={styles.copyButton} onClick={()=>void persistTrip()} disabled={savingTrip}>{savingTrip ? "Saving…" : "Save to Trips"}</button></div>
+                <div style={{display:"flex",gap:8,alignItems:"center"}}><button type="button" className={styles.copyButton} onClick={copyItinerary}>{copied ? "Copied" : "Copy plan"}</button><button type="button" className={styles.copyButton} onClick={()=>void persistTrip()} disabled={savingTrip || hasSavedTrip}>{savingTrip ? "Saving…" : hasSavedTrip ? "Saved to Trips" : "Save to Trips"}</button></div>
               </div>
             ) : (
               <div className={styles.emptyPlan}>
@@ -328,7 +332,7 @@ export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
               <label className={styles.detailField}>
                 <span>Duration</span>
                 <select value={duration} onChange={(event) => setDuration(event.target.value)}>
-                  <option>5 days</option><option>7 days</option><option>10 days</option><option>14 days</option>
+                  <option>4 days</option><option>5 days</option><option>7 days</option><option>10 days</option><option>14 days</option>
                 </select>
               </label>
               <label className={styles.detailField}>
