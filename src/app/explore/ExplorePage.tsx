@@ -364,9 +364,9 @@ function ExploreContent({ initialSearch }: { initialSearch: string }) {
                           ? `Remove ${destination.name} from saved destinations`
                           : `Save ${destination.name}`
                       }
-                      aria-pressed={saved.includes(destination.id)}
+                      aria-pressed={saved.includes(destination.name)}
                     >
-                      {saved.includes(destination.id) ? "♥" : "♡"}
+                      {saved.includes(destination.name) ? "♥" : "♡"}
                     </button>
 
                     <div className={styles.destinationInfo}>
