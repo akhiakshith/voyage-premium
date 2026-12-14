@@ -3,7 +3,8 @@
 
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { listSavedItems, removeSavedItem, saveSavedItem } from "@/lib/supabase/data";
 import { useSearchParams } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
@@ -113,6 +114,9 @@ function StaysContent({ initialSearch }: { initialSearch: string }) {
   const [activeCategory, setActiveCategory] = useState("All Stays");
   const [search, setSearch] = useState(initialSearch);
   const [saved, setSaved] = useState<number[]>([]);
+  const [savedRows, setSavedRows] = useState<{id:string;item_key:string}[]>([]);
+  const [saveError, setSaveError] = useState("");
+  useEffect(() => { let active = true; void listSavedItems().then(rows => { if(!active)return; const stays = rows.filter(row=>row.item_type==="stay"); setSavedRows(stays.map(row=>({id:row.id,item_key:row.item_key}))); setSaved(stays.map(row=>Number(row.item_key)).filter(Number.isFinite)); }).catch(()=>{/* Signed-out browsing is allowed. */}); return ()=>{active=false;}; }, []);
   const [sort, setSort] = useState("Featured");
   const [maxBudget, setMaxBudget] = useState(100000);
   const [guests, setGuests] = useState("2 guests");
@@ -391,7 +395,7 @@ function StaysContent({ initialSearch }: { initialSearch: string }) {
             )}
           </div>
 
-          {filteredStays.length > 0 ? (
+          {saveError && <p role="alert">{saveError}</p>}\n          {filteredStays.length > 0 ? (
             <div className={styles.stayGrid}>
               {filteredStays.map((stay) => (
                 <article className={styles.stayCard} key={stay.id}>
