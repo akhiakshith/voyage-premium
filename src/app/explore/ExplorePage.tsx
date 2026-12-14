@@ -339,7 +339,9 @@ function ExploreContent({ initialSearch }: { initialSearch: string }) {
             </div>
           </div>
 
-          {saveError && <p className={styles.emptyState} role="alert">{saveError}</p>}\n\n          {visibleDestinations.length > 0 ? (
+          {saveError && <p className={styles.emptyState} role="alert">{saveError}</p>}
+
+          {visibleDestinations.length > 0 ? (
             <div className={styles.destinationGrid}>
               {visibleDestinations.map((destination) => (
                 <article className={styles.destinationCard} key={destination.id}>
