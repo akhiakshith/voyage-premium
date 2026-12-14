@@ -111,7 +111,7 @@ begin
 
   select * into v_invitation
   from public.trip_invitations
-  where token_hash = encode(digest(p_token, 'sha256'), 'hex')
+  where token_hash = encode(public.digest(p_token, 'sha256'), 'hex')
     and lower(invited_email) = v_email
     and accepted_at is null
     and expires_at > now()
