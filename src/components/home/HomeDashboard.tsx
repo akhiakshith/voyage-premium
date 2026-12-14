@@ -97,12 +97,23 @@ export default function HomeDashboard() {
     return () => window.clearInterval(timer);
   }, [paused, nextSlide]);
 
-  function toggleSaved(name: string) {
-    setSavedEscapes((current) =>
-      current.includes(name)
-        ? current.filter((item) => item !== name)
-        : [...current, name]
-    );
+  async function toggleSaved(name: string) {
+    try {
+      const existing = savedRows.find((row) => row.item_key === name);
+      if (existing) {
+        await removeSavedItem(existing.id);
+        setSavedRows((rows) => rows.filter((row) => row.id !== existing.id));
+        setSavedEscapes((rows) => rows.filter((item) => item !== name));
+      } else {
+        const destination = destinations.find((item) => item.name === name);
+        if (!destination) return;
+        const row = await saveSavedItem({ item_type: "destination", item_key: name, title: name, subtitle: destination.country + " · " + destination.category, metadata: { image: destination.image, description: destination.description } });
+        setSavedRows((rows) => [...rows, { id: row.id, item_key: row.item_key }]);
+        setSavedEscapes((rows) => [...rows, name]);
+      }
+    } catch (error) {
+      window.alert(error instanceof Error ? error.message : "Sign in to save destinations.");
+    }
   }
 
   return (
