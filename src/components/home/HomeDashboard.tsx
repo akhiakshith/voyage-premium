@@ -4,6 +4,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { listSavedItems, removeSavedItem, saveSavedItem } from "@/lib/supabase/data";
 import Link from "next/link";
 import styles from "./HomeDashboard.module.css";
 
@@ -80,6 +81,8 @@ export default function HomeDashboard() {
   const [activeSlide, setActiveSlide] = useState(0);
   const [paused, setPaused] = useState(false);
   const [savedEscapes, setSavedEscapes] = useState<string[]>([]);
+  const [savedRows, setSavedRows] = useState<{id:string;item_key:string}[]>([]);
+  useEffect(() => { let active=true; void listSavedItems().then(rows=>{if(!active)return;const items=rows.filter(row=>row.item_type==="destination");setSavedRows(items.map(row=>({id:row.id,item_key:row.item_key})));setSavedEscapes(items.map(row=>row.item_key));}).catch(()=>{/* Public home remains usable without an account. */});return()=>{active=false;};},[]);
 
   const currentDestination = destinations[activeSlide];
 
