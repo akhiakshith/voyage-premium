@@ -8,8 +8,20 @@ import { authenticatedSupabase } from "@/lib/supabase/data";
 type Notice={id:string;title:string;detail:string;category:"Trip"|"Planning"|"Product";created_at:string;read_at:string|null};
 export default function NotificationsContent(){
   const [items,setItems]=useState<Notice[]>([]);const [filter,setFilter]=useState("All");const [loading,setLoading]=useState(true);const [error,setError]=useState("");
-  async function refresh(){setLoading(true);setError("");try{const {supabase}=await authenticatedSupabase();const {data,error}=await supabase.from("notifications").select("id,title,detail,category,created_at,read_at").order("created_at",{ascending:false}).limit(100);if(error)throw error;setItems((data??[]) as Notice[]);}catch(e){setError(e instanceof Error?e.message:"Notifications could not be loaded.");}finally{setLoading(false);}}
-  useEffect(()=>{void refresh();},[]);
+  useEffect(() => {
+    let active = true;
+    void (async () => {
+      try {
+        const { supabase } = await authenticatedSupabase();
+        const { data, error } = await supabase.from("notifications").select("id,title,detail,category,created_at,read_at").order("created_at", { ascending: false }).limit(100);
+        if (error) throw error;
+        if (active) setItems((data ?? []) as Notice[]);
+      } catch (e) {
+        if (active) setError(e instanceof Error ? e.message : "Notifications could not be loaded.");
+      } finally { if (active) setLoading(false); }
+    })();
+    return () => { active = false; };
+  }, []);
   const visible=useMemo(()=>items.filter(item=>filter==="All"||(filter==="Unread"?!item.read_at:item.category===filter)),[items,filter]);
   const unread=items.filter(item=>!item.read_at).length;
   async function mark(ids:string[],read:boolean){try{const {supabase}=await authenticatedSupabase();const {error}=await supabase.from("notifications").update({read_at:read?new Date().toISOString():null}).in("id",ids);if(error)throw error;setItems(rows=>rows.map(row=>ids.includes(row.id)?{...row,read_at:read?new Date().toISOString():null}:row));}catch(e){setError(e instanceof Error?e.message:"Notification could not be updated.");}}
