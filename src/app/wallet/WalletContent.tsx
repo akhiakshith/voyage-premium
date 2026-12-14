@@ -12,8 +12,27 @@ const filters=["All","PDF","Image","Other"];
 export default function WalletContent(){
   const [docs,setDocs]=useState<Doc[]>([]);const [filter,setFilter]=useState("All");const [loading,setLoading]=useState(true);const [uploading,setUploading]=useState(false);const [error,setError]=useState("");const [notice,setNotice]=useState("");
   const inputRef=useRef<HTMLInputElement>(null);
-  async function refresh(){setLoading(true);setError("");try{const {supabase}=await authenticatedSupabase();const {data,error}=await supabase.from("travel_documents").select("id,file_name,object_path,mime_type,size_bytes,created_at").order("created_at",{ascending:false});if(error)throw error;setDocs((data??[]) as Doc[]);}catch(e){setError(e instanceof Error?e.message:"Travel documents could not be loaded.");}finally{setLoading(false);}}
-  useEffect(()=>{void refresh();},[]);
+  async function refresh() {
+    try {
+      const { supabase } = await authenticatedSupabase();
+      const { data, error } = await supabase.from("travel_documents").select("id,file_name,object_path,mime_type,size_bytes,created_at").order("created_at", { ascending: false });
+      if (error) throw error;
+      setDocs((data ?? []) as Doc[]);
+    } catch (e) { setError(e instanceof Error ? e.message : "Travel documents could not be loaded."); }
+  }
+  useEffect(() => {
+    let active = true;
+    void (async () => {
+      try {
+        const { supabase } = await authenticatedSupabase();
+        const { data, error } = await supabase.from("travel_documents").select("id,file_name,object_path,mime_type,size_bytes,created_at").order("created_at", { ascending: false });
+        if (error) throw error;
+        if (active) setDocs((data ?? []) as Doc[]);
+      } catch (e) { if (active) setError(e instanceof Error ? e.message : "Travel documents could not be loaded."); }
+      finally { if (active) setLoading(false); }
+    })();
+    return () => { active = false; };
+  }, []);
   const visible=useMemo(()=>docs.filter(doc=>filter==="All"||(filter==="PDF"?doc.mime_type==="application/pdf":filter==="Image"?doc.mime_type?.startsWith("image/"):!["application/pdf"].includes(doc.mime_type??"")&&!doc.mime_type?.startsWith("image/"))),[docs,filter]);
   async function addFiles(event:ChangeEvent<HTMLInputElement>){const selected=Array.from(event.target.files??[]);event.target.value="";if(!selected.length)return;setError("");setNotice("");for(const file of selected){if(file.size>MAX_BYTES){setError(`${file.name} exceeds the 15 MB file limit.`);return;}if(!ALLOWED.includes(file.type)){setError(`${file.name} has an unsupported file type.`);return;}}
     setUploading(true);try{const {supabase,user}=await authenticatedSupabase();for(const file of selected){const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");const path=`${user.id}/${crypto.randomUUID()}-${safeName}`;const upload=await supabase.storage.from("travel-documents").upload(path,file,{contentType:file.type,upsert:false});if(upload.error)throw upload.error;const saved=await supabase.from("travel_documents").insert({user_id:user.id,file_name:file.name,object_path:path,mime_type:file.type,size_bytes:file.size});if(saved.error){await supabase.storage.from("travel-documents").remove([path]);throw saved.error;}}setNotice(`${selected.length} document${selected.length===1?"":"s"} uploaded securely.`);await refresh();}catch(e){setError(e instanceof Error?e.message:"Upload failed. Please try again.");}finally{setUploading(false);}}
