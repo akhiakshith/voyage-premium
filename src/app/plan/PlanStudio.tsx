@@ -5,6 +5,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import styles from "./plan.module.css";
+import { saveTrip } from "@/lib/supabase/data";
 
 type PlanStudioProps = { initialPrompt: string };
 
@@ -71,6 +72,8 @@ export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
   const [activeTool, setActiveTool] = useState("Itinerary");
   const [expandedDay, setExpandedDay] = useState<number | null>(0);
   const [copied, setCopied] = useState(false);
+  const [savingTrip, setSavingTrip] = useState(false);
+  const [saveNotice, setSaveNotice] = useState("");
   const autoStarted = useRef(false);
   const promptInputRef = useRef<HTMLInputElement>(null);
 
@@ -160,6 +163,23 @@ export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
     setActiveNavigation("Create Trip");
     autoStarted.current = true;
     window.setTimeout(() => promptInputRef.current?.focus(), 60);
+  }
+
+  async function persistTrip() {
+    if (!trip || savingTrip) return;
+    setSavingTrip(true); setSaveNotice(""); setError("");
+    try {
+      const travellerCount = Number.parseInt(travellers, 10) || 1;
+      await saveTrip({
+        title: trip.title, destination: trip.destination, duration: trip.duration,
+        travellers: Math.min(50, Math.max(1, travellerCount)), budget: trip.estimatedBudget,
+        currency: trip.currency, status: "planned",
+        itinerary: { overview: trip.overview, cities: trip.cities, dailyItinerary: trip.dailyItinerary, practicalNotes: trip.practicalNotes },
+      });
+      setSaveNotice("Your itinerary is saved to My Trips.");
+    } catch (err) {
+      setSaveNotice(err instanceof Error ? err.message : "Please sign in before saving this trip.");
+    } finally { setSavingTrip(false); }
   }
 
   async function copyItinerary() {
@@ -268,7 +288,7 @@ export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
                   <span>{trip.destination}</span>
                   <div className={styles.tripMeta}><span>▦ {trip.duration}</span><span>♙ {travellers}</span><span>{trip.estimatedBudget}</span></div>
                 </div>
-                <button type="button" className={styles.copyButton} onClick={copyItinerary}>{copied ? "Copied" : "Copy plan"}</button>
+                <div style={{display:"flex",gap:8,alignItems:"center"}}><button type="button" className={styles.copyButton} onClick={copyItinerary}>{copied ? "Copied" : "Copy plan"}</button><button type="button" className={styles.copyButton} onClick={()=>void persistTrip()} disabled={savingTrip}>{savingTrip ? "Saving…" : "Save to Trips"}</button></div>
               </div>
             ) : (
               <div className={styles.emptyPlan}>
