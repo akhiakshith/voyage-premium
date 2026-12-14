@@ -1,4 +1,6 @@
 -- Secure, email-bound trip collaboration with copyable invitation links.
+-- Supabase installs pgcrypto in the extensions schema by default.
+create extension if not exists pgcrypto with schema extensions;
 create table if not exists public.trip_members (
   id uuid primary key default gen_random_uuid(),
   trip_id uuid not null references public.trips(id) on delete cascade,
@@ -111,7 +113,7 @@ begin
 
   select * into v_invitation
   from public.trip_invitations
-  where token_hash = encode(public.digest(p_token, 'sha256'), 'hex')
+  where token_hash = encode(extensions.digest(p_token, 'sha256'), 'hex')
     and lower(invited_email) = v_email
     and accepted_at is null
     and expires_at > now()

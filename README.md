@@ -52,6 +52,8 @@ Configure `PORT`, `FRONTEND_URL`, `SUPABASE_URL`, `SUPABASE_ANON_KEY` and option
 
 For the backend, run `npm ci && npm run build && npm test` from `backend/`.
 
+Database policy smoke tests are in `supabase/tests/`. After applying the migrations to a local Supabase stack, run `supabase test db` from the repository root. These checks verify the expected schema and that key tables have Row Level Security enabled; they do not replace multi-user end-to-end tests against a staging project.
+
 ## Deployment
 
 Deploy the Next.js project from the repository root on Vercel. Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` in the Vercel project for every environment used. AI provider secrets are server-only and must be configured separately in the hosting platform.

@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import styles from "./account.module.css";
+import SignOutButton from "@/components/account/SignOutButton";
 
 type AccountSection = "profile" | "saved" | "wallet" | "notifications" | "collaborators" | "help";
 
@@ -49,6 +50,7 @@ export default function AccountLayout({
             </Link>
           ))}
         </nav>
+        <SignOutButton />
         <div className={styles.accountRailNote}>
           <span>VOYAGE NOTE</span>
           <p>Your journeys, preferences and travel essentials in one place.</p>

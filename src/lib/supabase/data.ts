@@ -22,15 +22,25 @@ export type StoredTrip = {
   itinerary: Record<string, unknown>;
   created_at: string;
   updated_at: string;
+  access_role: "owner" | "editor" | "viewer";
 };
 
 export async function listTrips() {
-  const { supabase } = await authenticatedSupabase();
+  const { supabase, user } = await authenticatedSupabase();
   const { data, error } = await supabase.from("trips")
     .select("id,user_id,title,destination,duration,travellers,budget,currency,status,start_date,end_date,itinerary,created_at,updated_at")
     .order("updated_at", { ascending: false });
   if (error) throw new Error(error.message);
-  return (data ?? []) as StoredTrip[];
+  const rows = data ?? [];
+  const sharedIds = rows.filter((row) => row.user_id !== user.id).map((row) => row.id);
+  const roles = new Map<string, "editor" | "viewer">();
+  if (sharedIds.length) {
+    const { data: memberships, error: membershipError } = await supabase.from("trip_members")
+      .select("trip_id,role").eq("user_id", user.id).in("trip_id", sharedIds);
+    if (membershipError) throw new Error(membershipError.message);
+    for (const membership of memberships ?? []) roles.set(membership.trip_id, membership.role as "editor" | "viewer");
+  }
+  return rows.map((row) => ({ ...row, access_role: row.user_id === user.id ? "owner" : roles.get(row.id) ?? "viewer" })) as StoredTrip[];
 }
 
 export async function saveTrip(input: {
@@ -48,11 +58,11 @@ export async function saveTrip(input: {
 }
 
 export async function updateTrip(id: string, patch: Partial<Pick<StoredTrip, "status" | "title" | "destination" | "duration" | "travellers" | "budget" | "currency" | "start_date" | "end_date" | "itinerary">>) {
-  const { supabase } = await authenticatedSupabase();
+  const { supabase, user } = await authenticatedSupabase();
   const { data, error } = await supabase.from("trips").update(patch).eq("id", id)
-    .select("id,title,destination,duration,travellers,budget,currency,status,start_date,end_date,itinerary,created_at,updated_at").single();
+    .select("id,user_id,title,destination,duration,travellers,budget,currency,status,start_date,end_date,itinerary,created_at,updated_at").single();
   if (error) throw new Error(error.message);
-  return data as StoredTrip;
+  return { ...data, access_role: data.user_id === user.id ? "owner" : "editor" } as StoredTrip;
 }
 
 export async function deleteTrip(id: string) {
