@@ -388,9 +388,11 @@ function StaysContent({ initialSearch }: { initialSearch: string }) {
 
         <section className={styles.resultsSection} id="stay-results">
           <div className={styles.resultsTitle}>
-            <h2>Handpicked Stays for You</h2>
-            <span>{filteredStays.length} stays</span>
+            <h2>Curated Stay Inspiration</h2>
+            <span>{filteredStays.length} examples</span>
           </div>
+
+          <p className={styles.helperText}>Illustrative listings and indicative INR nightly prices only. Availability, reviews and booking are not verified or connected.</p>
 
           <div className={styles.sortTabs}>
             {["Featured", "Best Deals", "Top Rated", "Recently Added"].map(
@@ -407,7 +409,8 @@ function StaysContent({ initialSearch }: { initialSearch: string }) {
             )}
           </div>
 
-          {saveError && <p role="alert">{saveError}</p>}\n          {filteredStays.length > 0 ? (
+          {saveError && <p role="alert">{saveError}</p>}
+          {filteredStays.length > 0 ? (
             <div className={styles.stayGrid}>
               {filteredStays.map((stay) => (
                 <article className={styles.stayCard} key={stay.id}>
@@ -419,10 +422,6 @@ function StaysContent({ initialSearch }: { initialSearch: string }) {
                       sizes="(max-width: 900px) 100vw, 33vw"
                       className={styles.cardImage}
                     />
-
-                    <span className={styles.cardRating}>
-                      ★ {stay.rating.toFixed(1)} ({stay.reviews})
-                    </span>
 
                     <button
                       type="button"
@@ -454,7 +453,7 @@ function StaysContent({ initialSearch }: { initialSearch: string }) {
                     <div className={styles.cardBottom}>
                       <p>
                         <strong>{formatPrice(stay.price)}</strong>
-                        <span> / night</span>
+                        <span> / night · indicative</span>
                       </p>
                       <span className={styles.cardTag}>{stay.tag}</span>
                     </div>
