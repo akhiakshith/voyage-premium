@@ -370,8 +370,13 @@ LATEST REQUEST: {data.prompt}"""
 
 @app.post("/api/v1/plan")
 async def plan(data: PlannerRequest, request: Request):
-    if not GEMINI_KEY:
-        raise HTTPException(503, "The AI provider is not configured. Add GEMINI_API_KEY to the Python service environment.")
+    provider = os.getenv("AI_PROVIDER", "openrouter" if os.getenv("OPENROUTER_API_KEY") else "gemini").strip().lower()
+    if provider == "openrouter" and not os.getenv("OPENROUTER_API_KEY"):
+        raise HTTPException(503, "OpenRouter is selected but OPENROUTER_API_KEY is missing from the Python service environment.")
+    if provider == "gemini" and not GEMINI_KEY:
+        raise HTTPException(503, "Gemini is selected but GEMINI_API_KEY is missing from the Python service environment.")
+    if provider not in {"openrouter", "gemini"}:
+        raise HTTPException(503, "Unsupported AI_PROVIDER. Use openrouter or gemini.")
     if bool(data.startDate) != bool(data.endDate):
         raise HTTPException(400, "Please provide both a start date and an end date, or leave both blank.")
     if data.startDate and data.endDate and data.endDate < data.startDate:
@@ -401,9 +406,62 @@ async def plan(data: PlannerRequest, request: Request):
     schema = discovery_schema if data.mode == "discover" else itinerary_schema
     prompt = planner_prompt(data)
     errors: list[str] = []
-    # Gemini generateContent is used consistently with the API key and JSON schema contract.
-    models = GEMINI_MODELS or ["gemini-2.5-flash","gemini-2.5-flash-lite"]
-    async with httpx.AsyncClient(timeout=httpx.Timeout(45.0, connect=10.0)) as client:
+    async with httpx.AsyncClient(timeout=httpx.Timeout(60.0, connect=10.0)) as client:
+        if provider == "openrouter":
+            model = os.getenv("OPENROUTER_MODEL", "openrouter/free").strip() or "openrouter/free"
+            try:
+                response = await client.post(
+                    os.getenv("OPENROUTER_BASE_URL", "https://openrouter.ai/api/v1").rstrip("/") + "/chat/completions",
+                    headers={
+                        "Authorization": f"Bearer {os.getenv('OPENROUTER_API_KEY')}",
+                        "Content-Type": "application/json",
+                        "HTTP-Referer": os.getenv("OPENROUTER_SITE_URL", "https://voyage-development.vercel.app"),
+                        "X-Title": "VOYAGE Travel Planner",
+                    },
+                    json={
+                        "model": model,
+                        "messages": [
+                            {"role": "system", "content": "Return only valid JSON. Follow the exact output structure in the user prompt. Do not use markdown fences."},
+                            {"role": "user", "content": prompt},
+                        ],
+                        "response_format": {"type": "json_object"},
+                        "temperature": 0.5,
+                        "max_tokens": 12000,
+                    },
+                )
+                if response.status_code in (401, 403):
+                    raise HTTPException(502, "OpenRouter rejected the API key. Check OPENROUTER_API_KEY in Render.")
+                if response.status_code == 429:
+                    raise HTTPException(503, "OpenRouter free-model quota or rate limit has been reached. Please retry later.")
+                if response.status_code >= 400:
+                    raise HTTPException(502, f"OpenRouter request failed ({response.status_code}). Check the selected free model and account limits.")
+                choices = response.json().get("choices") or []
+                output = ((choices[0].get("message") or {}).get("content") or "") if choices else ""
+                if not output.strip():
+                    raise HTTPException(503, "OpenRouter returned an empty response. Please retry.")
+                parsed = json.loads(output.strip())
+                if data.mode == "discover":
+                    destinations = parsed.get("destinations")
+                    if not isinstance(destinations, list) or not 3 <= len(destinations) <= 5:
+                        raise HTTPException(502, "The AI discovery response did not contain 3 to 5 valid destinations.")
+                    return {"destinations": destinations, "model": model, "provider": "openrouter"}
+                days = parsed.get("dailyItinerary")
+                requested_days = re.search(r"\\d+", resolve_duration(data.prompt, data.duration))
+                if not isinstance(days, list) or not days:
+                    raise HTTPException(502, "The AI response did not contain a usable daily itinerary.")
+                if requested_days and len(days) != int(requested_days.group()):
+                    raise HTTPException(502, "The AI response did not match the requested trip duration. Please retry.")
+                return {"trip": parsed, "model": model, "provider": "openrouter"}
+            except HTTPException:
+                raise
+            except (httpx.TimeoutException, httpx.NetworkError):
+                raise HTTPException(503, "OpenRouter could not be reached. Please retry shortly.")
+            except (ValueError, KeyError, TypeError):
+                raise HTTPException(502, "OpenRouter returned an invalid itinerary format. Please retry.")
+            except Exception:
+                raise HTTPException(503, "The OpenRouter planner is temporarily unavailable.")
+        # Gemini remains available only when explicitly selected.
+        models = GEMINI_MODELS or ["gemini-2.5-flash", "gemini-2.5-flash-lite"]
         for model in models:
             try:
                 response = await client.post(
@@ -413,46 +471,46 @@ async def plan(data: PlannerRequest, request: Request):
                           "generationConfig":{"responseMimeType":"application/json","responseSchema":schema,
                                               "temperature":0.7,"maxOutputTokens":12000}},
                 )
-                if response.status_code in (401,403):
-                    raise HTTPException(502,"The AI provider rejected its credentials. Check GEMINI_API_KEY in the Python service environment.")
+                if response.status_code in (401, 403):
+                    raise HTTPException(502, "Gemini rejected its credentials. Check GEMINI_API_KEY in Render.")
                 if response.status_code == 429 or response.status_code >= 500:
                     errors.append(f"{model}: provider temporarily unavailable ({response.status_code})")
                     continue
                 if response.status_code >= 400:
                     errors.append(f"{model}: provider rejected the request ({response.status_code})")
                     continue
-                result=response.json()
-                candidates=result.get("candidates") or []
-                parts=(candidates[0].get("content") or {}).get("parts") or [] if candidates else []
-                output="\n".join(part.get("text","") for part in parts if isinstance(part,dict))
+                result = response.json()
+                candidates = result.get("candidates") or []
+                parts = (candidates[0].get("content") or {}).get("parts") or [] if candidates else []
+                output = "\\n".join(part.get("text", "") for part in parts if isinstance(part, dict))
                 if not output.strip():
                     errors.append(f"{model}: empty model response")
                     continue
-                parsed=json.loads(output.strip())
+                parsed = json.loads(output.strip())
                 if data.mode == "discover":
-                    destinations=parsed.get("destinations")
-                    if not isinstance(destinations,list) or not 3 <= len(destinations) <= 5:
+                    destinations = parsed.get("destinations")
+                    if not isinstance(destinations, list) or not 3 <= len(destinations) <= 5:
                         errors.append(f"{model}: invalid destination result")
                         continue
-                    return {"destinations":destinations,"model":model}
-                days=parsed.get("dailyItinerary")
-                requested_days=re.search(r"\d+",resolve_duration(data.prompt,data.duration))
-                if not isinstance(days,list) or not days:
+                    return {"destinations": destinations, "model": model, "provider": "gemini"}
+                days = parsed.get("dailyItinerary")
+                requested_days = re.search(r"\\d+", resolve_duration(data.prompt, data.duration))
+                if not isinstance(days, list) or not days:
                     errors.append(f"{model}: itinerary days missing")
                     continue
                 if requested_days and len(days) != int(requested_days.group()):
                     errors.append(f"{model}: itinerary day count mismatch")
                     continue
-                return {"trip":parsed,"model":model}
+                return {"trip": parsed, "model": model, "provider": "gemini"}
             except HTTPException:
                 raise
-            except (httpx.TimeoutException,httpx.NetworkError):
+            except (httpx.TimeoutException, httpx.NetworkError):
                 errors.append(f"{model}: network timeout")
-            except (ValueError,KeyError,TypeError):
+            except (ValueError, KeyError, TypeError):
                 errors.append(f"{model}: invalid JSON response")
             except Exception:
                 errors.append(f"{model}: unexpected provider error")
-    raise HTTPException(503,"The AI planner could not complete this request. Please retry shortly. "+"; ".join(errors[:3]))
+    raise HTTPException(503, "The AI planner could not complete this request. Please retry shortly. " + "; ".join(errors[:3]))
 
 @app.get("/")
 def root():
