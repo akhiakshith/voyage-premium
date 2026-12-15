@@ -57,7 +57,7 @@ export default function CollaboratorsContent() {
     catch{setError("Clipboard access is unavailable. Copy the link from the field.");}
   }
   async function revoke(id:string){
-    try{await revokeTripInvitation(id);setInvitations(rows=>rows.filter(row=>row.id!==id));setNotice("Invitation revoked.");}
+    try{await revokeTripInvitation(tripId,id);setInvitations(rows=>rows.filter(row=>row.id!==id));setNotice("Invitation revoked.");}
     catch(e){setError(e instanceof Error?e.message:"Invitation could not be revoked.");}
   }
 
