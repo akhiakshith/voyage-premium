@@ -11,8 +11,10 @@ source .venv/bin/activate
 pip install -r requirements.txt
 export SUPABASE_URL=https://YOUR_PROJECT.supabase.co
 export SUPABASE_ANON_KEY=YOUR_SUPABASE_PUBLISHABLE_KEY
-export GEMINI_API_KEY=YOUR_SERVER_SIDE_GEMINI_KEY
-export GEMINI_MODELS=gemini-2.5-flash,gemini-2.5-flash-lite
+export AI_PROVIDER=openrouter
+export OPENROUTER_API_KEY=YOUR_SERVER_SIDE_OPENROUTER_KEY
+export OPENROUTER_MODEL=openrouter/free
+# Optional alternative: AI_PROVIDER=gemini plus GEMINI_API_KEY and GEMINI_MODELS
 export FRONTEND_URL=http://localhost:3000
 uvicorn app.main:app --reload --port 8000
 ```
@@ -49,11 +51,11 @@ All user-data routes require a Supabase bearer token. Database requests use the 
 
 ## AI provider
 
-The planner uses the documented Gemini `generateContent` REST API with structured JSON output, configurable model fallback, bounded timeouts and non-sensitive error messages. Configure `GEMINI_API_KEY` privately in the hosting provider. The repository contains no API key. If the key is invalid, the service reports a provider-credential error; a model fallback cannot repair a revoked or invalid key.
+The planner defaults to OpenRouter when `OPENROUTER_API_KEY` is present, otherwise it uses Gemini only when `AI_PROVIDER=gemini` is explicitly selected (or no OpenRouter key is configured). For the zero-budget demo configuration, set `AI_PROVIDER=openrouter`, `OPENROUTER_API_KEY`, and `OPENROUTER_MODEL=openrouter/free` privately in the hosting provider. This pins requests to OpenRouter's free-model router; do not configure paid fallback models. OpenRouter free models have availability and rate limits, so the planner returns a clear retry message when quota is exhausted. The API key is server-side only. Gemini remains an optional alternative and is not required for OpenRouter mode.
 
 ## Deployment and cutover
 
-Deploy this folder as a Docker web service. Configure `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `GEMINI_API_KEY`, `GEMINI_MODELS`, `FRONTEND_URL`, and optionally `REDIS_URL`.
+Deploy this folder as a Docker web service. Configure `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `AI_PROVIDER`, `OPENROUTER_API_KEY`, `OPENROUTER_MODEL`, `FRONTEND_URL`, and optionally `REDIS_URL`. For Gemini mode only, configure `GEMINI_API_KEY` and `GEMINI_MODELS`.
 
 The Next.js planner proxy uses `VOYAGE_API_URL`. Do not configure that variable in production until the Python service has been deployed and verified.
 
