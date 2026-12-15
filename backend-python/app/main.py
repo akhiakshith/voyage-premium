@@ -134,7 +134,8 @@ class SavedItem(BaseModel):
     metadata: dict[str, Any] = Field(default_factory=dict)
 
 class PlannerRequest(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+    # Keep compatibility with fields added by the web planner UI over time.
+    model_config = ConfigDict(extra="ignore")
     prompt: str = Field(min_length=1, max_length=4000)
     mode: str = "itinerary"
     duration: str = "To confirm"
