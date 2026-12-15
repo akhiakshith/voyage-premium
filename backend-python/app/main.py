@@ -18,7 +18,7 @@ APP_NAME = "voyage-api"
 SUPABASE_URL = os.getenv("SUPABASE_URL") or os.getenv("NEXT_PUBLIC_SUPABASE_URL")
 SUPABASE_KEY = os.getenv("SUPABASE_ANON_KEY") or os.getenv("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY")
 GEMINI_KEY = os.getenv("GEMINI_API_KEY")
-GEMINI_MODELS = [m.strip() for m in os.getenv("GEMINI_MODELS", "gemini-3.8-flash,gemini-3.5-flash-lite").split(",") if m.strip()]
+GEMINI_MODELS = [m.strip() for m in os.getenv("GEMINI_MODELS", "gemini-2.5-flash,gemini-2.5-flash-lite").split(",") if m.strip()]
 FRONTEND_URLS = [v.strip() for v in os.getenv("FRONTEND_URL", "http://localhost:3000").split(",") if v.strip()]
 RATE_LIMIT = int(os.getenv("RATE_LIMIT_PER_MINUTE", "100"))
 
@@ -352,53 +352,88 @@ LATEST REQUEST: {data.prompt}"""
 @app.post("/api/v1/plan")
 async def plan(data: PlannerRequest, request: Request):
     if not GEMINI_KEY:
-        raise HTTPException(503, "The planner's AI provider is not configured. Add GEMINI_API_KEY to the Python service environment and redeploy.")
+        raise HTTPException(503, "The AI provider is not configured. Add GEMINI_API_KEY to the Python service environment.")
     if bool(data.startDate) != bool(data.endDate):
         raise HTTPException(400, "Please provide both a start date and an end date, or leave both blank.")
     if data.startDate and data.endDate and data.endDate < data.startDate:
         raise HTTPException(400, "Your return date must be on or after your departure date.")
-    schema = {"type":"object","properties":{"destinations":{"type":"array"}},"required":["destinations"]} if data.mode == "discover" else {"type":"object"}
+    discovery_schema = {"type":"OBJECT","properties":{"destinations":{"type":"ARRAY","items":{"type":"OBJECT","properties":{
+        "name":{"type":"STRING"},"country":{"type":"STRING"},"tagline":{"type":"STRING"},"description":{"type":"STRING"},
+        "whyItFits":{"type":"STRING"},"estimatedBudget":{"type":"STRING"},"currency":{"type":"STRING"},"bestFor":{"type":"STRING"},
+        "highlights":{"type":"ARRAY","items":{"type":"STRING"}},"latitude":{"type":"NUMBER"},"longitude":{"type":"NUMBER"}
+    },"required":["name","country","tagline","description","whyItFits","estimatedBudget","currency","bestFor","highlights"]}}},"required":["destinations"]}
+    activity_schema = {"type":"OBJECT","properties":{
+        "period":{"type":"STRING","enum":["morning","afternoon","evening","flexible"]},"time":{"type":"STRING"},
+        "title":{"type":"STRING"},"description":{"type":"STRING"},"duration":{"type":"STRING"},
+        "estimatedCost":{"type":"STRING"},"localTip":{"type":"STRING"}
+    },"required":["period","time","title","description","duration","estimatedCost","localTip"]}
+    itinerary_schema = {"type":"OBJECT","properties":{
+        "title":{"type":"STRING"},"destination":{"type":"STRING"},"overview":{"type":"STRING"},
+        "duration":{"type":"STRING"},"estimatedBudget":{"type":"STRING"},"currency":{"type":"STRING"},
+        "cities":{"type":"ARRAY","items":{"type":"OBJECT","properties":{"name":{"type":"STRING"},"days":{"type":"STRING"},
+            "description":{"type":"STRING"},"highlights":{"type":"ARRAY","items":{"type":"STRING"}}},
+            "required":["name","days","description","highlights"]}},
+        "dailyItinerary":{"type":"ARRAY","items":{"type":"OBJECT","properties":{"day":{"type":"STRING"},
+            "location":{"type":"STRING"},"title":{"type":"STRING"},"activities":{"type":"ARRAY","items":activity_schema},
+            "transport":{"type":"STRING"},"stay":{"type":"STRING"}},
+            "required":["day","location","title","activities","transport","stay"]}},
+        "practicalNotes":{"type":"ARRAY","items":{"type":"STRING"}}
+    },"required":["title","destination","overview","duration","estimatedBudget","currency","cities","dailyItinerary","practicalNotes"]}
+    schema = discovery_schema if data.mode == "discover" else itinerary_schema
     prompt = planner_prompt(data)
-    async with httpx.AsyncClient(timeout=25) as client:
-        for model in GEMINI_MODELS:
+    errors: list[str] = []
+    # Gemini generateContent is used consistently with the API key and JSON schema contract.
+    models = GEMINI_MODELS or ["gemini-2.5-flash","gemini-2.5-flash-lite"]
+    async with httpx.AsyncClient(timeout=httpx.Timeout(45.0, connect=10.0)) as client:
+        for model in models:
             try:
                 response = await client.post(
-                    "https://generativelanguage.googleapis.com/v1beta/interactions",
+                    f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
                     headers={"Content-Type":"application/json","x-goog-api-key":GEMINI_KEY},
-                    json={"model":model,"input":prompt,"store":False,"response_format":{"type":"text","mime_type":"application/json","schema":schema}},
+                    json={"contents":[{"role":"user","parts":[{"text":prompt}]}],
+                          "generationConfig":{"responseMimeType":"application/json","responseSchema":schema,
+                                              "temperature":0.7,"maxOutputTokens":12000}},
                 )
                 if response.status_code in (401,403):
-                    raise HTTPException(500, "The planner is temporarily unavailable.")
-                if response.status_code >= 400:
+                    raise HTTPException(502,"The AI provider rejected its credentials. Check GEMINI_API_KEY in the Python service environment.")
+                if response.status_code == 429 or response.status_code >= 500:
+                    errors.append(f"{model}: provider temporarily unavailable ({response.status_code})")
                     continue
-                result = response.json()
-                output = result.get("output_text") or "\n".join(
-                    part.get("text","") for step in result.get("steps",[]) if step.get("type") == "model_output"
-                    for part in step.get("content",[]) if part.get("type") == "text"
-                )
-                parsed = json.loads(re.sub(r"^\x60\x60\x60(?:json)?\s*|\s*\x60\x60\x60$", "", output.strip(), flags=re.I))
+                if response.status_code >= 400:
+                    errors.append(f"{model}: provider rejected the request ({response.status_code})")
+                    continue
+                result=response.json()
+                candidates=result.get("candidates") or []
+                parts=(candidates[0].get("content") or {}).get("parts") or [] if candidates else []
+                output="\n".join(part.get("text","") for part in parts if isinstance(part,dict))
+                if not output.strip():
+                    errors.append(f"{model}: empty model response")
+                    continue
+                parsed=json.loads(output.strip())
                 if data.mode == "discover":
-                    destinations = parsed.get("destinations")
+                    destinations=parsed.get("destinations")
                     if not isinstance(destinations,list) or not 3 <= len(destinations) <= 5:
+                        errors.append(f"{model}: invalid destination result")
                         continue
                     return {"destinations":destinations,"model":model}
-                days = parsed.get("dailyItinerary")
-                requested_days = re.search(r"\\d+", resolve_duration(data.prompt, data.duration))
-                if not isinstance(days, list) or not days:
+                days=parsed.get("dailyItinerary")
+                requested_days=re.search(r"\d+",resolve_duration(data.prompt,data.duration))
+                if not isinstance(days,list) or not days:
+                    errors.append(f"{model}: itinerary days missing")
                     continue
                 if requested_days and len(days) != int(requested_days.group()):
-                    continue
-                required_fields = {"title", "destination", "overview", "duration", "estimatedBudget", "currency", "cities", "practicalNotes"}
-                if not required_fields.issubset(parsed):
-                    continue
-                if not isinstance(parsed.get("cities"), list) or not isinstance(parsed.get("practicalNotes"), list):
+                    errors.append(f"{model}: itinerary day count mismatch")
                     continue
                 return {"trip":parsed,"model":model}
             except HTTPException:
                 raise
+            except (httpx.TimeoutException,httpx.NetworkError):
+                errors.append(f"{model}: network timeout")
+            except (ValueError,KeyError,TypeError):
+                errors.append(f"{model}: invalid JSON response")
             except Exception:
-                continue
-    raise HTTPException(503, "All planners are busy right now. Please wait a little and try again.")
+                errors.append(f"{model}: unexpected provider error")
+    raise HTTPException(503,"The AI planner could not complete this request. Please retry shortly. "+"; ".join(errors[:3]))
 
 @app.get("/")
 def root():
