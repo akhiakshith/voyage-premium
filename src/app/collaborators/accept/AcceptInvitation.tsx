@@ -18,7 +18,7 @@ export default function AcceptInvitation({token}:{token:string}) {
       const supabase=createClient();
       const {data:{user},error:authError}=await supabase.auth.getUser();
       if(authError||!user){throw new Error("Please sign in with the email address that received this invitation, then reopen this link.");}
-      const {data,error:rpcError}=await supabase.rpc("accept_trip_invitation",{p_token:token});
+      const {error:rpcError}=await supabase.rpc("accept_trip_invitation",{p_token:token});
       if(rpcError)throw rpcError;
       setAccepted(true);
       window.setTimeout(()=>router.push("/trips"),900);
