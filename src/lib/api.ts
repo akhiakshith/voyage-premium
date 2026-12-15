@@ -13,7 +13,7 @@ export async function apiRequest<T>(
   }
 
   const base = process.env.NEXT_PUBLIC_VOYAGE_API_URL?.replace(/\/$/, "");
-  const url = base ? `${base}${path}` : `/api/v1${path}`;
+  const url = base ? `${base}/api/v1${path}` : `/api/v1${path}`;
   const headers = new Headers(init.headers);
   headers.set("Authorization", `Bearer ${data.session.access_token}`);
   if (init.body && !headers.has("Content-Type")) {
