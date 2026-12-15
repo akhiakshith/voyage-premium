@@ -446,7 +446,7 @@ async def plan(data: PlannerRequest, request: Request):
                         raise HTTPException(502, "The AI discovery response did not contain 3 to 5 valid destinations.")
                     return {"destinations": destinations, "model": model, "provider": "openrouter"}
                 days = parsed.get("dailyItinerary")
-                requested_days = re.search(r"\\d+", resolve_duration(data.prompt, data.duration))
+                requested_days = re.search(r"\d+", resolve_duration(data.prompt, data.duration))
                 if not isinstance(days, list) or not days:
                     raise HTTPException(502, "The AI response did not contain a usable daily itinerary.")
                 if requested_days and len(days) != int(requested_days.group()):
@@ -482,7 +482,7 @@ async def plan(data: PlannerRequest, request: Request):
                 result = response.json()
                 candidates = result.get("candidates") or []
                 parts = (candidates[0].get("content") or {}).get("parts") or [] if candidates else []
-                output = "\\n".join(part.get("text", "") for part in parts if isinstance(part, dict))
+                output = "\n".join(part.get("text", "") for part in parts if isinstance(part, dict))
                 if not output.strip():
                     errors.append(f"{model}: empty model response")
                     continue
@@ -494,7 +494,7 @@ async def plan(data: PlannerRequest, request: Request):
                         continue
                     return {"destinations": destinations, "model": model, "provider": "gemini"}
                 days = parsed.get("dailyItinerary")
-                requested_days = re.search(r"\\d+", resolve_duration(data.prompt, data.duration))
+                requested_days = re.search(r"\d+", resolve_duration(data.prompt, data.duration))
                 if not isinstance(days, list) or not days:
                     errors.append(f"{model}: itinerary days missing")
                     continue
