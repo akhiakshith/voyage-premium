@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
 
-// The planner is hosted by the Python FastAPI service. The browser continues
-// to call the same Next.js endpoint, so the UI contract does not change.
+// Keep the existing browser contract while the planner runs in FastAPI.
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
@@ -22,7 +21,7 @@ export async function POST(request: Request) {
   }
 
   try {
-    const upstream = await fetch(`${backendUrl.replace(/\\/$/, "")}/api/v1/plan`, {
+    const upstream = await fetch(`${backendUrl.replace(/\/$/, "")}/api/v1/plan`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
