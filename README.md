@@ -1,71 +1,76 @@
 # VOYAGE
 
-VOYAGE is a premium travel-planning application built with Next.js 16, React 19, TypeScript and Supabase. The main web application uses Supabase Auth and Row Level Security for user-owned data. A separate Express API remains available for integrations that need a server-to-server API.
+VOYAGE is a premium travel-planning application built with Next.js 16, React 19, TypeScript, FastAPI and Supabase.
+
+- **FastAPI** (`backend-python/`) is the target application API and AI planner service.
+- **Supabase** remains the platform for Auth, PostgreSQL, Storage and Row Level Security. Keep the SQL migration history in `supabase/migrations/` as the canonical database schema history.
+- The legacy Express service has been removed. Do not reintroduce it.
 
 ## Local development
 
 1. Copy `.env.example` to `.env.local`.
 2. Add the Supabase project URL and publishable key.
-3. Apply every SQL migration in `supabase/migrations/` in filename order (or use the Supabase CLI).
-4. Install and start the website:
+3. Start the Python API in a separate terminal:
+
+```bash
+cd backend-python
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+export SUPABASE_URL=https://YOUR_PROJECT.supabase.co
+export SUPABASE_ANON_KEY=YOUR_SUPABASE_PUBLISHABLE_KEY
+export GEMINI_API_KEY=YOUR_SERVER_SIDE_GEMINI_KEY
+export FRONTEND_URL=http://localhost:3000
+uvicorn app.main:app --reload --port 8000
+```
+
+4. In another terminal, install and start the Next.js application:
 
 ```bash
 npm ci
 npm run dev
 ```
 
-The site runs at http://localhost:3000.
+The website runs at http://localhost:3000 and the API health endpoint at http://localhost:8000/health.
 
-## Supabase setup
+## Supabase database
 
-The migrations create:
-- `trips`: private trip records, itinerary JSON and optional travel dates.
-- `profiles`: per-user profile and travel preferences.
-- `saved_items`: per-user saved destinations, stays and plans.
-- `travel_documents`: metadata for private travel-wallet files.
-- `notifications`: per-user in-app notifications, including a trigger when a trip is saved.
-- `trip_members` and `trip_invitations`: owner-controlled, email-bound sharing with viewer/editor roles and expiring invitation links.
-- `support_requests`: persistent support tickets submitted by signed-in users.
-- A private `travel-documents` Storage bucket with user-folder access policies.
+Apply every SQL migration in `supabase/migrations/` in filename order (or use the Supabase CLI) to a local/staging Supabase project first. The migrations create trips, profiles, saved items, travel-wallet document metadata and its private Storage bucket, notifications, trip collaboration/invitations, support requests and the invitation acceptance function.
 
-Run every migration in filename order before using these screens. The migration set is cumulative; do not skip the trip/profile/saved-item migrations. User data is accessed with the signed-in user's Supabase session and RLS; the browser never receives a service-role key. Profile, Saved, Trips, Wallet, Notifications and trip collaboration are connected to Supabase. Generated itineraries can be explicitly saved to Trips. Destinations and stays can be saved from their respective discovery screens. Collaboration links must be shared manually; no email delivery provider is configured. Support requests are stored in Supabase; outbound support email and an operator dashboard are not configured.
+The migration set is cumulative. Do not skip migrations or duplicate this schema with Alembic. Keep migrations forward-only after application. Run database checks from the repository root:
 
-## Optional Express API
+```bash
+supabase start
+supabase db reset
+supabase test db
+```
 
-The Express service is in `backend/`. It verifies Supabase bearer tokens and uses the same user token for database operations. Deploy it as a separate Render web service with:
-- Root directory: `backend`
-- Build command: `npm ci && npm run build`
-- Start command: `npm start`
-- Health check path: `/health`
+User-scoped database requests must use the signed-in user's Supabase token and rely on RLS. Never configure a service-role key in the FastAPI service or expose one to the browser.
 
-Configure `PORT`, `FRONTEND_URL`, `SUPABASE_URL`, `SUPABASE_ANON_KEY` and optionally `REDIS_URL` in that service. Do not add a service-role key. The current Next.js account and trip screens use Supabase directly with RLS and do not depend on the Express service being available.
+## Application checks
 
-## Scripts
+```bash
+npm run lint
+npm run typecheck
+npm run build
+```
 
-| Command | Purpose |
-| --- | --- |
-| `npm run dev` | Start Next.js development server |
-| `npm run build` | Production build |
-| `npm run start` | Start production server |
-| `npm run lint` | ESLint |
-| `npm run typecheck` | TypeScript validation |
+Python checks:
 
-For the backend, run `npm ci && npm run build && npm test` from `backend/`.
-
-Database policy smoke tests are in `supabase/tests/`. After applying the migrations to a local Supabase stack, run `supabase test db` from the repository root. These checks verify the expected schema and that key tables have Row Level Security enabled; they do not replace multi-user end-to-end tests against a staging project.
+```bash
+cd backend-python
+python -m compileall -q app
+pytest -q
+```
 
 ## Deployment
 
-Deploy the Next.js project from the repository root on Vercel. Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` in the Vercel project for every environment used. AI provider secrets are server-only and must be configured separately in the hosting platform.
+Deploy the Next.js application from the repository root on Vercel. Configure `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, and `NEXT_PUBLIC_VOYAGE_API_URL` for the relevant Vercel environments.
 
-If using the optional Express API, deploy the `backend/` directory as its own Render service using the settings above.
+Deploy the FastAPI service using the Docker blueprint in `backend-python/render.yaml`. Configure `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `GEMINI_API_KEY`, `GEMINI_MODELS` and `FRONTEND_URL` privately in Render. Set `VOYAGE_API_URL` in Vercel to the deployed API base URL after its health check and authenticated API tests pass. Never commit API keys.
+
+**Cutover gate:** do not route production traffic to FastAPI until frontend data access, auth/session behaviour, collaboration, support, wallet uploads/downloads, notifications, RLS and Gemini planning have passed authenticated staging tests. See `backend-python/README.md` for API details.
 
 ## Current external integrations
 
 Live flight inventory, hotel availability, booking, payment processing, live weather and production navigation require their own provider integrations. VOYAGE must label estimates and sample/demo content clearly and must not imply a booking or live availability has been confirmed when it has not.
-
-## Python backend migration
-
-A FastAPI service is being introduced in `backend-python/` as the target backend. It currently implements authenticated profile, saved-item and trip APIs plus the AI planning/discovery endpoint. The existing planner URL is retained as a Next.js proxy and forwards to `VOYAGE_API_URL` when configured.
-
-This branch is an incremental migration, not a production cutover. The legacy Express service and direct browser Supabase integrations remain in place until collaboration, support, travel-wallet, notifications, auth/session flows and all frontend data access have Python equivalents and pass authenticated end-to-end tests. Do not remove the legacy service or switch production before that gate is met. See `backend-python/README.md` for setup and deployment.
