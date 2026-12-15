@@ -382,7 +382,15 @@ async def plan(data: PlannerRequest, request: Request):
                         continue
                     return {"destinations":destinations,"model":model}
                 days = parsed.get("dailyItinerary")
-                if not isinstance(days,list) or len(days) != int(re.search(r"\d+", resolve_duration(data.prompt,data.duration)).group()) if re.search(r"\d+", resolve_duration(data.prompt,data.duration)) else False:
+                requested_days = re.search(r"\\d+", resolve_duration(data.prompt, data.duration))
+                if not isinstance(days, list) or not days:
+                    continue
+                if requested_days and len(days) != int(requested_days.group()):
+                    continue
+                required_fields = {"title", "destination", "overview", "duration", "estimatedBudget", "currency", "cities", "practicalNotes"}
+                if not required_fields.issubset(parsed):
+                    continue
+                if not isinstance(parsed.get("cities"), list) or not isinstance(parsed.get("practicalNotes"), list):
                     continue
                 return {"trip":parsed,"model":model}
             except HTTPException:
