@@ -1,14 +1,10 @@
 
 // FILE: src/app/plan/PlanPageContent.tsx
 
-"use client";
-
-import { useSearchParams } from "next/navigation";
 import PlanStudio from "./PlanStudio";
 
-export default function PlanPageContent() {
-  const searchParams = useSearchParams();
-  const prompt = searchParams.get("q") ?? "";
+type PlanPageContentProps = { prompt: string };
 
-  return <PlanStudio initialPrompt={prompt} />;
+export default function PlanPageContent({ prompt }: PlanPageContentProps) {
+  return <PlanStudio key={prompt} initialPrompt={prompt} />;
 }

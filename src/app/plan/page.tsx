@@ -2,7 +2,6 @@
 // FILE: src/app/plan/page.tsx
 
 import type { Metadata } from "next";
-import { Suspense } from "react";
 import AppShell from "@/components/layout/AppShell";
 import PlanPageContent from "./PlanPageContent";
 
@@ -11,28 +10,19 @@ export const metadata: Metadata = {
   description: "Plan thoughtful journeys with VOYAGE AI.",
 };
 
-function PlanLoading() {
-  return (
-    <div
-      style={{
-        minHeight: "60vh",
-        display: "grid",
-        placeItems: "center",
-        color: "var(--text-secondary)",
-        fontFamily: "var(--font-interface)",
-      }}
-    >
-      Preparing your journey...
-    </div>
-  );
-}
+export const instant = false;
 
-export default function PlanPage() {
+export default async function PlanPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ q?: string | string[] }>;
+}) {
+  const query = await searchParams;
+  const prompt = typeof query.q === "string" ? query.q : "";
+
   return (
     <AppShell>
-      <Suspense fallback={<PlanLoading />}>
-        <PlanPageContent />
-      </Suspense>
+      <PlanPageContent prompt={prompt} />
     </AppShell>
   );
 }

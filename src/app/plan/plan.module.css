@@ -770,3 +770,327 @@
 :global(:root[data-theme="dark"]) .heroCopy h3 em {
   color: #E4D6B9;
 }
+
+
+/* Save generated itinerary */
+.saveTripButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  margin: 5px 0 12px;
+  padding: 0 20px;
+  border: 1px solid var(--voyage-forest);
+  border-radius: 999px;
+  background: var(--voyage-forest);
+  color: #fffdfa;
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+  transition: background .2s ease, transform .2s ease;
+}
+
+.saveTripButton:hover:not(:disabled) {
+  background: #12443d;
+  transform: translateY(-1px);
+}
+
+.saveTripButton:disabled {
+  opacity: .65;
+  cursor: not-allowed;
+}
+
+
+/* Saved plan actions: prevent button and link collisions. */
+.savedActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.savedActions .saveTripButton {
+  margin: 0;
+  flex: 0 0 auto;
+}
+
+.savedActions .textLink {
+  display: inline-flex;
+  min-height: 42px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 15px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 999px;
+  text-decoration: none;
+  font-size: 11px;
+}
+
+.savedActions .textLink:hover {
+  background: var(--surface-secondary);
+}
+
+@media (max-width: 600px) {
+  .savedActions {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .savedActions .saveTripButton,
+  .savedActions .textLink {
+    width: 100%;
+    box-sizing: border-box;
+  }
+}
+
+/* Destination discovery and comparison */
+.destinationSection,
+.confirmationSection {
+  display: grid;
+  gap: 18px;
+  padding: 22px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 18px;
+  background: var(--surface-primary);
+}
+
+.destinationGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.destinationCard {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 0;
+  border: 1px solid var(--border-subtle);
+  border-radius: 15px;
+  background: var(--surface-primary);
+  color: var(--text-primary);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color .2s ease, transform .2s ease;
+}
+
+.destinationCard:hover {
+  transform: translateY(-2px);
+}
+
+.destinationCardSelected {
+  border: 2px solid var(--voyage-copper, #F45B16);
+}
+
+.destinationImage {
+  position: relative;
+  display: flex;
+  min-height: 155px;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 12px;
+  background-position: center;
+  background-size: cover;
+}
+
+.destinationNumber,
+.destinationSelectedLabel {
+  padding: 6px 9px;
+  border-radius: 30px;
+  background: rgba(9, 45, 41, .88);
+  color: white;
+  font-size: 10px;
+}
+
+.destinationCardBody {
+  display: grid;
+  gap: 9px;
+  padding: 15px;
+}
+
+.destinationCardBody > strong {
+  font-family: Georgia, serif;
+  font-size: 20px;
+}
+
+.destinationCardBody > small {
+  color: var(--text-secondary);
+  font-size: 11px;
+}
+
+.destinationCardBody > span {
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.destinationBudget {
+  display: grid;
+  gap: 3px;
+  font-size: 17px !important;
+  font-weight: 700;
+}
+
+.destinationBudget small {
+  color: var(--text-secondary);
+  font-size: 10px;
+  font-weight: 400;
+}
+
+.destinationReason {
+  color: var(--text-secondary);
+}
+
+.destinationTags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.destinationTags i {
+  padding: 5px 8px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 30px;
+  font-size: 10px;
+  font-style: normal;
+}
+
+.destinationMapPanel {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.destinationMapHeading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.destinationMapHeading h4 {
+  margin: 5px 0 0;
+  font-family: Georgia, serif;
+  font-size: 19px;
+}
+
+.destinationMapHeading > span,
+.mapAttributionNote {
+  color: var(--text-secondary);
+  font-size: 10px;
+}
+
+.destinationMap {
+  width: 100%;
+  height: 360px;
+  overflow: hidden;
+  border: 1px solid var(--border-subtle);
+  border-radius: 14px;
+  background: #e8e5dc;
+  z-index: 0;
+}
+
+.mapAttributionNote {
+  margin: 0;
+}
+
+.confirmationSection h3 {
+  margin: 0;
+  font-family: Georgia, serif;
+  font-size: 24px;
+}
+
+.confirmationSection > p {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.confirmationSummary {
+  display: grid;
+  gap: 9px;
+  padding: 16px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  background: var(--surface-secondary);
+}
+
+.confirmationSummary strong {
+  font-size: 16px;
+}
+
+.confirmationSummary span {
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+.confirmationCheck {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.confirmationCheck input {
+  margin-top: 2px;
+  accent-color: #092D29;
+}
+
+.confirmationButton {
+  min-height: 46px;
+  padding: 10px 18px;
+  border: 0;
+  border-radius: 30px;
+  background: #092D29;
+  color: #fff;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.confirmationButton:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+}
+
+.detailField input {
+  width: 100%;
+  min-width: 0;
+  min-height: 42px;
+  box-sizing: border-box;
+  padding: 0 11px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 9px;
+  background: var(--surface-primary);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 12px;
+}
+
+@media (max-width: 620px) {
+  .destinationSection,
+  .confirmationSection {
+    padding: 14px;
+  }
+
+  .destinationGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .destinationImage {
+    min-height: 175px;
+  }
+
+  .destinationMap {
+    height: 290px;
+  }
+
+  .destinationMapHeading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

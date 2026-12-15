@@ -5,8 +5,20 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import styles from "./plan.module.css";
+import { apiRequest } from "@/lib/api";
+import type { Map as LeafletMap } from "leaflet";
 
 type PlanStudioProps = { initialPrompt: string };
+
+type TripActivity = {
+  period: "morning" | "afternoon" | "evening" | "flexible";
+  time: string;
+  title: string;
+  description: string;
+  duration: string;
+  estimatedCost: string;
+  localTip: string;
+};
 
 type Trip = {
   title: string;
@@ -25,7 +37,7 @@ type Trip = {
     day: string;
     location: string;
     title: string;
-    activities: string[];
+    activities: (string | TripActivity)[];
     transport: string;
     stay: string;
   }[];
@@ -33,6 +45,35 @@ type Trip = {
 };
 
 type ChatMessage = { role: "user" | "assistant"; content: string };
+
+type Destination = {
+  name: string;
+  country: string;
+  tagline: string;
+  description: string;
+  whyItFits: string;
+  estimatedBudget: string;
+  currency: string;
+  bestFor: string[];
+  highlights: string[];
+  latitude: number;
+  longitude: number;
+};
+
+const destinationImages = [
+  "https://images.unsplash.com/photo-1516483638261-f4dbaf036963?auto=format&fit=crop&w=1000&q=85",
+  "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1000&q=85",
+  "https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=1000&q=85",
+  "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1000&q=85",
+  "https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=1000&q=85",
+];
+
+const currencyOptions = [
+  { code: "INR", label: "INR · Indian Rupee" },
+  { code: "USD", label: "USD · US Dollar" },
+  { code: "EUR", label: "EUR · Euro" },
+  { code: "GBP", label: "GBP · British Pound" },
+];
 
 const cityImages: Record<string, string> = {
   kyoto: "https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=1000&q=85",
@@ -59,11 +100,21 @@ const quickTools = [
 
 export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
   const [prompt, setPrompt] = useState(initialPrompt);
-  const [message, setMessage] = useState("");
+  const [message, setMessage] = useState(initialPrompt);
   const [travellers, setTravellers] = useState("To confirm");
   const [budget, setBudget] = useState("To confirm");
   const [duration, setDuration] = useState("7 days");
+  const [currency, setCurrency] = useState("INR");
+  const [startDate, setStartDate] = useState("");
+  const [endDate, setEndDate] = useState("");
+  const [ageGroups, setAgeGroups] = useState("");
+  const [destinations, setDestinations] = useState<Destination[]>([]);
+  const [selectedDestination, setSelectedDestination] = useState<number | null>(null);
+  const [confirmed, setConfirmed] = useState(false);
   const [trip, setTrip] = useState<Trip | null>(null);
+  const [savingTrip, setSavingTrip] = useState(false);
+  const [tripSaved, setTripSaved] = useState(false);
+  const [saveMessage, setSaveMessage] = useState("");
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -71,8 +122,11 @@ export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
   const [activeTool, setActiveTool] = useState("Itinerary");
   const [expandedDay, setExpandedDay] = useState<number | null>(0);
   const [copied, setCopied] = useState(false);
-  const autoStarted = useRef(false);
   const promptInputRef = useRef<HTMLInputElement>(null);
+  const mapElementRef = useRef<HTMLDivElement>(null);
+  const mapRef = useRef<LeafletMap | null>(null);
+  const leafletRef = useRef<typeof import("leaflet") | null>(null);
+  const markerLayerRef = useRef<import("leaflet").LayerGroup | null>(null);
 
   async function sendPrompt(text: string, conversation: ChatMessage[] = messages) {
     const cleanText = text.trim();
@@ -91,11 +145,15 @@ export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
+          mode: "itinerary",
           prompt: cleanText,
           messages: conversation,
           duration,
           travellers,
-          budget,
+          budget: `${budget} ${currency}`,
+          startDate,
+          endDate,
+          ageGroups,
         }),
       });
       const data = await response.json();
@@ -116,19 +174,200 @@ export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
     }
   }
 
-  useEffect(() => {
-    if (initialPrompt.trim() && !autoStarted.current) {
-      autoStarted.current = true;
-      void sendPrompt(initialPrompt, []);
+  async function discoverDestinations(text: string) {
+    const cleanText = text.trim();
+    if (!cleanText || loading) return;
+
+    setPrompt(cleanText);
+    setMessage("");
+    setError("");
+    setTrip(null);
+    setDestinations([]);
+    setSelectedDestination(null);
+    setConfirmed(false);
+    setTripSaved(false);
+    setLoading(true);
+
+    try {
+      const response = await fetch("/api/plan", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          mode: "discover",
+          prompt: cleanText,
+          duration,
+          travellers,
+          budget,
+          currency,
+          startDate,
+          endDate,
+          ageGroups,
+          messages,
+        }),
+      });
+
+      const data = await response.json();
+      if (!response.ok) {
+        throw new Error(data.error || "Unable to discover destinations.");
+      }
+
+      if (!Array.isArray(data.destinations) || data.destinations.length < 3) {
+        throw new Error("VOYAGE could not find enough valid destination options. Please try again.");
+      }
+
+      setDestinations(data.destinations as Destination[]);
+      setMessages((previous) => [
+        ...previous,
+        { role: "user", content: cleanText },
+        { role: "assistant", content: `I found ${data.destinations.length} destinations to compare. Choose the one that interests you most.` },
+      ]);
+    } catch (err) {
+      setMessage(cleanText);
+      setError(err instanceof Error ? err.message : "Unable to discover destinations.");
+    } finally {
+      setLoading(false);
     }
-    // The URL prompt is intentionally handled once when the planner opens.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [initialPrompt]);
+  }
+
+  function generateConfirmedItinerary() {
+    const selected = selectedDestination === null ? null : destinations[selectedDestination];
+    if (!selected || !confirmed || loading) return;
+
+    const details = [
+      `Plan a ${duration} trip to ${selected.name}, ${selected.country}.`,
+      `Travel dates: ${startDate || "Flexible"} to ${endDate || "Flexible"}.`,
+      `Travellers: ${travellers}.`,
+      `Age groups: ${ageGroups || "Not specified"}.`,
+      `Total budget: ${budget} ${currency}.`,
+      `Destination selected by the traveller after reviewing VOYAGE recommendations.`,
+      `Destination preferences: ${selected.whyItFits}`,
+      `Original request: ${prompt}`,
+    ].join("\\n");
+
+    void sendPrompt(details, messages);
+  }
+
+  async function handleSaveTrip() {
+    if (!trip || savingTrip || tripSaved) return;
+
+    setSavingTrip(true);
+    setSaveMessage("");
+
+    try {
+      const travellerCount = Number.parseInt(travellers, 10);
+
+      await apiRequest("/api/v1/trips", {
+        method: "POST",
+        body: JSON.stringify({
+          title: trip.title,
+          destination: trip.destination,
+          duration: trip.duration || duration,
+          travellers: Number.isFinite(travellerCount)
+            ? Math.min(50, Math.max(1, travellerCount))
+            : 1,
+          budget: budget !== "To confirm" ? budget : trip.estimatedBudget,
+          currency: trip.currency || "INR",
+          status: "planned",
+          itinerary: trip,
+        }),
+      });
+
+      setTripSaved(true);
+      setSaveMessage("Your trip has been saved successfully.");
+    } catch (err) {
+      setSaveMessage(
+        err instanceof Error ? err.message : "Unable to save your trip."
+      );
+    } finally {
+      setSavingTrip(false);
+    }
+  }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    void sendPrompt(message);
+    void discoverDestinations(message);
   }
+
+  useEffect(() => {
+    if (!destinations.length || !mapElementRef.current) return;
+
+    let disposed = false;
+
+    async function initialiseDestinationMap() {
+      const L = await import("leaflet");
+      if (disposed || !mapElementRef.current) return;
+
+      leafletRef.current = L;
+
+      if (!mapRef.current) {
+        const map = L.map(mapElementRef.current, {
+          center: [destinations[0].latitude, destinations[0].longitude],
+          zoom: 3,
+          minZoom: 2,
+          maxZoom: 12,
+          scrollWheelZoom: true,
+        });
+
+        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+          maxZoom: 19,
+          attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap contributors</a>',
+        }).addTo(map);
+
+        markerLayerRef.current = L.layerGroup().addTo(map);
+        mapRef.current = map;
+      }
+
+      const map = mapRef.current;
+      const markers = markerLayerRef.current;
+      if (!map || !markers) return;
+
+      markers.clearLayers();
+      const bounds = L.latLngBounds([]);
+
+      destinations.forEach((destination, index) => {
+        const point: [number, number] = [destination.latitude, destination.longitude];
+        bounds.extend(point);
+
+        const marker = L.circleMarker(point, {
+          radius: selectedDestination === index ? 11 : 8,
+          color: "#F4EFE6",
+          weight: 3,
+          fillColor: selectedDestination === index ? "#F45B16" : "#092D29",
+          fillOpacity: 1,
+        }).addTo(markers);
+
+        marker.bindPopup(
+          `<strong>${destination.name}</strong><br/>${destination.country}<br/>${destination.estimatedBudget} ${destination.currency}`
+        );
+
+        marker.on("click", () => setSelectedDestination(index));
+      });
+
+      if (bounds.isValid()) {
+        map.fitBounds(bounds, { padding: [35, 35], maxZoom: 5 });
+      }
+
+      window.setTimeout(() => map.invalidateSize(), 120);
+    }
+
+    void initialiseDestinationMap().catch((err) => {
+      console.error("Unable to initialise destination map:", err);
+      setError("The destination map could not load. You can still select a destination from the cards.");
+    });
+
+    return () => {
+      disposed = true;
+    };
+  }, [destinations, selectedDestination]);
+
+  useEffect(() => {
+    return () => {
+      mapRef.current?.remove();
+      mapRef.current = null;
+      markerLayerRef.current = null;
+      leafletRef.current = null;
+    };
+  }, []);
 
   function scrollToSection(target: string) {
     document.getElementById(target)?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -156,9 +395,17 @@ export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
     setTravellers("To confirm");
     setBudget("To confirm");
     setDuration("7 days");
+    setCurrency("INR");
+    setStartDate("");
+    setEndDate("");
+    setAgeGroups("");
+    setDestinations([]);
+    setSelectedDestination(null);
+    setConfirmed(false);
+    setTripSaved(false);
     setExpandedDay(0);
     setActiveNavigation("Create Trip");
-    autoStarted.current = true;
+
     window.setTimeout(() => promptInputRef.current?.focus(), 60);
   }
 
@@ -169,7 +416,14 @@ export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
       trip.destination,
       trip.duration,
       trip.estimatedBudget,
-      ...trip.dailyItinerary.map((day) => `${day.day} · ${day.location}\n${day.title}\n${day.activities.join("\n")}`),
+      ...trip.dailyItinerary.map((day) => {
+        const activities = day.activities.map((activity) =>
+          typeof activity === "string"
+            ? activity
+            : `${activity.time} · ${activity.title}\n${activity.description}\nDuration: ${activity.duration}\nEstimated cost: ${activity.estimatedCost}\nLocal tip: ${activity.localTip}`
+        );
+        return `${day.day} · ${day.location}\n${day.title}\n${activities.join("\n\n")}`;
+      }),
     ].join("\n\n");
     try {
       await navigator.clipboard.writeText(text);
@@ -221,7 +475,7 @@ export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
             <div className={styles.heroCopy}>
               <span>YOUR PERSONAL TRAVEL COMPANION</span>
               <h3>Turn an idea<br /><em>into a journey.</em></h3>
-              <p>Tell VOYAGE what matters to you. We’ll shape a thoughtful starting itinerary.</p>
+              <p>Tell VOYAGE what matters to you. Compare destinations before choosing your journey.</p>
             </div>
             <form className={styles.heroPrompt} onSubmit={handleSubmit}>
               <span className={styles.promptSpark}>✧</span>
@@ -233,9 +487,70 @@ export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
                 aria-label="Describe the trip you want to plan"
                 disabled={loading}
               />
-              <button type="submit" disabled={!message.trim() || loading} aria-label="Generate trip plan">{loading ? "…" : "→"}</button>
+              <button type="submit" disabled={!message.trim() || loading} aria-label="Discover destinations">{loading ? "…" : "→"}</button>
             </form>
           </section>
+
+          {destinations.length > 0 && (
+            <section className={styles.destinationSection} id="plan-destinations">
+              <div className={styles.sectionHeaderCompact}>
+                <div>
+                  <span className={styles.sectionEyebrow}>DISCOVER YOUR OPTIONS</span>
+                  <h3>Where would you like to go?</h3>
+                  <p>Compare the destinations, then select one to continue.</p>
+                </div>
+                <span className={styles.helperText}>{destinations.length} destinations found</span>
+              </div>
+
+              <div className={styles.destinationGrid}>
+                {destinations.map((destination, index) => (
+                  <button
+                    type="button"
+                    key={`${destination.name}-${destination.country}`}
+                    className={`${styles.destinationCard} ${selectedDestination === index ? styles.destinationCardSelected : ""}`}
+                    onClick={() => {
+                      setSelectedDestination(index);
+                      setConfirmed(false);
+                    }}
+                    aria-pressed={selectedDestination === index}
+                  >
+                    <span
+                      className={styles.destinationImage}
+                      style={{ backgroundImage: `url("${destinationImages[index % destinationImages.length]}")` }}
+                    >
+                      <span className={styles.destinationNumber}>{String(index + 1).padStart(2, "0")}</span>
+                      {selectedDestination === index && <span className={styles.destinationSelectedLabel}>Selected</span>}
+                    </span>
+                    <span className={styles.destinationCardBody}>
+                      <strong>{destination.name}</strong>
+                      <small>{destination.country} · {destination.tagline}</small>
+                      <span>{destination.description}</span>
+                      <span className={styles.destinationBudget}>
+                        {destination.estimatedBudget} {destination.currency}
+                        <small>Estimated trip budget</small>
+                      </span>
+                      <span className={styles.destinationReason}>{destination.whyItFits}</span>
+                      <span className={styles.destinationTags}>
+                        {destination.bestFor.slice(0, 3).map((item) => <i key={item}>{item}</i>)}
+                      </span>
+                    </span>
+                  </button>
+                ))}
+              </div>
+
+              <div className={styles.destinationMapPanel}>
+                <div className={styles.destinationMapHeading}>
+                  <div>
+                    <span className={styles.sectionEyebrow}>EXPLORE THE MAP</span>
+                    <h4>Compare locations</h4>
+                  </div>
+                  <span>Choose a pin or a destination card</span>
+                </div>
+                <div ref={mapElementRef} className={styles.destinationMap} aria-label="Map showing recommended destinations" />
+                <p className={styles.mapAttributionNote}>Map data © OpenStreetMap contributors. Pin locations are approximate.</p>
+              </div>
+            </section>
+          )}
 
           <nav className={styles.quickTools} aria-label="Trip planning tools">
             {quickTools.map((tool) => (
@@ -284,7 +599,7 @@ export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
           <section className={styles.tripDetails} id="plan-budget">
             <div className={styles.sectionHeaderCompact}>
               <div><span className={styles.sectionEyebrow}>MAKE IT YOURS</span><h3>Trip details</h3></div>
-              <span className={styles.helperText}>Changes apply to your next AI refinement.</span>
+              <span className={styles.helperText}>Complete these details before confirming your trip.</span>
             </div>
             <div className={styles.detailsGrid}>
               <label className={styles.detailField}>
@@ -300,13 +615,67 @@ export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
                 </select>
               </label>
               <label className={styles.detailField}>
-                <span>Budget range</span>
-                <select value={budget} onChange={(event) => setBudget(event.target.value)}>
-                  <option>To confirm</option><option>Under ₹50,000</option><option>₹50,000 – ₹1 lakh</option><option>₹1 lakh – ₹2 lakh</option><option>₹2 lakh – ₹5 lakh</option><option>₹5 lakh+</option>
+                <span>Budget amount</span>
+                <input
+                  type="text"
+                  value={budget === "To confirm" ? "" : budget}
+                  onChange={(event) => setBudget(event.target.value || "To confirm")}
+                  placeholder="e.g. 200000"
+                />
+              </label>
+              <label className={styles.detailField}>
+                <span>Currency</span>
+                <select value={currency} onChange={(event) => setCurrency(event.target.value)}>
+                  {currencyOptions.map((option) => <option key={option.code} value={option.code}>{option.label}</option>)}
                 </select>
+              </label>
+              <label className={styles.detailField}>
+                <span>Departure date</span>
+                <input type="date" value={startDate} onChange={(event) => { setStartDate(event.target.value); setConfirmed(false); }} />
+              </label>
+              <label className={styles.detailField}>
+                <span>Return date</span>
+                <input type="date" min={startDate || undefined} value={endDate} onChange={(event) => { setEndDate(event.target.value); setConfirmed(false); }} />
+              </label>
+              <label className={styles.detailField}>
+                <span>Age groups</span>
+                <input
+                  type="text"
+                  value={ageGroups}
+                  onChange={(event) => { setAgeGroups(event.target.value); setConfirmed(false); }}
+                  placeholder="e.g. Adults 25–40, children 8–12"
+                />
               </label>
             </div>
           </section>
+
+          {selectedDestination !== null && destinations[selectedDestination] && (
+            <section className={styles.confirmationSection} id="plan-confirmation">
+              <span className={styles.sectionEyebrow}>REVIEW BEFORE WE PLAN</span>
+              <h3>Confirm your journey details</h3>
+              <p>VOYAGE will only create your itinerary after you approve this summary.</p>
+              <div className={styles.confirmationSummary}>
+                <strong>{destinations[selectedDestination].name}, {destinations[selectedDestination].country}</strong>
+                <span>{duration} · {travellers}</span>
+                <span>{startDate || "Dates flexible"}{endDate ? ` to ${endDate}` : ""}</span>
+                <span>Age groups: {ageGroups || "Not specified"}</span>
+                <span>Budget: {budget} {currency}</span>
+                <span>Estimated destination budget: {destinations[selectedDestination].estimatedBudget} {destinations[selectedDestination].currency}</span>
+              </div>
+              <label className={styles.confirmationCheck}>
+                <input type="checkbox" checked={confirmed} onChange={(event) => setConfirmed(event.target.checked)} />
+                <span>I have reviewed and approve this destination and trip information.</span>
+              </label>
+              <button
+                type="button"
+                className={styles.confirmationButton}
+                disabled={!confirmed || loading}
+                onClick={generateConfirmedItinerary}
+              >
+                {loading ? "Creating your itinerary…" : "Confirm & create my itinerary"}
+              </button>
+            </section>
+          )}
 
           <section className={styles.itinerarySection} id="plan-itinerary">
             <div className={styles.sectionHeaderCompact}>
@@ -325,7 +694,7 @@ export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
               <div className={styles.errorCard} role="alert">
                 <strong>We couldn’t complete your plan.</strong>
                 <p>{error}</p>
-                <button type="button" onClick={() => void sendPrompt(prompt)}>Try again</button>
+                <button type="button" onClick={() => void discoverDestinations(prompt)}>Try destination search again</button>
               </div>
             )}
 
@@ -355,8 +724,57 @@ export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
                       </button>
                       {expandedDay === index && (
                         <div className={styles.dayDetails}>
-                          <ul>{day.activities.map((activity, activityIndex) => <li key={activityIndex}>{activity}</li>)}</ul>
-                          <div className={styles.dayLogistics}><span><b>Getting around</b>{day.transport}</span><span><b>Stay</b>{day.stay}</span></div>
+                          <div className={styles.experienceTimeline}>
+                            {(["morning", "afternoon", "evening", "flexible"] as const).map((period) => {
+                              const activities = day.activities.filter(
+                                (activity) =>
+                                  typeof activity === "string" ||
+                                  activity.period === period
+                              );
+
+                              if (!activities.length) return null;
+
+                              return (
+                                <section className={styles.experiencePeriod} key={period}>
+                                  <div className={styles.periodHeading}>
+                                    <span className={styles.periodDot} />
+                                    <h4>{period === "flexible" ? "Flexible time" : period}</h4>
+                                  </div>
+                                  <div className={styles.experienceCards}>
+                                    {activities.map((activity, activityIndex) => (
+                                      <article className={styles.experienceCard} key={`${period}-${activityIndex}`}>
+                                        {typeof activity === "string" ? (
+                                          <p>{activity}</p>
+                                        ) : (
+                                          <>
+                                            <div className={styles.experienceMeta}>
+                                              <span>{activity.time}</span>
+                                              <span>{activity.duration}</span>
+                                            </div>
+                                            <h5>{activity.title}</h5>
+                                            <p>{activity.description}</p>
+                                            <div className={styles.experienceFooter}>
+                                              <span>Estimated cost · {activity.estimatedCost}</span>
+                                            </div>
+                                            {activity.localTip && activity.localTip !== "No special tip" && (
+                                              <div className={styles.localTip}>
+                                                <strong>Local tip</strong>
+                                                <span>{activity.localTip}</span>
+                                              </div>
+                                            )}
+                                          </>
+                                        )}
+                                      </article>
+                                    ))}
+                                  </div>
+                                </section>
+                              );
+                            })}
+                          </div>
+                          <div className={styles.dayLogistics}>
+                            <span><b>Getting around</b>{day.transport}</span>
+                            <span><b>Stay</b>{day.stay}</span>
+                          </div>
                         </div>
                       )}
                     </article>
@@ -367,7 +785,7 @@ export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
 
             {!loading && !trip && !error && (
               <div className={styles.emptyItinerary}>
-                <span>▤</span><strong>Your itinerary will appear here.</strong><p>Start with the prompt above to build a day-by-day plan.</p>
+                <span>▤</span><strong>Your itinerary will appear here.</strong><p>Discover destinations, choose your favourite and confirm your trip details to create an itinerary.</p>
               </div>
             )}
           </section>
@@ -388,8 +806,27 @@ export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
           <section className={styles.savedSection} id="plan-saved">
             <span className={styles.sectionEyebrow}>YOUR COLLECTION</span>
             <h3>Saved plans</h3>
-            <p>Plans you choose to save will be collected here. You can refine any itinerary before adding it to Trips.</p>
-            <Link href="/trips" className={styles.textLink}>Go to My Trips ↗</Link>
+            <p>
+              {trip
+                ? "Save this itinerary to your personal Trips collection."
+                : "Discover destinations and confirm your trip before generating an itinerary."}
+            </p>
+            <div className={styles.savedActions}>
+              {trip && (
+                <button
+                  type="button"
+                  className={styles.saveTripButton}
+                  onClick={handleSaveTrip}
+                  disabled={savingTrip || tripSaved}
+                >
+                  {savingTrip ? "Saving your trip…" : tripSaved ? "✓ Trip saved" : "Save Trip"}
+                </button>
+              )}
+              <Link href="/trips" className={styles.textLink}>
+                Go to My Trips <span aria-hidden="true">↗</span>
+              </Link>
+            </div>
+            {saveMessage && <p role="status" aria-live="polite">{saveMessage}</p>}
           </section>
 
           {messages.length > 0 && (
@@ -428,8 +865,8 @@ export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
 
           <section className={styles.budgetCard}>
             <span className={styles.sectionEyebrow}>ESTIMATED BUDGET</span>
-            <strong>{trip?.estimatedBudget || budget}</strong>
-            <p>{trip ? "Estimate returned for this itinerary. Confirm current prices before booking." : "Choose a budget range to guide your plan."}</p>
+            <strong>{trip ? `${trip.estimatedBudget} ${trip.currency || currency}` : `${budget} ${currency}`}</strong>
+            <p>{trip ? "Estimate returned for this itinerary. Confirm current prices before booking." : "Enter your budget amount and select its currency. Destination budgets are estimates, not live quotes."}</p>
           </section>
 
           <section className={styles.summaryActions}>

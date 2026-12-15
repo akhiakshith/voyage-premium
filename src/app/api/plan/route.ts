@@ -21,7 +21,15 @@ type Trip = {
     day: string;
     location: string;
     title: string;
-    activities: string[];
+    activities: {
+      period: "morning" | "afternoon" | "evening" | "flexible";
+      time: string;
+      title: string;
+      description: string;
+      duration: string;
+      estimatedCost: string;
+      localTip: string;
+    }[];
     transport: string;
     stay: string;
   }[];
@@ -111,7 +119,33 @@ const tripSchema = {
           day: { type: "string" },
           location: { type: "string" },
           title: { type: "string" },
-          activities: { type: "array", items: { type: "string" } },
+          activities: {
+            type: "array",
+            items: {
+              type: "object",
+              properties: {
+                period: {
+                  type: "string",
+                  enum: ["morning", "afternoon", "evening", "flexible"],
+                },
+                time: { type: "string" },
+                title: { type: "string" },
+                description: { type: "string" },
+                duration: { type: "string" },
+                estimatedCost: { type: "string" },
+                localTip: { type: "string" },
+              },
+              required: [
+                "period",
+                "time",
+                "title",
+                "description",
+                "duration",
+                "estimatedCost",
+                "localTip",
+              ],
+            },
+          },
           transport: { type: "string" },
           stay: { type: "string" },
         },
@@ -131,6 +165,51 @@ const tripSchema = {
     "dailyItinerary",
     "practicalNotes",
   ],
+};
+
+const destinationSchema = {
+  type: "object",
+  properties: {
+    destinations: {
+      type: "array",
+      items: {
+        type: "object",
+        properties: {
+          name: { type: "string" },
+          country: { type: "string" },
+          tagline: { type: "string" },
+          description: { type: "string" },
+          whyItFits: { type: "string" },
+          estimatedBudget: { type: "string" },
+          currency: { type: "string" },
+          bestFor: { type: "array", items: { type: "string" } },
+          highlights: { type: "array", items: { type: "string" } },
+          latitude: { type: "number" },
+          longitude: { type: "number" },
+        },
+        required: [
+          "name", "country", "tagline", "description", "whyItFits",
+          "estimatedBudget", "currency", "bestFor", "highlights",
+          "latitude", "longitude",
+        ],
+      },
+    },
+  },
+  required: ["destinations"],
+};
+
+type Destination = {
+  name: string;
+  country: string;
+  tagline: string;
+  description: string;
+  whyItFits: string;
+  estimatedBudget: string;
+  currency: string;
+  bestFor: string[];
+  highlights: string[];
+  latitude: number;
+  longitude: number;
 };
 
 function asRecord(value: unknown): Record<string, unknown> | null {
@@ -177,11 +256,50 @@ function isTrip(value: unknown): value is Trip {
     return (
       !!day &&
       ["day", "location", "title", "transport", "stay"].every((key) => isString(day[key])) &&
-      isStringArray(day.activities)
+      Array.isArray(day.activities) &&
+      day.activities.every((activity) => {
+        const item = asRecord(activity);
+        return (
+          !!item &&
+          ["morning", "afternoon", "evening", "flexible"].includes(String(item.period)) &&
+          ["time", "title", "description", "duration", "estimatedCost", "localTip"]
+            .every((key) => isString(item[key]))
+        );
+      })
     );
   });
 
   return citiesValid && daysValid;
+}
+
+function isDestinationList(value: unknown): value is Destination[] {
+  if (!Array.isArray(value) || value.length < 3 || value.length > 5) {
+    return false;
+  }
+
+  return value.every((item) => {
+    const destination = asRecord(item);
+    if (!destination) return false;
+
+    const textFields = [
+      "name", "country", "tagline", "description", "whyItFits",
+      "estimatedBudget", "currency",
+    ];
+
+    return (
+      textFields.every((key) => isString(destination[key]) && destination[key].trim().length > 0) &&
+      isStringArray(destination.bestFor) &&
+      isStringArray(destination.highlights) &&
+      typeof destination.latitude === "number" &&
+      Number.isFinite(destination.latitude) &&
+      destination.latitude >= -90 &&
+      destination.latitude <= 90 &&
+      typeof destination.longitude === "number" &&
+      Number.isFinite(destination.longitude) &&
+      destination.longitude >= -180 &&
+      destination.longitude <= 180
+    );
+  });
 }
 
 function extractOutputText(data: GeminiResponse): string {
@@ -253,23 +371,101 @@ function buildPrompt(args: {
   conversation: string;
 }) {
   return `
-You are VOYAGE, a thoughtful, premium travel-planning assistant.
+You are VOYAGE, an expert travel designer and immersive local travel guide.
 
-Create and update practical travel itineraries based on the traveller's request.
+Create a premium, practical itinerary that makes travellers understand
+exactly what they will see, experience, eat, explore and do.
 
-IMPORTANT RULES:
-- Follow the latest traveller request.
-- Use the conversation history to understand follow-up requests.
-- If the traveller asks to make changes, return the complete updated itinerary.
-- Never assume a destination if the traveller has not provided one. Ask for clarification in the overview and create a useful starting response.
-- Respect the selected duration, number of travellers and budget.
-- Provide realistic travel suggestions.
-- Do not invent confirmed flight prices, hotel availability, bookings or live schedules.
-- Treat budget figures as estimates, not confirmed quotes.
-- Use the currency appropriate to the destination or the currency requested by the traveller.
-- Keep the itinerary useful, clear and day-by-day.
-- Keep the number of itinerary days consistent with the requested duration.
-- Do not include markdown or code fences. Return only JSON matching the supplied schema.
+The itinerary must feel like a knowledgeable human travel expert planned it,
+not a generic list of tourist attractions.
+
+TRIP PLANNING RULES:
+- Follow the latest traveller request and conversation history.
+- Respect duration, traveller count and budget.
+- Create exactly the requested number of itinerary days.
+- Group nearby attractions to avoid unnecessary travel.
+- Plan realistic mornings, afternoons and evenings.
+- Include meal breaks, rest and flexible time.
+- Never schedule impossible journeys or excessive activities.
+- Explain unfamiliar local experiences in simple English.
+- Include famous attractions and worthwhile local experiences.
+- Do not invent confirmed bookings, live prices or availability.
+- Treat all costs as estimates, not confirmed quotations.
+- Never invent opening hours or transport schedules.
+- Use the requested or appropriate currency.
+- Return only valid JSON matching the supplied schema.
+- Do not use Markdown or code fences.
+
+DESTINATION EXPERIENCE:
+- Write an engaging destination overview.
+- Explain what makes the destination special.
+- Describe the atmosphere and character of each city.
+- Include landmarks, culture, local food, markets and evening experiences.
+- Include lesser-known experiences where appropriate.
+
+CITY DETAILS:
+- Explain what travellers can experience in each city.
+- Describe its character and important highlights.
+- Explain why it belongs in the journey.
+
+DAY-BY-DAY EXPERIENCE:
+- Give every day a descriptive, engaging title.
+- Identify the city or area being explored.
+- Organise activities in a sensible sequence.
+- Include morning, afternoon and evening experiences where appropriate.
+- Include suggested time ranges and approximate activity durations.
+- Explain what travellers will actually see or experience.
+- Include local food and meal suggestions.
+- Include breaks and flexible time.
+
+ACTIVITY WRITING:
+Return activities as structured objects, never plain strings.
+
+Every activity must contain:
+- period: morning, afternoon, evening or flexible.
+- time: a realistic suggested time range.
+- title: a concise, engaging experience name.
+- description: explain what travellers will see, do and experience,
+  and why the activity is worth including.
+- duration: approximate time needed.
+- estimatedCost: a realistic estimate with currency, or "Not available".
+- localTip: one useful practical tip, or "No special tip".
+
+Organise activities chronologically.
+Include morning, afternoon and evening experiences when appropriate.
+Allow enough time for meals, transfers and rest.
+Do not invent confirmed prices, opening hours or bookings.
+Do not simply list attraction names.
+
+TRANSPORT:
+- Explain how to travel between attractions.
+- Mention suitable transport options.
+- Include approximate travel duration where reasonably known.
+- Identify long-distance transfers between cities.
+- Avoid unrealistic route sequences.
+
+ACCOMMODATION:
+- Suggest suitable neighbourhoods or areas to stay.
+- Explain why each area is convenient.
+- Never claim a hotel is booked or available.
+
+BUDGET:
+- Respect the traveller's budget.
+- Provide realistic estimates.
+- Distinguish estimates from confirmed prices.
+- Do not pretend estimates are live quotations.
+
+PRACTICAL NOTES:
+Include useful information about local transport, weather, clothing,
+customs, etiquette, connectivity, safety, reservations and travel tips.
+
+WRITING QUALITY:
+- Use clear, simple English.
+- Avoid vague phrases such as "explore the city".
+- Avoid repetitive attractions and descriptions.
+- Make every day feel different and memorable.
+- Keep the itinerary detailed but easy to scan.
+- Do not fabricate specific facts or costs.
 
 CURRENT TRIP DETAILS:
 Duration: ${args.duration}
@@ -281,6 +477,58 @@ ${args.conversation || "This is the beginning of the conversation."}
 
 LATEST TRAVELLER REQUEST:
 ${args.prompt}
+`;
+}
+function buildDiscoveryPrompt(args: {
+  prompt: string;
+  duration: string;
+  travellers: string;
+  budget: string;
+  currency: string;
+  startDate: string;
+  endDate: string;
+  ageGroups: string;
+  conversation: string;
+}) {
+  return `
+You are VOYAGE, a knowledgeable travel discovery expert.
+
+Recommend 3 to 5 genuinely suitable destination options for the traveller.
+These are recommendations for the traveller to compare, not confirmed bookings.
+
+TRAVELLER DETAILS
+Latest request: ${args.prompt}
+Duration: ${args.duration}
+Number of travellers: ${args.travellers}
+Total budget: ${args.budget} ${args.currency}
+Travel dates: ${args.startDate} to ${args.endDate}
+Age groups: ${args.ageGroups}
+
+PREVIOUS CONVERSATION
+${args.conversation || "This is the beginning of the conversation."}
+
+DISCOVERY RULES
+- Follow the latest request and relevant conversation history.
+- Recommend 3 to 5 distinct destinations.
+- Respect the stated total budget, duration, traveller count, dates and age groups.
+- If a detail is "To confirm", do not invent it.
+- Prefer realistic destinations that fit the budget, including transport and accommodation considerations.
+- Offer variety where appropriate, but do not recommend places that clearly fail the traveller's requirements.
+- Explain what makes each destination distinctive.
+- Describe the actual experiences, atmosphere, local culture, food and worthwhile activities.
+- Make "whyItFits" specific to this traveller's request and constraints.
+- estimatedBudget must be a clearly labelled approximate total trip estimate for all travellers, in the requested currency. Do not present it as a live quotation.
+- Use the requested currency code in currency.
+- Provide approximate geographic coordinates for the destination, suitable for displaying it on a map. Coordinates must be within valid latitude and longitude ranges.
+- Do not invent live prices, opening hours, bookings or availability.
+- Do not include destinations that are unsafe or impractical for the stated trip without clearly explaining the concern.
+- Write in clear, useful English.
+- Return only valid JSON matching the supplied schema. No Markdown or code fences.
+
+Each destination must contain:
+name, country, tagline, description, whyItFits, estimatedBudget, currency,
+bestFor (array of short labels), highlights (array of specific experiences),
+latitude (number), longitude (number).
 `;
 }
 
@@ -337,43 +585,96 @@ export async function POST(request: Request) {
       .map((message) => `${message.role === "user" ? "TRAVELLER" : "VOYAGE AI"}: ${message.content}`)
       .join("\n\n");
 
-    const planningPrompt = buildPrompt({
-      prompt,
-      duration: trimmedField(input.duration),
-      travellers: trimmedField(input.travellers),
-      budget: trimmedField(input.budget),
-      conversation,
-    });
+    const mode = input.mode === "discover" ? "discover" : "itinerary";
+
+    const duration = trimmedField(input.duration);
+    const travellers = trimmedField(input.travellers);
+    const budget = trimmedField(input.budget);
+    const currency = trimmedField(input.currency);
+    const startDate = trimmedField(input.startDate);
+    const endDate = trimmedField(input.endDate);
+    const ageGroups = trimmedField(input.ageGroups);
+
+    const planningPrompt = mode === "discover"
+      ? buildDiscoveryPrompt({
+          prompt,
+          duration,
+          travellers,
+          budget,
+          currency,
+          startDate,
+          endDate,
+          ageGroups,
+          conversation,
+        })
+      : buildPrompt({
+          prompt,
+          duration,
+          travellers,
+          budget: `${budget} ${currency}`,
+          conversation,
+        });
+
+    const responseSchema = mode === "discover" ? destinationSchema : tripSchema;
 
     for (const model of PLANNER_MODELS) {
-      let response: Response;
+      let response: Response | null = null;
 
-      try {
-        response = await fetch(GEMINI_URL, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "x-goog-api-key": apiKey,
-          },
-          body: JSON.stringify({
-            model,
-            input: planningPrompt,
-            store: false,
-            response_format: {
-              type: "text",
-              mime_type: "application/json",
-              schema: tripSchema,
+      for (let attempt = 1; attempt <= 2; attempt++) {
+        try {
+          response = await fetch(GEMINI_URL, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "x-goog-api-key": apiKey,
             },
-          }),
-          signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
-        });
-      } catch (error) {
-        // Timeouts and network failures both fall through to the next model.
-        if (error instanceof Error && error.name === "TimeoutError") {
-          console.warn(`Gemini model ${model} timed out.`);
-        } else {
-          console.error(`Gemini model ${model} could not be reached.`, error);
+            body: JSON.stringify({
+              model,
+              input: planningPrompt,
+              store: false,
+              response_format: {
+                type: "text",
+                mime_type: "application/json",
+                schema: responseSchema,
+              },
+            }),
+            signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+          });
+
+          const retryable = [408, 425, 429, 500, 502, 503, 504];
+
+          if (
+            response.ok ||
+            !retryable.includes(response.status) ||
+            attempt === 2
+          ) {
+            break;
+          }
+
+          const retryAfter = Number(response.headers.get("retry-after"));
+          const delayMs = Number.isFinite(retryAfter) && retryAfter > 0
+            ? Math.min(retryAfter * 1000, 2500)
+            : 700 * attempt;
+
+          console.warn(
+            `Gemini model ${model} returned ${response.status}. Retrying in ${delayMs}ms.`
+          );
+
+          await new Promise((resolve) => setTimeout(resolve, delayMs));
+        } catch (error) {
+          console.warn(
+            `Gemini model ${model}, attempt ${attempt} failed.`,
+            error
+          );
+
+          if (attempt === 2) break;
+
+          await new Promise((resolve) => setTimeout(resolve, 700 * attempt));
         }
+      }
+
+      if (!response) {
+        console.warn(`Gemini model ${model} could not be reached after retries.`);
         continue;
       }
 
@@ -403,6 +704,19 @@ export async function POST(request: Request) {
 
       try {
         const parsed = parseTripJson(outputText);
+
+        if (mode === "discover") {
+          const result = asRecord(parsed);
+          if (!result || !isDestinationList(result.destinations)) {
+            console.warn(`Gemini model ${model} returned invalid destination options.`);
+            continue;
+          }
+
+          return NextResponse.json({
+            destinations: result.destinations,
+            model,
+          });
+        }
 
         if (!isTrip(parsed)) {
           console.warn(`Gemini model ${model} returned an itinerary with an unexpected structure.`);
