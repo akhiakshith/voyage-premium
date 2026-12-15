@@ -63,3 +63,9 @@ If using the optional Express API, deploy the `backend/` directory as its own Re
 ## Current external integrations
 
 Live flight inventory, hotel availability, booking, payment processing, live weather and production navigation require their own provider integrations. VOYAGE must label estimates and sample/demo content clearly and must not imply a booking or live availability has been confirmed when it has not.
+
+## Python backend migration
+
+A FastAPI service is being introduced in `backend-python/` as the target backend. It currently implements authenticated profile, saved-item and trip APIs plus the AI planning/discovery endpoint. The existing planner URL is retained as a Next.js proxy and forwards to `VOYAGE_API_URL` when configured.
+
+This branch is an incremental migration, not a production cutover. The legacy Express service and direct browser Supabase integrations remain in place until collaboration, support, travel-wallet, notifications, auth/session flows and all frontend data access have Python equivalents and pass authenticated end-to-end tests. Do not remove the legacy service or switch production before that gate is met. See `backend-python/README.md` for setup and deployment.
