@@ -756,3 +756,21 @@ html {
     animation: none !important;
   }
 }
+
+
+/* Readability pass: preserve the editorial hierarchy while raising dense UI copy. */
+:root {
+  --text-body: 16px;
+  --text-caption: 13px;
+  --text-eyebrow: 11px;
+}
+body {
+  font-size: 16px;
+  line-height: 1.55;
+}
+:where(p, li, label, input, textarea, select) {
+  font-size: max(14px, 1em);
+}
+:where(small) {
+  font-size: max(13px, 1em);
+}
