@@ -112,6 +112,8 @@ class TripCreate(BaseModel):
     currency: str | None = Field(default=None, max_length=8)
     travellers: int | None = Field(default=None, ge=1, le=50)
     status: str = "draft"
+    start_date: str | None = None
+    end_date: str | None = None
     itinerary: dict[str, Any] | list[Any] | None = None
 
 class TripPatch(BaseModel):
@@ -123,6 +125,8 @@ class TripPatch(BaseModel):
     currency: str | None = Field(default=None, max_length=8)
     travellers: int | None = Field(default=None, ge=1, le=50)
     status: str | None = None
+    start_date: str | None = None
+    end_date: str | None = None
     itinerary: dict[str, Any] | list[Any] | None = None
 
 class SavedItem(BaseModel):
@@ -148,7 +152,7 @@ class PlannerRequest(BaseModel):
     ageGroups: str = "To confirm"
     messages: list[dict[str, str]] = Field(default_factory=list)
 
-TRIP_SELECT = "id,title,destination,duration,travellers,budget,currency,status,itinerary,created_at,updated_at"
+TRIP_SELECT = "id,user_id,title,destination,duration,travellers,budget,currency,status,start_date,end_date,itinerary,created_at,updated_at"
 PROFILE_SELECT = "id,full_name,home_city,preferred_language,travel_preferences,created_at,updated_at"
 SAVED_SELECT = "id,item_type,item_key,title,subtitle,metadata,created_at"
 VALID_STATUSES = {"draft", "planned", "upcoming", "completed", "archived"}
@@ -245,7 +249,18 @@ def list_trips(auth=Depends(current_user)):
         return hit
     try:
         result = db.table("trips").select(TRIP_SELECT).order("updated_at", desc=True).execute()
-        payload = {"trips": result.data or []}
+        trips = result.data or []
+        shared_ids = [trip["id"] for trip in trips if trip["user_id"] != user["id"]]
+        roles: dict[str, str] = {}
+        if shared_ids:
+            memberships = db.table("trip_members").select("trip_id,role").eq(
+                "user_id", user["id"]
+            ).in_("trip_id", shared_ids).execute()
+            roles = {row["trip_id"]: row["role"] for row in (memberships.data or [])}
+        payload = {"trips": [
+            {**trip, "access_role": "owner" if trip["user_id"] == user["id"] else roles.get(trip["id"], "viewer")}
+            for trip in trips
+        ]}
         cache_set(key, payload)
         return payload
     except Exception:
@@ -257,6 +272,8 @@ def create_trip(payload: TripCreate, auth=Depends(current_user)):
     values = payload.model_dump(exclude_none=True)
     if values["status"] not in VALID_STATUSES:
         raise HTTPException(400, "Invalid trip status.")
+    if values.get("start_date") and values.get("end_date") and values["end_date"] < values["start_date"]:
+        raise HTTPException(400, "Trip end date must be on or after its start date.")
     if values.get("itinerary") is not None and len(json.dumps(values["itinerary"])) > 500_000:
         raise HTTPException(400, "The itinerary is too large to save.")
     try:
@@ -295,6 +312,8 @@ def update_trip(trip_id: str, payload: TripPatch, auth=Depends(current_user)):
         raise HTTPException(400, "Provide at least one supported field to update.")
     if "status" in values and values["status"] not in VALID_STATUSES:
         raise HTTPException(400, "Invalid trip status.")
+    if values.get("start_date") and values.get("end_date") and values["end_date"] < values["start_date"]:
+        raise HTTPException(400, "Trip end date must be on or after its start date.")
     if "itinerary" in values and len(json.dumps(values["itinerary"])) > 500_000:
         raise HTTPException(400, "The itinerary is too large to save.")
     try:
