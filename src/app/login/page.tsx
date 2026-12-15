@@ -8,18 +8,23 @@ export const metadata: Metadata = {
 };
 
 type LoginPageProps = {
-  searchParams: Promise<{ mode?: string | string[] }>;
+  searchParams: Promise<{ mode?: string | string[]; error?: string | string[] }>;
 };
 
 async function LoginContent({ searchParams }: LoginPageProps) {
   const params = await searchParams;
   const isReset = params.mode === "reset";
+  const hasCallbackError = params.error === "auth_callback";
 
   return (
     <AuthExperience
       initialMode={isReset ? "reset" : "signin"}
       initialFeedback={
-        isReset ? "Choose a new password for your account." : ""
+        isReset
+          ? "Choose a new password for your account."
+          : hasCallbackError
+            ? "We couldn't complete sign-in. The link may have expired, or the redirect URL may not be configured. Please try again."
+            : ""
       }
     />
   );
