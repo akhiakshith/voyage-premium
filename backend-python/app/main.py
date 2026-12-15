@@ -438,3 +438,7 @@ async def plan(data: PlannerRequest, request: Request):
 @app.get("/")
 def root():
     return {"service": APP_NAME, "docs": "/docs", "health": "/health"}
+
+
+from app.extended import router as extended_router
+app.include_router(extended_router)
