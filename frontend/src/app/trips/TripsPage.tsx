@@ -1,8 +1,12 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { deleteTrip, listTrips, updateTrip, type StoredTrip } from "@/lib/supabase/data";
+import { createClient } from "@/lib/supabase/client";
+import { deletePlan, onPlansChanged, parsePlans, plansSnapshot, setActivePlanId } from "@/lib/plan/store";
+import { formatMoney } from "@/lib/plan/format";
 import styles from "./trips.module.css";
 
 type Filter = "All Trips" | "Upcoming" | "Completed" | "Planned" | "Drafts" | "Archived";
@@ -30,13 +34,35 @@ export default function TripsPage() {
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [error, setError] = useState("");
+  const router = useRouter();
+  // Plans kept in this browser (made while signed out, or not yet saved to the account).
+  const localRaw = useSyncExternalStore(onPlansChanged, plansSnapshot, () => "[]");
+  const localPlans = useMemo(() => parsePlans(localRaw).filter((plan) => !plan.savedToAccount), [localRaw]);
+  const signedOut = /sign in/i.test(error);
+  function openLocal(id: string) {
+    setActivePlanId(id);
+    router.push("/plan");
+  }
 
   useEffect(() => {
     let active = true;
-    void listTrips().then((rows) => { if (active) setTrips(rows); })
-      .catch((e: unknown) => { if (active) setError(e instanceof Error ? e.message : "Your trips could not be loaded."); })
-      .finally(() => { if (active) setLoading(false); });
-    return () => { active = false; };
+    const load = () => {
+      void listTrips().then((rows) => { if (active) { setTrips(rows); setError(""); } })
+        .catch((e: unknown) => { if (active) setError(e instanceof Error ? e.message : "Your trips could not be loaded."); })
+        .finally(() => { if (active) setLoading(false); });
+    };
+    load();
+    // Reload once the person signs in from the modal on this page.
+    let unsubscribe = () => {};
+    try {
+      const { data } = createClient().auth.onAuthStateChange((event) => {
+        if (event === "SIGNED_IN" || event === "SIGNED_OUT") load();
+      });
+      unsubscribe = () => data.subscription.unsubscribe();
+    } catch {
+      // Supabase not configured: the error above already explains it.
+    }
+    return () => { active = false; unsubscribe(); };
   }, []);
 
   const visible = useMemo(() => {
@@ -84,7 +110,31 @@ export default function TripsPage() {
             <div><p className={styles.eyebrow}>YOUR JOURNEYS</p><h2>Your Journeys<span>.</span></h2><p>Trips you have actually saved to your account.</p></div>
             <Link href="/plan" className={styles.createButton}>＋ Create Trip</Link>
           </header>
-          {error && <p className={styles.emptyState} role="alert">{error}</p>}
+          {error && (signedOut ? (
+            <div className={styles.signInNotice} role="status">
+              <span>Sign in to see trips saved to your account. Plans made on this device are below.</span>
+              <button type="button" onClick={() => window.dispatchEvent(new Event("voyage:open-auth"))}>Sign in</button>
+            </div>
+          ) : <p className={styles.emptyState} role="alert">{error}</p>)}
+          {localPlans.length > 0 && (
+            <section className={styles.localSection} aria-label="Plans on this device">
+              <div className={styles.localHeader}>
+                <h3>On this device</h3>
+                <p>Not in your account yet. Open one and use “Save to Trips” to keep it.</p>
+              </div>
+              <div className={styles.localList}>
+                {localPlans.map((plan) => (
+                  <article key={plan.id} className={styles.localCard}>
+                    <button type="button" className={styles.localOpen} onClick={() => openLocal(plan.id)}>
+                      <strong>{plan.trip.title}</strong>
+                      <span>{plan.trip.destination} · {plan.trip.dailyItinerary.length} days · {plan.inputs.travellers}{plan.trip.estimatedBudget ? ` · ${formatMoney(plan.trip.estimatedBudget, plan.trip.currency)}` : ""}</span>
+                    </button>
+                    <button type="button" className={styles.localRemove} aria-label={`Remove ${plan.trip.title} from this device`} onClick={() => { if (window.confirm(`Remove “${plan.trip.title}” from this device?`)) deletePlan(plan.id); }}>×</button>
+                  </article>
+                ))}
+              </div>
+            </section>
+          )}
           <div className={styles.filterBar}>
             <div className={styles.filterTabs}>{filters.map((item) => <button type="button" key={item} className={active === item ? styles.filterActive : ""} onClick={() => setActive(item)}>{item}</button>)}</div>
             <div className={styles.viewControls}><label>Sort by <select value={sort} onChange={(e) => setSort(e.target.value)}><option>Recent</option><option>Oldest</option><option>A–Z</option></select></label><button type="button" aria-label="Grid view" className={view === "grid" ? styles.viewActive : ""} onClick={() => setView("grid")}>▦</button><button type="button" aria-label="List view" className={view === "list" ? styles.viewActive : ""} onClick={() => setView("list")}>☷</button></div>
@@ -103,7 +153,7 @@ export default function TripsPage() {
                   </div> : <div className={styles.cardFooter}><span className={styles.status}>Shared with you · {trip.access_role}</span></div>}
                 </div>
               </article>
-            ))}</div> : <div className={styles.emptyState}><h3>{active === "All Trips" ? "Your next journey starts here" : `No ${active.toLowerCase()} yet`}</h3><p>Generate an itinerary and save it to your account to see it here.</p><Link href="/plan">Start planning →</Link></div>}
+            ))}</div> : signedOut && localPlans.length ? null : <div className={styles.emptyState}><h3>{active === "All Trips" ? "Your next journey starts here" : `No ${active.toLowerCase()} yet`}</h3><p>Generate an itinerary and save it to your account to see it here.</p><Link href="/plan">Start planning →</Link></div>}
         </div>
         <aside className={styles.rightRail}>
           <section className={styles.overviewPanel}><h3>Travel Overview</h3><div className={styles.statsGrid}><div><strong>{trips.length}</strong><span>Saved trips</span></div><div><strong>{upcoming}</strong><span>Upcoming</span></div><div><strong>{completed}</strong><span>Completed</span></div></div></section>

@@ -26,6 +26,7 @@
 - Refined plans stay in the same tab and keep their local save; the planner reminds you to save to Trips again.
 - New saved-trip page at `/trips/[id]` with day cards, itemised budget, and Open in planner / Stays / Places / Map. Trip cards link to it.
 - Fix: after filling in travellers and budget, "Continue planning" no longer disappears. The box turns to "All set" with the button, and Enter in the budget field continues too.
+- Trips now lists plans kept on this device (“On this device”) next to account trips, with a Sign in button when signed out; the list reloads after signing in.
 - Compare view uses the itemised total; the AI's single rough estimate is hidden when an itemised one exists.
 
 ## Security
