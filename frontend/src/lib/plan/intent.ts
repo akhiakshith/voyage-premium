@@ -72,3 +72,40 @@ export function isValidCoordinate(lat: unknown, lng: unknown): boolean {
     && Number.isFinite(lat) && Number.isFinite(lng)
     && Math.abs(lat) <= 90 && Math.abs(lng) <= 180;
 }
+
+const WORD_NUMBERS: Record<string, number> = {
+  one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10,
+};
+
+/** Party size stated in free text ("for 5 people", "two adults", "solo", "honeymoon"), or null. */
+export function travellersFromText(text: string): number | null {
+  const lower = text.toLowerCase();
+  const match = lower.match(/\b(\d{1,2}|one|two|three|four|five|six|seven|eight|nine|ten)\s+(?:people|persons|travell?ers|adults|friends|pax|of us|guests)\b/);
+  if (match) {
+    const value = WORD_NUMBERS[match[1]] ?? Number(match[1]);
+    return value >= 1 && value <= 50 ? value : null;
+  }
+  if (/\b(?:solo|by myself|alone|just me)\b/.test(lower)) return 1;
+  if (/\b(?:couple|honeymoon|my (?:wife|husband|partner|girlfriend|boyfriend) and i|two of us)\b/.test(lower)) return 2;
+  return null;
+}
+
+/** Total budget stated in free text ("under ₹10 lakh", "budget 2.5L", "$3,000", "50k"), as a plain number, or null. */
+export function budgetFromText(text: string): number | null {
+  const match = text.match(/(?:₹|rs\.?|inr|\$|usd|€|eur|£|gbp|budget(?: of| is)?|under|within|around|max(?:imum)?)\s*([\d][\d,]*(?:\.\d+)?)\s*(lakhs?|lacs?|l\b|k\b|thousand|crore|cr\b)?/i);
+  if (!match) return null;
+  const base = Number(match[1].replace(/,/g, ""));
+  if (!Number.isFinite(base) || base <= 0) return null;
+  const unit = (match[2] ?? "").toLowerCase();
+  const multiplier = /^(lakhs?|lacs?|l)$/.test(unit) ? 100_000 : /^(k|thousand)$/.test(unit) ? 1_000 : /^(crore|cr)$/.test(unit) ? 10_000_000 : 1;
+  const value = Math.round(base * multiplier);
+  return value >= 100 ? value : null;
+}
+
+/** Trip length stated in free text ("3-day", "a 10 day trip", "2 weeks"), mirroring the API's rule. */
+export function durationFromText(text: string): number | null {
+  const days = text.match(/\b(\d{1,2})\s*[- ]?days?\b/i);
+  if (days) return Number(days[1]);
+  const weeks = text.match(/\b(\d{1,2})\s*[- ]?weeks?\b/i);
+  return weeks ? Number(weeks[1]) * 7 : null;
+}

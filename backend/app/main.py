@@ -31,6 +31,7 @@ from app.services.planner import (
     resolve_trip_days,
     sanitise_cities,
     sanitise_day,
+    timing_rules,
 )
 
 logging.basicConfig(level=os.getenv("LOG_LEVEL", "INFO"))
@@ -373,7 +374,9 @@ You are VOYAGE, a careful travel planner. Create the trip overview for exactly {
 Respect the traveller's destination, budget, dates, party size and age group.
 Allocate the {duration} across cities realistically (the city "days" values must add up to the trip length)
 and account for arrival and departure travel time. estimatedBudget is the total for the whole party in {data.currency}.
+estimatedBudget must be digits only: the expected total for the whole party.
 All costs are estimates. Never claim live availability, confirmed bookings or exact schedules.
+{timing_rules(data)}
 TRIP REQUEST: {data.prompt}
 TRAVELLERS: {data.travellers}
 TOTAL BUDGET: {data.budget} {data.currency}
@@ -406,6 +409,7 @@ Include 3 or 4 useful activities, realistic travel distances, meal breaks,
 rest, transport and accommodation guidance. Group nearby attractions.
 Only move between cities when the city allocation says so, and include the transfer time.
 Use sensible time windows, not fabricated confirmed schedules.
+{timing_rules(data) if day_number in (1, total_days) else "estimatedCost must be digits only, the total for the whole party in the stated currency; use 0 for free."}
 Costs are estimates for the stated party size in {data.currency}. Do not claim bookings or availability."""
 
 

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { daysLabel, escapeHtml, hasNamedDestination, inclusiveDays, isValidCoordinate } from "./intent.ts";
+import { budgetFromText, daysLabel, durationFromText, escapeHtml, hasNamedDestination, inclusiveDays, isValidCoordinate, travellersFromText } from "./intent.ts";
 
 test("named destinations go straight to itinerary planning", () => {
   for (const text of [
@@ -35,4 +35,27 @@ test("popup text is escaped and coordinates validated", () => {
   assert.equal(isValidCoordinate(35, 135), true);
   assert.equal(isValidCoordinate(null, 135), false);
   assert.equal(isValidCoordinate(95, 0), false);
+});
+
+
+test("party size is read from the prompt", () => {
+  assert.equal(travellersFromText("Plan a 7-day Japan trip for 5 people under ₹10 lakh"), 5);
+  assert.equal(travellersFromText("two adults and a dog"), 2);
+  assert.equal(travellersFromText("solo trip to Lisbon"), 1);
+  assert.equal(travellersFromText("our honeymoon in Bali"), 2);
+  assert.equal(travellersFromText("Plan a 3-day trip to Kyoto"), null);
+});
+
+test("budget is read from the prompt", () => {
+  assert.equal(budgetFromText("Plan a 7-day Japan trip for 5 people under ₹10 lakh"), 1_000_000);
+  assert.equal(budgetFromText("budget 2.5L for Goa"), 250_000);
+  assert.equal(budgetFromText("Paris for $3,000"), 3000);
+  assert.equal(budgetFromText("under 50k"), 50_000);
+  assert.equal(budgetFromText("Plan a 3-day trip to Kyoto"), null);
+});
+
+test("duration is read from the prompt", () => {
+  assert.equal(durationFromText("Plan a 3-day trip to Kyoto"), 3);
+  assert.equal(durationFromText("2 weeks in Vietnam"), 14);
+  assert.equal(durationFromText("a trip to Goa"), null);
 });

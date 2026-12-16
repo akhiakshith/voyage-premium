@@ -72,6 +72,23 @@ def dates_label(data: PlannerRequest) -> str:
     return "Flexible"
 
 
+def timing_rules(data: PlannerRequest) -> str:
+    """Arrival/departure guidance so the model never invents flights or check-in times."""
+    arrival = (data.arrivalTime or "Not sure").strip()
+    departure = (data.departureTime or "Not sure").strip()
+    lines = [f"ARRIVAL ON DAY 1: {arrival}. DEPARTURE ON THE LAST DAY: {departure}."]
+    if arrival.lower() == "not sure":
+        lines.append("Arrival time is unknown: keep Day 1 light, start it no earlier than the afternoon, and do not invent a flight or train.")
+    elif arrival.lower() != "already there":
+        lines.append(f"Plan nothing on Day 1 before the traveller arrives in the {arrival.lower()}.")
+    if departure.lower() == "not sure":
+        lines.append("Departure time is unknown: keep the last day light, end by early afternoon, and do not invent a flight, airport or check-in time.")
+    else:
+        lines.append(f"The traveller leaves in the {departure.lower()} of the last day; finish activities with time to get there.")
+    lines.append("estimatedCost must be digits only (no currency symbol or words), the total for the whole party in the stated currency; use 0 for free.")
+    return "\n".join(lines)
+
+
 def history_text(data: PlannerRequest, limit: int = 12, max_chars: int = 4000) -> str:
     return "\n".join(
         f"{turn.role.upper()}: {turn.content[:max_chars]}"
@@ -92,6 +109,7 @@ HISTORY: {history}"""
     return f"""You are VOYAGE, an expert travel designer. Produce a detailed, realistic itinerary. Follow the latest request and history; respect budget, traveller count and exact duration; create exactly {duration} (one dailyItinerary entry per day); group nearby attractions; include realistic travel times, meal breaks, rest, local experiences, transport, stay neighbourhoods and practical notes. All costs are estimates, never claim bookings or live availability. Avoid vague activities and fabricated schedules. Return only JSON matching this shape:
 {{"title":"string","destination":"string","overview":"string","duration":"string","estimatedBudget":"string","currency":"string","cities":[{{"name":"string","days":"string","description":"string","highlights":["string"]}}],"dailyItinerary":[{{"day":"Day 1","location":"string","title":"string","activities":[{{"period":"morning|afternoon|evening|flexible","time":"string","title":"string","description":"string","duration":"string","estimatedCost":"string","localTip":"string"}}],"transport":"string","stay":"string"}}],"practicalNotes":["string"]}}
 TRIP DETAILS: {duration}; travellers={data.travellers}; budget={data.budget} {data.currency}; dates={dates_label(data)}; age={data.ageGroups or data.ageGroup}
+{timing_rules(data)}
 HISTORY: {history}
 LATEST REQUEST: {data.prompt}"""
 

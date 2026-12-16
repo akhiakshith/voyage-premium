@@ -6,7 +6,8 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import styles from "./plan.module.css";
 import { saveTrip } from "@/lib/supabase/data";
-import { daysLabel, escapeHtml, hasNamedDestination, inclusiveDays, isValidCoordinate } from "@/lib/plan/intent";
+import { budgetFromText, daysLabel, durationFromText, escapeHtml, hasNamedDestination, inclusiveDays, isValidCoordinate, travellersFromText } from "@/lib/plan/intent";
+import { formatMoney, hasBudget, plural } from "@/lib/plan/format";
 import type { Map as LeafletMap } from "leaflet";
 
 // The stream is aborted only if nothing arrives for this long (each day is one
@@ -91,22 +92,29 @@ const cityImages: Record<string, string> = {
   osaka: "https://images.unsplash.com/photo-1590559899731-a382839e5549?auto=format&fit=crop&w=1000&q=85",
 };
 
+// Sidebar = sections of this page. Labels say exactly where each one goes.
 const plannerNavigation = [
-  { label: "Create Trip", icon: "＋", target: "plan-prompt" },
-  { label: "AI Trip Planner", icon: "✧", target: "plan-prompt" },
-  { label: "Itinerary Builder", icon: "▤", target: "plan-itinerary" },
-  { label: "Budget Planner", icon: "₹", target: "plan-budget" },
-  { label: "Travel Essentials", icon: "◇", target: "plan-essentials" },
-  { label: "Saved Plans", icon: "☆", target: "plan-saved" },
+  { label: "Describe your trip", icon: "✧", target: "plan-prompt" },
+  { label: "Trip details", icon: "✎", target: "plan-budget" },
+  { label: "Itinerary", icon: "▤", target: "plan-itinerary" },
+  { label: "Good to know", icon: "◇", target: "plan-essentials" },
+  { label: "Conversation", icon: "☰", target: "plan-conversation" },
 ] as const;
 
-const quickTools = [
-  { label: "Flights", icon: "✈", target: "plan-essentials" },
-  { label: "Stays", icon: "▱", target: "plan-essentials" },
-  { label: "Activities", icon: "◎", target: "plan-itinerary" },
+// Quick tools: two jumps within the page, three links to real pages.
+const quickTools: ReadonlyArray<{ label: string; icon: string; target?: string; href?: string }> = [
   { label: "Itinerary", icon: "▤", target: "plan-itinerary" },
-  { label: "Budget", icon: "₹", target: "plan-budget" },
-] as const;
+  { label: "Trip details", icon: "✎", target: "plan-budget" },
+  { label: "Find stays", icon: "▱", href: "/stays" },
+  { label: "Explore places", icon: "◎", href: "/explore" },
+  { label: "Journey map", icon: "⌖", href: "/maps" },
+];
+
+const ARRIVAL_OPTIONS = ["Not sure", "Morning", "Afternoon", "Evening", "Already there"];
+const DEPARTURE_OPTIONS = ["Not sure", "Morning", "Afternoon", "Evening"];
+type MissingDetail = "travellers" | "budget";
+type RequiredDetails = { travellers: string; budget: string };
+type PendingRequest = { kind: "submit"; text: string } | { kind: "confirmed" };
 
 export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
   const [prompt, setPrompt] = useState(initialPrompt);
@@ -133,7 +141,11 @@ export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
   const [plannerProgress, setPlannerProgress] = useState("Preparing your trip overview…");
   const [plannerCompleted, setPlannerCompleted] = useState(0);
   const [plannerTotal, setPlannerTotal] = useState(0);
-  const [activeNavigation, setActiveNavigation] = useState("Create Trip");
+  const [activeNavigation, setActiveNavigation] = useState("Describe your trip");
+  const [arrivalTime, setArrivalTime] = useState("Not sure");
+  const [departureTime, setDepartureTime] = useState("Not sure");
+  const [missingDetails, setMissingDetails] = useState<MissingDetail[]>([]);
+  const pendingRequestRef = useRef<PendingRequest | null>(null);
   const [activeTool, setActiveTool] = useState("Itinerary");
   const [expandedDay, setExpandedDay] = useState<number | null>(0);
   const [copied, setCopied] = useState(false);
@@ -159,7 +171,7 @@ export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
     return controller;
   }
 
-  async function sendPrompt(text: string, conversation: ChatMessage[] = messages) {
+  async function sendPrompt(text: string, conversation: ChatMessage[] = messages, details?: RequiredDetails) {
     const cleanText = text.trim();
     if (!cleanText || loading) return;
     if (datesDays !== null && datesDays > 21) {
@@ -204,13 +216,15 @@ export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
             : cleanText,
           messages: conversation,
           duration: effectiveDuration,
-          travellers,
-          budget,
+          travellers: details?.travellers ?? travellers,
+          budget: details?.budget ?? budget,
           currency,
           startDate,
           endDate,
           ageGroup,
           ageGroups,
+          arrivalTime,
+          departureTime,
         }),
         signal: controller.signal,
       });
@@ -358,7 +372,7 @@ export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
     }
   }
 
-  async function discoverDestinations(text: string) {
+  async function discoverDestinations(text: string, details?: RequiredDetails) {
     const cleanText = text.trim();
     if (!cleanText || loading) return;
 
@@ -388,13 +402,15 @@ export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
           mode: "discover",
           prompt: departureCity.trim() ? `Starting city: ${departureCity.trim()}. ${cleanText}` : cleanText,
           duration: effectiveDuration,
-          travellers,
-          budget,
+          travellers: details?.travellers ?? travellers,
+          budget: details?.budget ?? budget,
           currency,
           startDate,
           endDate,
           ageGroup,
           ageGroups,
+          arrivalTime,
+          departureTime,
           messages,
         }),
         signal: controller.signal,
@@ -437,26 +453,73 @@ export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
   function retryLastAction() {
     const last = lastActionRef.current;
     if (!last || loading) return;
-    if (last.kind === "itinerary") void sendPrompt(last.text, last.conversation);
-    else void discoverDestinations(last.text);
+    const required = ensureRequiredDetails(last.text, { kind: "submit", text: last.text });
+    if (!required) return;
+    if (last.kind === "itinerary") void sendPrompt(last.text, last.conversation, required);
+    else void discoverDestinations(last.text, required);
+  }
+
+  /**
+   * Planning needs a party size and a budget. Fill them from the prompt when it
+   * states them; otherwise ask, highlight the fields and keep the request so
+   * one click continues it. Returns true when planning can go ahead.
+   */
+  function ensureRequiredDetails(text: string, pending: PendingRequest): RequiredDetails | null {
+    let travellerValue = travellers;
+    let budgetValue = budget;
+    const statedTravellers = travellersFromText(text);
+    if (travellerValue === "To confirm" && statedTravellers) {
+      travellerValue = statedTravellers >= 6 ? "6+ travellers" : plural(statedTravellers, "traveller");
+      setTravellers(travellerValue);
+    }
+    const statedBudget = budgetFromText(text);
+    if (!hasBudget(budgetValue) && statedBudget) {
+      budgetValue = String(statedBudget);
+      setBudget(budgetValue);
+    }
+    const statedDays = durationFromText(text);
+    if (statedDays && !datesDays) setDuration(daysLabel(statedDays));
+    const missing: MissingDetail[] = [];
+    if (travellerValue === "To confirm") missing.push("travellers");
+    if (!hasBudget(budgetValue)) missing.push("budget");
+    if (!missing.length) {
+      setMissingDetails([]);
+      pendingRequestRef.current = null;
+      return { travellers: travellerValue, budget: budgetValue };
+    }
+    setMissingDetails(missing);
+    pendingRequestRef.current = pending;
+    setActiveNavigation("Trip details");
+    window.setTimeout(() => scrollToSection("plan-budget"), 50);
+    return null;
+  }
+
+  // Runs in the latest render, so it sees the details the person just entered.
+  function continuePendingRequest() {
+    const pending = pendingRequestRef.current;
+    if (!pending) return;
+    if (pending.kind === "submit") submitText(pending.text);
+    else generateConfirmedItinerary();
   }
 
   function generateConfirmedItinerary() {
     const selected = selectedDestination === null ? null : destinations[selectedDestination];
     if (!selected || !confirmed || loading) return;
+    const required = ensureRequiredDetails(prompt, { kind: "confirmed" });
+    if (!required) return;
 
     const details = [
       `Plan a ${effectiveDuration} trip to ${selected.name}, ${selected.country}.`,
       `Travel dates: ${startDate || "Flexible"} to ${endDate || "Flexible"}.`,
-      `Travellers: ${travellers}.`,
+      `Travellers: ${required.travellers}.`,
       `Age groups: ${ageGroups || "Not specified"}.`,
-      `Total budget: ${budget} ${currency}.`,
+      `Total budget: ${required.budget} ${currency}.`,
       `Destination selected by the traveller after reviewing VOYAGE recommendations.`,
       `Destination preferences: ${selected.whyItFits}`,
       `Original request: ${prompt}`,
     ].join("\n");
 
-    void sendPrompt(details, messages);
+    void sendPrompt(details, messages, required);
   }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -464,6 +527,12 @@ export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
 
     const cleanText = message.trim();
     if (!cleanText || loading) return;
+    submitText(cleanText);
+  }
+
+  function submitText(cleanText: string) {
+    const required = ensureRequiredDetails(cleanText, { kind: "submit", text: cleanText });
+    if (!required) return;
 
     // A clearly named place should go straight to itinerary generation.
     // (The previous inline regex was written with doubled backslashes inside a
@@ -474,12 +543,12 @@ export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
       setConfirmed(false);
       setHasSavedTrip(false);
       setSaveNotice("");
-      void sendPrompt(cleanText, messages);
+      void sendPrompt(cleanText, messages, required);
       return;
     }
 
     // Keep destination discovery for open-ended travel requests.
-    void discoverDestinations(cleanText);
+    void discoverDestinations(cleanText, required);
   }
 
   useEffect(() => {
@@ -576,7 +645,7 @@ export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
   function handleNavigation(label: string, target: string) {
     setActiveNavigation(label);
     scrollToSection(target);
-    if (label === "Create Trip" || label === "AI Trip Planner") {
+    if (label === "Describe your trip") {
       window.setTimeout(() => promptInputRef.current?.focus(), 350);
     }
   }
@@ -608,6 +677,10 @@ export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
     setAgeGroup("Not specified");
     setDepartureCity("");
     setAgeGroups("");
+    setArrivalTime("Not sure");
+    setDepartureTime("Not sure");
+    setMissingDetails([]);
+    pendingRequestRef.current = null;
     setDestinations([]);
     setSelectedDestination(null);
     setConfirmed(false);
@@ -649,7 +722,7 @@ export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
         const activities = day.activities.map((activity) =>
           typeof activity === "string"
             ? activity
-            : `${activity.time} · ${activity.title}\n${activity.description}\nDuration: ${activity.duration}\nEstimated cost: ${activity.estimatedCost}\nLocal tip: ${activity.localTip}`
+            : `${activity.time} · ${activity.title}\n${activity.description}\nDuration: ${activity.duration}\nEstimated cost (group): ${formatMoney(activity.estimatedCost, trip.currency || currency)}\nLocal tip: ${activity.localTip}`
         );
         return `${day.day} · ${day.location}\n${day.title}\n${activities.join("\n\n")}`;
       }),
@@ -674,7 +747,7 @@ export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
           </div>
 
           <nav className={styles.sidebarNavigation}>
-            {plannerNavigation.map((item) => (
+            {plannerNavigation.filter((item) => item.target !== "plan-conversation" || messages.length > 0).map((item) => (
               <button
                 type="button"
                 key={item.label}
@@ -782,12 +855,16 @@ export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
           )}
 
           <nav className={styles.quickTools} aria-label="Trip planning tools">
-            {quickTools.map((tool) => (
+            {quickTools.map((tool) => tool.href ? (
+              <Link key={tool.label} href={tool.href} className={styles.quickTool}>
+                <span>{tool.icon}</span>{tool.label} <span aria-hidden="true">↗</span>
+              </Link>
+            ) : (
               <button
                 type="button"
                 key={tool.label}
                 className={activeTool === tool.label ? styles.quickToolActive : styles.quickTool}
-                onClick={() => handleQuickTool(tool.label, tool.target)}
+                onClick={() => handleQuickTool(tool.label, tool.target ?? "plan-itinerary")}
               >
                 <span>{tool.icon}</span>{tool.label}
               </button>
@@ -810,9 +887,9 @@ export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
                 <div className={styles.tripOverviewCopy}>
                   <strong>{trip.title}</strong>
                   <span>{trip.destination}</span>
-                  <div className={styles.tripMeta}><span>▦ {trip.duration}</span><span>♙ {travellers}</span><span>{trip.estimatedBudget}</span></div>
+                  <div className={styles.tripMeta}><span>▦ {trip.duration}</span><span>♙ {travellers}</span><span>{formatMoney(trip.estimatedBudget, trip.currency || currency)} est. total</span></div>
                 </div>
-                <div style={{display:"flex",gap:8,alignItems:"center"}}><button type="button" className={styles.copyButton} onClick={copyItinerary}>{copied ? "Copied" : "Copy plan"}</button><button type="button" className={styles.copyButton} onClick={()=>void persistTrip()} disabled={savingTrip || hasSavedTrip}>{savingTrip ? "Saving…" : hasSavedTrip ? "Saved to Trips" : "Save to Trips"}</button></div>
+                <div style={{display:"flex",gap:8,alignItems:"center"}}><button type="button" className={styles.copyButton} onClick={copyItinerary}>{copied ? "Copied" : "Copy plan"}</button><button type="button" className={styles.copyButton} onClick={()=>void persistTrip()} disabled={savingTrip || hasSavedTrip || loading}>{savingTrip ? "Saving…" : hasSavedTrip ? "Saved to Trips" : "Save to Trips"}</button></div>
               </div>
             ) : (
               <div className={styles.emptyPlan}>
@@ -829,8 +906,23 @@ export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
           <section className={styles.tripDetails} id="plan-budget">
             <div className={styles.sectionHeaderCompact}>
               <div><span className={styles.sectionEyebrow}>MAKE IT YOURS</span><h3>Trip details</h3></div>
-              <span className={styles.helperText}>Complete these details before confirming your trip.</span>
+              <span className={styles.helperText}>Travellers and budget are needed to plan. The rest makes the plan sharper.</span>
             </div>
+            {missingDetails.length > 0 && (
+              <div className={styles.detailsNotice} role="alert">
+                <span>✧</span>
+                <div>
+                  <strong>Before VOYAGE plans this trip:</strong>{" "}
+                  {missingDetails.map((item) => (item === "travellers" ? "how many people are travelling" : "your total budget")).join(" and ")}.
+                  {" "}Fill in the highlighted {missingDetails.length === 1 ? "field" : "fields"}, then continue.
+                  <div style={{ marginTop: 8 }}>
+                    <button type="button" className={styles.copyButton} onClick={continuePendingRequest} disabled={loading}>
+                      Continue planning →
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
             <div className={styles.detailsGrid}>
               <label className={styles.detailField}>
                 <span>Starting city / airport</span>
@@ -847,19 +939,20 @@ export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
                   {durationOptions.map((option) => <option key={option}>{option}</option>)}
                 </select>
               </label>
-              <label className={styles.detailField}>
-                <span>Travellers</span>
-                <select value={travellers} onChange={(event) => setTravellers(event.target.value)}>
+              <label className={`${styles.detailField} ${missingDetails.includes("travellers") ? styles.detailFieldMissing : ""}`}>
+                <span>Travellers · required</span>
+                <select value={travellers} onChange={(event) => { setTravellers(event.target.value); setMissingDetails((items) => items.filter((item) => item !== "travellers" || event.target.value === "To confirm")); }}>
                   <option>To confirm</option><option>1 traveller</option><option>2 travellers</option><option>3 travellers</option><option>4 travellers</option><option>5 travellers</option><option>6+ travellers</option>
                 </select>
               </label>
-              <label className={styles.detailField}>
-                <span>Budget amount</span>
+              <label className={`${styles.detailField} ${missingDetails.includes("budget") ? styles.detailFieldMissing : ""}`}>
+                <span>Total budget · required</span>
                 <input
                   type="text"
+                  inputMode="numeric"
                   value={budget === "To confirm" ? "" : budget}
                   onChange={(event) => setBudget(event.target.value || "To confirm")}
-                  placeholder="e.g. 200000"
+                  placeholder="Total for everyone, e.g. 200000"
                 />
               </label>
               <label className={styles.detailField}>
@@ -875,6 +968,18 @@ export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
               <label className={styles.detailField}>
                 <span>Return date</span>
                 <input type="date" value={endDate} min={startDate || undefined} onChange={(event) => { setEndDate(event.target.value); setConfirmed(false); }} />
+              </label>
+              <label className={styles.detailField}>
+                <span>Arriving on day 1</span>
+                <select value={arrivalTime} onChange={(event) => setArrivalTime(event.target.value)}>
+                  {ARRIVAL_OPTIONS.map((option) => <option key={option}>{option}</option>)}
+                </select>
+              </label>
+              <label className={styles.detailField}>
+                <span>Leaving on the last day</span>
+                <select value={departureTime} onChange={(event) => setDepartureTime(event.target.value)}>
+                  {DEPARTURE_OPTIONS.map((option) => <option key={option}>{option}</option>)}
+                </select>
               </label>
               <label className={styles.detailField}>
                 <span>Traveller age group</span>
@@ -902,9 +1007,10 @@ export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
               <div className={styles.confirmationSummary}>
                 <strong>{destinations[selectedDestination].name}, {destinations[selectedDestination].country}</strong>
                 <span>{effectiveDuration} · {travellers}</span>
+                <span>Arriving: {arrivalTime.toLowerCase()} · Leaving: {departureTime.toLowerCase()}</span>
                 <span>{startDate || "Dates flexible"}{endDate ? ` to ${endDate}` : ""}</span>
                 <span>Age groups: {ageGroups || "Not specified"}</span>
-                <span>Budget: {budget} {currency}</span>
+                <span>Budget: {hasBudget(budget) ? formatMoney(budget, currency) : "not set yet"}</span>
                 <span>Estimated destination budget: {destinations[selectedDestination].estimatedBudget} {destinations[selectedDestination].currency}</span>
               </div>
               <label className={styles.confirmationCheck}>
@@ -925,11 +1031,11 @@ export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
           <section className={styles.itinerarySection} id="plan-itinerary">
             <div className={styles.sectionHeaderCompact}>
               <div><span className={styles.sectionEyebrow}>DAY BY DAY</span><h3>Build your itinerary</h3></div>
-              {trip && <span className={styles.helperText}>{trip.dailyItinerary.length} planned days</span>}
+              {trip && <span className={styles.helperText}>{plural(trip.dailyItinerary.length, "day")} planned{loading && plannerTotal ? ` of ${plannerTotal}` : ""}</span>}
             </div>
 
             {loading && (
-              <div className={styles.loadingCard} role="status" aria-live="polite">
+              <div className={`${styles.loadingCard} ${trip ? styles.loadingCardCompact : ""}`} role="status" aria-live="polite">
                 <span className={styles.loadingSpark}>✧</span>
                 <div>
                   <strong>{plannerProgress}</strong>
@@ -979,7 +1085,8 @@ export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
               </div>
             )}
 
-            {!loading && trip && (
+            {/* Days render as soon as they stream in, not only when the whole trip is done. */}
+            {trip && (
               <>
                 <div className={styles.cityGrid}>
                   {trip.cities.map((city) => {
@@ -1036,7 +1143,8 @@ export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
                                             <h5>{activity.title}</h5>
                                             <p>{activity.description}</p>
                                             <div className={styles.experienceFooter}>
-                                              <span>Estimated cost · {activity.estimatedCost}</span>
+                                              <span>Est. cost for the group</span>
+                                              <strong>{formatMoney(activity.estimatedCost, trip.currency || currency) || "Not estimated"}</strong>
                                             </div>
                                             {activity.localTip && activity.localTip !== "No special tip" && (
                                               <div className={styles.localTip}>
@@ -1061,6 +1169,12 @@ export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
                       )}
                     </article>
                   ))}
+                  {loading && plannerTotal > trip.dailyItinerary.length && (
+                    <div className={styles.dayPending} aria-hidden="true">
+                      <span className={styles.dayNumber}>{String(trip.dailyItinerary.length + 1).padStart(2, "0")}</span>
+                      <span>Day {trip.dailyItinerary.length + 1} is being planned…</span>
+                    </div>
+                  )}
                 </div>
               </>
             )}
@@ -1078,7 +1192,7 @@ export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
               <span className={styles.helperText}>A space for the details that complete the journey</span>
             </div>
             <div className={styles.essentialGrid}>
-              <article><span>✈</span><strong>Flights</strong><p>Keep flight options and confirmation details with your trip.</p></article>
+              <article><span>✈</span><strong>Flights</strong><p>Flight search isn’t connected yet. Upload your tickets to your travel wallet to keep them with your trip.</p><Link href="/wallet">Open wallet ↗</Link></article>
               <article><span>▱</span><strong>Stays</strong><p>Collect accommodation choices for each stop.</p><Link href="/stays">Explore stays ↗</Link></article>
               <article><span>◎</span><strong>Places & activities</strong><p>Save the experiences you want to make time for.</p><Link href="/explore">Explore places ↗</Link></article>
             </div>
@@ -1101,7 +1215,7 @@ export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
           </section>
 
           {messages.length > 0 && (
-            <section className={styles.conversation} aria-label="Planning conversation">
+            <section className={styles.conversation} id="plan-conversation" aria-label="Planning conversation">
               <span className={styles.sectionEyebrow}>YOUR CONVERSATION</span>
               {messages.map((item, index) => (
                 <div key={index} className={item.role === "user" ? styles.userMessage : styles.assistantMessage}>
@@ -1127,7 +1241,7 @@ export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
                 </div>
                 <h3>{trip.title}</h3>
                 <p className={styles.summaryDestination}>{trip.destination}</p>
-                <div className={styles.summaryFacts}><span>▦ {trip.duration}</span><span>♙ {travellers}</span><span>⌖ {trip.cities.length} stops</span></div>
+                <div className={styles.summaryFacts}><span>▦ {trip.duration}</span><span>♙ {travellers}</span><span>⌖ {plural(trip.cities.length, "stop")}</span></div>
               </>
             ) : (
               <div className={styles.summaryEmpty}><span>✧</span><strong>Your journey starts with an idea.</strong><p>Generate a plan to see its summary here.</p></div>
@@ -1136,8 +1250,12 @@ export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
 
           <section className={styles.budgetCard}>
             <span className={styles.sectionEyebrow}>ESTIMATED BUDGET</span>
-            <strong>{trip ? `${trip.estimatedBudget} ${trip.currency || currency}` : `${budget} ${currency}`}</strong>
-            <p>{trip ? "Estimate returned for this itinerary. Confirm current prices before booking." : "Enter your budget amount and select its currency. Destination budgets are estimates, not live quotes."}</p>
+            <strong>{trip ? formatMoney(trip.estimatedBudget, trip.currency || currency) : hasBudget(budget) ? formatMoney(budget, currency) : "Add your budget"}</strong>
+            <p>
+              {trip
+                ? `AI estimate for ${travellers === "To confirm" ? "the whole trip" : travellers}${hasBudget(budget) ? `, against your budget of ${formatMoney(budget, currency)}` : ""}. Confirm current prices before booking.`
+                : "Your total for everyone, in the currency you choose. Destination budgets are estimates, not live quotes."}
+            </p>
           </section>
 
           <section className={styles.summaryActions}>

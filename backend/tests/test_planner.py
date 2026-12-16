@@ -217,3 +217,21 @@ def test_resolve_trip_days_precedence():
 def test_docs_are_not_public_by_default():
     assert client.get("/docs").status_code == 404
     assert client.get("/openapi.json").status_code == 404
+
+
+def test_arrival_and_departure_reach_first_and_last_day_prompts(monkeypatch):
+    calls = install_fake(monkeypatch, default_responder)
+    _, events = stream({"prompt": "Plan a 3-day trip to Kyoto", "arrivalTime": "Evening", "departureTime": "Morning"})
+    assert events[-1]["event"] == "complete"
+    overview, day1, day2, day3 = calls
+    assert "ARRIVAL ON DAY 1: Evening" in overview
+    assert "before the traveller arrives in the evening" in day1
+    assert "ARRIVAL ON DAY 1" not in day2
+    assert "leaves in the morning" in day3
+
+
+def test_unknown_timing_forbids_invented_flights(monkeypatch):
+    calls = install_fake(monkeypatch, default_responder)
+    stream({"prompt": "Plan a 2-day trip to Kyoto"})
+    assert "do not invent a flight" in calls[1]
+    assert "digits only" in calls[2]

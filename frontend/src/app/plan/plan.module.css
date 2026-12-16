@@ -1094,3 +1094,52 @@
     flex-direction: column;
   }
 }
+
+/* ---------------------------------------------------------------------------
+   Day timeline (activities grouped by part of day).
+   These classes were referenced by PlanStudio.tsx but never defined, so
+   activities rendered as unstyled text.
+   --------------------------------------------------------------------------- */
+.experienceTimeline { display: grid; gap: 14px; padding-top: 2px; }
+.experiencePeriod { position: relative; display: grid; gap: 8px; }
+.periodHeading { display: flex; align-items: center; gap: 8px; }
+.periodHeading h4 { margin: 0; color: var(--text-secondary); font-size: 8px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; }
+.periodDot { width: 7px; height: 7px; flex: 0 0 7px; border-radius: 50%; background: var(--voyage-copper); box-shadow: 0 0 0 3px rgba(244, 91, 22, .12); }
+.experienceCards { display: grid; gap: 8px; margin-left: 3px; padding-left: 14px; border-left: 1px solid var(--border-subtle); }
+.experienceCard { display: grid; gap: 6px; min-width: 0; padding: 12px 14px; border: 1px solid var(--border-subtle); border-radius: 13px; background: rgba(255, 253, 250, .72); transition: border-color 170ms ease, transform 170ms ease; }
+.experienceCard:hover { border-color: rgba(244, 91, 22, .35); }
+.experienceCard h5 { margin: 0; color: var(--text-primary); font-family: var(--font-editorial-serif, Georgia, serif); font-size: 14px; font-weight: 500; line-height: 1.3; }
+.experienceCard p { margin: 0; color: var(--text-secondary); font-size: 10.5px; line-height: 1.6; }
+.experienceMeta { display: flex; flex-wrap: wrap; gap: 6px; }
+.experienceMeta span { display: inline-flex; align-items: center; min-height: 20px; padding: 0 8px; border-radius: 999px; background: var(--surface-secondary); color: var(--text-primary); font-size: 9px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.experienceMeta span:first-child { background: var(--voyage-forest); color: #fffdfa; }
+.experienceFooter { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; color: var(--text-secondary); font-size: 9px; }
+.experienceFooter strong { color: var(--text-primary); font-size: 9.5px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.localTip { display: grid; gap: 3px; margin-top: 2px; padding: 8px 10px; border-left: 2px solid var(--voyage-copper); border-radius: 0 9px 9px 0; background: rgba(244, 91, 22, .06); }
+.localTip strong { color: var(--voyage-copper); font-size: 8px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+.localTip span { color: var(--text-primary); font-size: 10px; line-height: 1.55; }
+
+/* Day being generated: a quiet skeleton row under the finished days. */
+.dayPending { display: flex; min-height: 66px; align-items: center; gap: 13px; padding: 10px 13px; border: 1px dashed var(--border-strong); border-radius: 14px; background: var(--surface-primary); color: var(--text-secondary); font-size: 10px; }
+.dayPending .dayNumber { color: var(--voyage-copper); animation: plannerPulse 1.2s ease-in-out infinite alternate; }
+.loadingCardCompact { padding: 13px 16px; }
+
+/* Missing-details prompt and highlighted fields. */
+.detailsNotice { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 10px; padding: 12px 14px; border: 1px solid rgba(244, 91, 22, .35); border-radius: 13px; background: rgba(244, 91, 22, .06); color: var(--text-primary); font-size: 10.5px; line-height: 1.5; }
+.detailsNotice > span { color: var(--voyage-copper); font-size: 15px; line-height: 1.2; }
+.detailFieldMissing { border-color: var(--voyage-copper); box-shadow: 0 0 0 3px rgba(244, 91, 22, .1); }
+.detailField input:disabled, .detailField select:disabled { opacity: .7; cursor: not-allowed; }
+.comingSoon { color: var(--text-muted); font-size: 9px; font-style: italic; }
+
+:global(:root[data-theme="dark"]) .experienceCard { background: rgba(20, 30, 46, .6); }
+:global(:root[data-theme="dark"]) .experienceMeta span:first-child { background: #d6c6a5; color: #0b1220; }
+
+@media (max-width: 620px) {
+  .dayDetails { padding: 0 12px 14px 12px; }
+  .experienceCards { padding-left: 10px; }
+  .experienceCard { padding: 11px 12px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dayPending .dayNumber { animation: none; }
+}

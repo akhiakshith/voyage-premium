@@ -1,3 +1,12 @@
+# VOYAGE — P0: Plan page you can show people (16 Dec 2026)
+
+- Itinerary activities are styled (time and duration chips, group cost, local-tip callout). The 9 classes the page used were never defined, so activities showed as raw text.
+- Days appear as they are generated, with a "Day N is being planned" row, instead of only after the whole trip finishes.
+- Planning needs travellers and a total budget. Both are read from the prompt when stated ("for 4 people under ₹2 lakh"); otherwise the fields are highlighted and "Continue planning" resumes the request. The duration box follows a duration stated in the prompt.
+- New "Arriving on day 1" and "Leaving on the last day" fields. When unknown, the AI is told to keep the first and last day light and never invent flights or check-in times.
+- Costs are numbers for the whole group, shown as money in the trip currency (₹1,20,000 / $120,000). Plurals fixed ("1 stop", "1 day planned").
+- Sidebar and quick tools only show actions that do what they say: page sections, plus real links to Stays, Explore and Maps. The Flights card points to the wallet instead of implying flight search.
+
 # VOYAGE — technical audit fixes (16 Dec 2026)
 
 ## Security

@@ -22,6 +22,8 @@ class PlannerRequest(BaseModel):
     endDate: str = Field(default="", max_length=10)
     ageGroup: str = Field(default="To confirm", max_length=80)
     ageGroups: str = Field(default="To confirm", max_length=120)
+    arrivalTime: str = Field(default="Not sure", max_length=40)
+    departureTime: str = Field(default="Not sure", max_length=40)
     messages: list[ChatTurn] = Field(default_factory=list, max_length=40)
 
     @field_validator("prompt")
