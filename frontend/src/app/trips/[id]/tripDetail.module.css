@@ -1,0 +1,29 @@
+.page { display: grid; gap: 18px; max-width: 1180px; margin: 0 auto; }
+.header { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; padding: 24px; border: 1px solid var(--border-subtle); border-radius: 22px; background: rgba(255, 253, 250, .9); }
+.header h1 { margin: 6px 0 4px; font-family: var(--font-editorial-serif, Georgia, serif); font-size: clamp(28px, 3.4vw, 44px); font-style: italic; font-weight: 400; line-height: 1.05; }
+.header p { margin: 0; color: var(--text-secondary); font-size: 12px; }
+.header .overview { max-width: 640px; margin-top: 8px; font-size: 13px; line-height: 1.6; }
+.back { display: inline-block; margin-bottom: 10px; color: var(--text-secondary); font-size: 11px; text-decoration: none; }
+.back:hover { color: var(--voyage-copper); }
+.eyebrow { display: block; color: var(--voyage-copper); font-size: 9px; font-weight: 700; letter-spacing: .16em; }
+.actions { display: flex; flex-wrap: wrap; gap: 7px; }
+.primary, .action { display: inline-flex; align-items: center; min-height: 38px; padding: 0 15px; border: 1px solid var(--border-subtle); border-radius: 999px; background: transparent; color: var(--voyage-forest); font: inherit; font-size: 11px; text-decoration: none; cursor: pointer; }
+.primary { border-color: var(--voyage-forest); background: var(--voyage-forest); color: #fffdfa; }
+.action:hover { border-color: var(--voyage-copper); }
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) 280px; align-items: start; gap: 18px; }
+.days { display: grid; gap: 9px; }
+.side { display: grid; gap: 12px; position: sticky; top: calc(var(--voyage-header-height, 76px) + 18px); }
+.card { padding: 16px; border: 1px solid var(--border-subtle); border-radius: 18px; background: rgba(255, 253, 250, .86); }
+.card dl { display: grid; gap: 6px; margin: 10px 0 0; }
+.card dl > div { display: flex; justify-content: space-between; font-size: 11px; }
+.card dt { color: var(--text-secondary); }
+.card dd { margin: 0; font-variant-numeric: tabular-nums; }
+.total { margin-top: 3px; padding-top: 7px; border-top: 1px solid var(--border-subtle); font-weight: 600; }
+.big { display: block; margin-top: 6px; font-family: var(--font-editorial-serif, Georgia, serif); font-size: 26px; font-weight: 400; }
+.card ul { margin: 8px 0 0; padding-left: 16px; color: var(--text-secondary); font-size: 11px; line-height: 1.6; }
+.notice { display: grid; justify-items: start; gap: 10px; max-width: 640px; margin: 40px auto; padding: 22px; border: 1px solid var(--border-subtle); border-radius: 18px; background: rgba(255, 253, 250, .9); color: var(--text-primary); font-size: 13px; }
+.notice p { margin: 0; }
+@media (max-width: 900px) {
+  .layout { grid-template-columns: 1fr; }
+  .side { position: static; }
+}

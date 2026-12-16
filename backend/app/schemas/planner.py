@@ -1,3 +1,5 @@
+from typing import Any
+
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 
@@ -32,3 +34,11 @@ class PlannerRequest(BaseModel):
         if not value.strip():
             raise ValueError("Describe the trip you want to plan.")
         return value
+
+
+class RefineRequest(PlannerRequest):
+    """Change an existing plan. Only the affected days are regenerated."""
+
+    trip: dict[str, Any]
+    instruction: str = Field(min_length=2, max_length=1000)
+    dayNumbers: list[int] = Field(default_factory=list, max_length=21)

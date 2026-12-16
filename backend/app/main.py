@@ -19,11 +19,12 @@ from supabase import Client, create_client
 from app.core.cache import cache_set, cached, invalidate
 from app.core.ratelimit import SlidingWindowLimiter, client_key
 from app.integrations.openrouter import generate_json
-from app.schemas.planner import PlannerRequest
+from app.schemas.planner import PlannerRequest, RefineRequest
 from app.services.planner import (
     MAX_TRIP_DAYS,
     create_plan,
     dates_label,
+    days_from_text,
     duration_label,
     history_text,
     planner_prompt,  # noqa: F401  (re-exported for tests and callers)
@@ -64,7 +65,7 @@ app.add_middleware(
 # Per-instance limiters. Use Redis-backed buckets if the service is scaled out.
 api_limiter = SlidingWindowLimiter(RATE_LIMIT, 60)
 planner_limiter = SlidingWindowLimiter(PLANNER_RATE_LIMIT, 3600)
-PLANNER_PATHS = {"/api/v1/plan", "/api/v1/plan/stream"}
+PLANNER_PATHS = {"/api/v1/plan", "/api/v1/plan/stream", "/api/v1/plan/refine"}
 
 def db_for_token(token: str) -> Client:
     if not SUPABASE_URL or not SUPABASE_KEY:
@@ -386,15 +387,25 @@ CONVERSATION:
 {history_text(data, limit=8, max_chars=2000)}"""
 
 
-def day_prompt(data: PlannerRequest, trip: dict, day_number: int, total_days: int, previous_days: list) -> str:
+def day_prompt(
+    data: PlannerRequest, trip: dict, day_number: int, total_days: int, previous_days: list,
+    instruction: str = "", current_day: dict | None = None,
+) -> str:
     position = "first (arrival) day" if day_number == 1 else "final (departure) day" if day_number == total_days else "a full day"
+    change = ""
+    if instruction:
+        change = (
+            f"\nTHE TRAVELLER ASKED FOR THIS CHANGE: {instruction[:1000]}\n"
+            f"CURRENT VERSION OF THIS DAY (rewrite it to satisfy the change; keep what still fits):\n"
+            f"{json.dumps(current_day or {}, ensure_ascii=False)[:6000]}\n"
+        )
     return f"""Return only valid JSON in this structure:
 {{"dailyItinerary":[{{"day":"Day {day_number}","location":"string","title":"string",
 "activities":[{{"period":"morning|afternoon|evening|flexible","time":"string",
 "title":"string","description":"string","duration":"string",
 "estimatedCost":"string","localTip":"string","lat":0.0,"lng":0.0}}],
-"transport":"string","stay":"string"}}]}}
-Create exactly ONE detailed itinerary day: Day {day_number} of {total_days}. This is the {position}; plan its pace accordingly.
+"transport":"string","stay":"string","stayCost":"string","transportCost":"string"}}]}}
+Create exactly ONE detailed itinerary day: Day {day_number} of {total_days}. This is the {position}; plan its pace accordingly.{change}
 DESTINATION: {trip['destination']}
 TRIP OVERVIEW: {trip['overview']}
 CITY ALLOCATION: {json.dumps(trip['cities'], ensure_ascii=False)}
@@ -406,6 +417,8 @@ ORIGINAL REQUEST: {data.prompt}
 PREVIOUS DAYS (stay consistent with these locations and avoid repeating activities):
 {json.dumps(previous_days, ensure_ascii=False)}
 lat and lng are the approximate decimal coordinates of the activity's place (null if it has no fixed place).
+stayCost is the accommodation cost for the whole party for this night (digits only; 0 on the departure day).
+transportCost is local transport for the whole party for this day (digits only).
 Include 3 or 4 useful activities, realistic travel distances, meal breaks,
 rest, transport and accommodation guidance. Group nearby attractions.
 Only move between cities when the city allocation says so, and include the transfer time.
@@ -513,6 +526,77 @@ async def plan_stream(data: PlannerRequest, request: Request, authorization: str
         media_type="application/x-ndjson",
         headers={"Cache-Control": "no-cache, no-transform", "X-Accel-Buffering": "no"},
     )
+
+@app.post("/api/v1/plan/refine")
+async def plan_refine(data: RefineRequest, authorization: str | None = Header(default=None)):
+    """Apply a change to an existing plan by regenerating only the days it affects."""
+    if not os.getenv("OPENROUTER_API_KEY"):
+        raise HTTPException(503, "The AI planning service is not configured.")
+    optional_planner_auth(authorization)
+    trip = data.trip
+    days = trip.get("dailyItinerary")
+    if not isinstance(days, list) or not 1 <= len(days) <= MAX_TRIP_DAYS:
+        raise HTTPException(400, "This plan has no valid days to change.")
+    if len(json.dumps(trip, ensure_ascii=False)) > 300_000:
+        raise HTTPException(400, "This plan is too large to edit.")
+    for key in ("destination", "overview"):
+        if not isinstance(trip.get(key), str):
+            raise HTTPException(400, "This plan is missing its destination or overview.")
+    trip.setdefault("cities", [])
+    total = len(days)
+
+    targets = sorted({n for n in data.dayNumbers if 1 <= n <= total}) or days_from_text(data.instruction, total)
+    summary = ""
+    if not targets:
+        outline = "\n".join(
+            f"Day {i + 1}: {d.get('title', '')} ({d.get('location', '')})" for i, d in enumerate(days) if isinstance(d, dict)
+        )
+        routed, _ = await generate_json(
+            f"""Return only JSON: {{"days":[numbers],"summary":"string"}}.
+A traveller wants to change their {total}-day plan for {trip['destination']}.
+PLAN:
+{outline}
+CHANGE REQUEST: {data.instruction}
+List the day numbers that must change to satisfy the request (all of them if it affects the whole trip,
+for example a lower budget or a slower pace). summary is one short sentence describing the change.""",
+            "itinerary", max_tokens=300, timeout_seconds=25,
+        )
+        raw = routed.get("days")
+        targets = sorted({int(n) for n in raw if isinstance(n, (int, float)) and 1 <= int(n) <= total}) if isinstance(raw, list) else []
+        summary = str(routed.get("summary") or "")[:300]
+    if not targets:
+        raise HTTPException(422, "Tell VOYAGE which day to change, for example \"make Day 2 slower\".")
+
+    deadline = time.monotonic() + 110
+    new_days = list(days)
+    for n in targets:
+        if deadline - time.monotonic() < 12:
+            raise HTTPException(503, "Updating the plan took too long. Try changing fewer days at once.")
+        others = [
+            {"day": f"Day {i + 1}", "location": d.get("location", ""), "activities": [a.get("title", "") for a in d.get("activities", []) if isinstance(a, dict)]}
+            for i, d in enumerate(new_days) if i != n - 1 and isinstance(d, dict)
+        ]
+        result, _ = await generate_json(
+            day_prompt(data, trip, n, total, others, instruction=data.instruction, current_day=new_days[n - 1]),
+            "itinerary", max_tokens=2500, timeout_seconds=min(40, deadline - time.monotonic() - 5),
+        )
+        returned = result.get("dailyItinerary")
+        if isinstance(returned, dict):
+            returned = [returned]
+        if not isinstance(returned, list) or len(returned) != 1:
+            raise HTTPException(502, f"The AI did not return a valid Day {n}.")
+        try:
+            new_days[n - 1] = sanitise_day(returned[0], n, trip["destination"])
+        except ValueError as exc:
+            raise HTTPException(502, str(exc)) from None
+
+    updated = {**trip, "dailyItinerary": new_days}
+    return {
+        "trip": updated,
+        "changedDays": targets,
+        "summary": summary or f"Updated {'Day ' + str(targets[0]) if len(targets) == 1 else str(len(targets)) + ' days'} as you asked.",
+    }
+
 
 @app.get("/")
 def root():

@@ -66,6 +66,27 @@ def duration_label(days: int | None, fallback: str) -> str:
     return "1 day" if days == 1 else f"{days} days"
 
 
+_ORDINALS = {"first": 1, "second": 2, "third": 3, "fourth": 4, "fifth": 5, "sixth": 6, "seventh": 7}
+
+
+def days_from_text(text: str, total_days: int) -> list[int]:
+    """Day numbers a change request names: "day 2", "days 2 and 4", "day 3-5", "first day", "last day"."""
+    lower = text.lower()
+    found: set[int] = set()
+    for start, end in re.findall(r"\bdays?\s*(\d{1,2})\s*(?:-|–|to)\s*(\d{1,2})\b", lower):
+        found.update(range(int(start), int(end) + 1))
+    for group in re.findall(r"\bdays?\s+((?:\d{1,2}\s*(?:,|and|&)?\s*)+)", lower):
+        found.update(int(n) for n in re.findall(r"\d{1,2}", group))
+    for word, number in _ORDINALS.items():
+        if re.search(rf"\b{word} day\b", lower):
+            found.add(number)
+    if re.search(r"\b(last|final|departure) day\b", lower):
+        found.add(total_days)
+    if re.search(r"\b(arrival) day\b", lower):
+        found.add(1)
+    return sorted(n for n in found if 1 <= n <= total_days)
+
+
 def dates_label(data: PlannerRequest) -> str:
     if data.startDate and data.endDate:
         return f"{data.startDate} to {data.endDate} (inclusive)"
@@ -183,6 +204,16 @@ def sanitise_activity(activity: Any) -> dict | None:
     }
 
 
+def money_digits(value: Any) -> str:
+    """A cost the model wrote ("₹3,500", "3500 INR", 3500) as plain digits, or "" if it has none."""
+    text = _text(value, 60).replace(",", "")
+    match = re.search(r"\d+(?:\.\d+)?", text)
+    if not match:
+        return ""
+    amount = float(match.group())
+    return str(int(round(amount)))
+
+
 def sanitise_day(day: Any, day_number: int, fallback_location: str = "") -> dict:
     if not isinstance(day, dict):
         raise ValueError(f"Day {day_number} is not an object.")
@@ -197,6 +228,9 @@ def sanitise_day(day: Any, day_number: int, fallback_location: str = "") -> dict
         "activities": activities,
         "transport": _text(day.get("transport"), 800),
         "stay": _text(day.get("stay"), 800),
+        # Group totals for the day; used for the itemised budget.
+        "stayCost": money_digits(day.get("stayCost")),
+        "transportCost": money_digits(day.get("transportCost")),
     }
 
 

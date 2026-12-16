@@ -503,3 +503,6 @@
     box-shadow: 0 10px 28px rgba(49, 39, 26, 0.045);
   }
 }
+
+.cardLink { color: inherit; text-decoration: none; }
+.cardLink:hover { color: var(--voyage-copper); }

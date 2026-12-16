@@ -8,6 +8,7 @@ import styles from "./plan.module.css";
 import { saveTrip } from "@/lib/supabase/data";
 import { budgetFromText, daysLabel, durationFromText, escapeHtml, hasNamedDestination, inclusiveDays, isValidCoordinate, travellersFromText } from "@/lib/plan/intent";
 import { formatMoney, hasBudget, plural } from "@/lib/plan/format";
+import { computeBudget } from "@/lib/plan/budget";
 import {
   deletePlan, getActivePlanId, getPlan, newPlanId, onPlansChanged, parsePlans, plansSnapshot, setActivePlanId, upsertPlan,
   type PlanInputs, type SavedPlan,
@@ -56,6 +57,8 @@ type Trip = {
     activities: (string | TripActivity)[];
     transport: string;
     stay: string;
+    stayCost?: string;
+    transportCost?: string;
   }[];
   practicalNotes: string[];
 };
@@ -156,6 +159,9 @@ export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
   const plans = useMemo(() => parsePlans(plansRaw), [plansRaw]);
   const [activePlanId, setActivePlanIdState] = useState<string | null>(null);
   const [compareOpen, setCompareOpen] = useState(false);
+  // Editing an existing plan: which days are being rewritten, and any error.
+  const [refining, setRefining] = useState<number[] | "routing" | null>(null);
+  const [refineError, setRefineError] = useState("");
   const planIdRef = useRef<string | null>(null);
   const pendingAccountSaveRef = useRef(false);
   const persistRef = useRef<() => Promise<void>>(async () => {});
@@ -229,6 +235,78 @@ export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
     if (!window.confirm(`Remove “${plan.trip.title}” from this device?`)) return;
     deletePlan(plan.id);
     if (planIdRef.current === plan.id) handleNewTrip();
+  }
+
+  /**
+   * Change the current plan in place. The API rewrites only the days the request
+   * affects (named days, or the ones it picks for whole-trip requests).
+   */
+  async function refinePlan(instruction: string, dayNumbers: number[] = []) {
+    const text = instruction.trim();
+    if (!trip || !text || loading || refining) return;
+    setRefineError("");
+    setRefining(dayNumbers.length ? dayNumbers : "routing");
+    const inputs = currentInputs();
+    try {
+      const response = await fetch("/api/plan/refine", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          mode: "itinerary",
+          prompt: inputs.prompt || trip.title,
+          duration: inputs.duration,
+          travellers: inputs.travellers,
+          budget: inputs.budget,
+          currency: inputs.currency,
+          startDate: inputs.startDate,
+          endDate: inputs.endDate,
+          arrivalTime: inputs.arrivalTime,
+          departureTime: inputs.departureTime,
+          ageGroup: inputs.ageGroup,
+          ageGroups: inputs.ageGroups,
+          trip,
+          instruction: text,
+          dayNumbers,
+        }),
+        signal: AbortSignal.timeout(120_000),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || !data.trip) throw new Error(data.error || data.detail || "The plan could not be updated.");
+      const updated = data.trip as Trip;
+      const changed: number[] = Array.isArray(data.changedDays) ? data.changedDays : [];
+      const nextMessages: ChatMessage[] = [
+        ...messages,
+        { role: "user", content: dayNumbers.length ? `Day ${dayNumbers.join(", ")}: ${text}` : text },
+        { role: "assistant", content: String(data.summary || "Plan updated.") },
+      ];
+      setTrip(updated);
+      setMessages(nextMessages);
+      setMessage("");
+      setHasSavedTrip(false);
+      setSaveNotice(changed.length ? `Updated ${changed.map((n) => `Day ${n}`).join(", ")}. Save to Trips again to keep this version in your account.` : "");
+      if (changed.length) setExpandedDay(changed[0] - 1);
+      const id = planIdRef.current ?? newPlanId();
+      const existing = getPlan(id);
+      upsertPlan({
+        id,
+        createdAt: existing?.createdAt ?? new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+        trip: updated,
+        inputs: existing?.inputs ?? inputs,
+        messages: nextMessages,
+        savedToAccount: false,
+      });
+      selectPlanId(id);
+      if (changed.length) window.setTimeout(() => scrollToSection("plan-itinerary"), 80);
+    } catch (err) {
+      setRefineError(
+        err instanceof Error && (err.name === "TimeoutError" || err.name === "AbortError")
+          ? "Updating the plan took too long. Try changing one day at a time."
+          : err instanceof Error ? err.message : "The plan could not be updated.",
+      );
+    } finally {
+      setRefining(null);
+    }
   }
 
   function startRequest() {
@@ -860,6 +938,9 @@ export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
     }
   }
 
+  const breakdown = trip && !loading ? computeBudget(trip.dailyItinerary, budget) : null;
+  const breakdownCurrency = trip?.currency || currency;
+
   return (
     <div className={styles.studio}>
       <div className={styles.workspace}>
@@ -902,7 +983,7 @@ export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
                         aria-selected={active}
                         className={styles.planTabButton}
                         onClick={() => { loadPlan(plan); setCompareOpen(false); scrollToSection("plan-overview"); }}
-                        disabled={loading && !active}
+                        disabled={(loading || refining !== null) && !active}
                       >
                         <strong>{plan.trip.title}</strong>
                         <small>
@@ -1341,9 +1422,25 @@ export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
                             })}
                           </div>
                           <div className={styles.dayLogistics}>
-                            <span><b>Getting around</b>{day.transport}</span>
-                            <span><b>Stay</b>{day.stay}</span>
+                            <span><b>Getting around</b>{day.transport}{day.transportCost ? ` · ${formatMoney(day.transportCost, trip.currency || currency)}` : ""}</span>
+                            <span><b>Stay</b>{day.stay}{day.stayCost && day.stayCost !== "0" ? ` · ${formatMoney(day.stayCost, trip.currency || currency)} for the night` : ""}</span>
                           </div>
+                          {!loading && (
+                            <form
+                              className={styles.dayEdit}
+                              onSubmit={(event) => {
+                                event.preventDefault();
+                                const field = event.currentTarget.elements.namedItem("change") as HTMLInputElement | null;
+                                const value = field?.value.trim() || "Suggest a different, better version of this day.";
+                                void refinePlan(value, [index + 1]).then(() => { if (field) field.value = ""; });
+                              }}
+                            >
+                              <input name="change" placeholder={`Change Day ${index + 1}: slower pace, more food, kid-friendly…`} aria-label={`What should change on Day ${index + 1}`} disabled={refining !== null} />
+                              <button type="submit" disabled={refining !== null}>
+                                {Array.isArray(refining) && refining.includes(index + 1) ? "Rewriting…" : `Regenerate Day ${index + 1}`}
+                              </button>
+                            </form>
+                          )}
                         </div>
                       )}
                     </article>
@@ -1401,11 +1498,33 @@ export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
                   <small>{item.role === "user" ? "YOU" : "VOYAGE AI"}</small>{item.content}
                 </div>
               ))}
-              <form className={styles.refineForm} onSubmit={(event) => handleSubmit(event, true)}>
+              {refineError && <p className={styles.refineError} role="alert">{refineError}</p>}
+              <form
+                className={styles.refineForm}
+                onSubmit={(event) => {
+                  if (trip && !loading) {
+                    event.preventDefault();
+                    void refinePlan(message);
+                  } else {
+                    handleSubmit(event, true);
+                  }
+                }}
+              >
                 <span>✧</span>
-                <input value={message} onChange={(event) => setMessage(event.target.value)} placeholder="Refine your journey…" aria-label="Refine your trip" disabled={loading}/>
-                <button type="submit" disabled={!message.trim() || loading}>{loading ? "…" : "→"}</button>
+                <input
+                  value={message}
+                  onChange={(event) => setMessage(event.target.value)}
+                  placeholder={trip ? "Change something: “make Day 2 slower”, “cheaper stays”…" : "Refine your journey…"}
+                  aria-label="Refine your trip"
+                  disabled={loading || refining !== null}
+                />
+                <button type="submit" disabled={!message.trim() || loading || refining !== null}>{loading || refining ? "…" : "→"}</button>
               </form>
+              {refining && (
+                <p className={styles.refineStatus} role="status">
+                  {refining === "routing" ? "Working out which days to change…" : `Rewriting ${refining.map((n) => `Day ${n}`).join(", ")}…`}
+                </p>
+              )}
             </section>
           )}
         </div>
@@ -1427,6 +1546,36 @@ export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
             )}
           </section>
 
+          {breakdown && breakdown.itemised && (
+              <section className={styles.breakdownCard} aria-label="Itemised budget">
+                <span className={styles.sectionEyebrow}>ITEMISED BUDGET</span>
+                <dl>
+                  <div><dt>Stays</dt><dd>{formatMoney(String(breakdown.stays), breakdownCurrency)}</dd></div>
+                  <div><dt>Activities &amp; food</dt><dd>{formatMoney(String(breakdown.activities), breakdownCurrency)}</dd></div>
+                  <div><dt>Local transport</dt><dd>{formatMoney(String(breakdown.transport), breakdownCurrency)}</dd></div>
+                  <div><dt>Buffer (10%)</dt><dd>{formatMoney(String(breakdown.buffer), breakdownCurrency)}</dd></div>
+                  <div className={styles.breakdownTotal}><dt>Total</dt><dd>{formatMoney(String(breakdown.total), breakdownCurrency)}</dd></div>
+                </dl>
+                {breakdown.budget !== null && breakdown.difference !== null && (
+                  <p className={breakdown.status === "over" ? styles.breakdownOver : breakdown.status === "tight" ? styles.breakdownTight : styles.breakdownOk}>
+                    {breakdown.status === "over"
+                      ? `Over your ${formatMoney(String(breakdown.budget), breakdownCurrency)} budget by ${formatMoney(String(-breakdown.difference), breakdownCurrency)}.`
+                      : breakdown.status === "tight"
+                        ? `Within budget, with ${formatMoney(String(breakdown.difference), breakdownCurrency)} to spare. That's tight.`
+                        : `Within budget, with ${formatMoney(String(breakdown.difference), breakdownCurrency)} to spare.`}
+                  </p>
+                )}
+                {breakdown.status === "over" && (
+                  <button type="button" className={styles.copyButton} onClick={() => void refinePlan(`Bring the total under ${formatMoney(String(breakdown.budget), breakdownCurrency)}: cheaper stays and activities, keep the highlights.`)} disabled={refining !== null}>
+                    {refining ? "Updating…" : "Make it fit my budget"}
+                  </button>
+                )}
+                <p className={styles.breakdownNote}>Excludes flights or trains to get there. Estimates for {travellers}; check prices before booking.</p>
+              </section>
+          )}
+
+          {/* The AI's single rough figure is only shown when there is no itemised total. */}
+          {!(breakdown && breakdown.itemised) && (
           <section className={styles.budgetCard}>
             <span className={styles.sectionEyebrow}>ESTIMATED BUDGET</span>
             <strong>{trip ? formatMoney(trip.estimatedBudget, trip.currency || currency) : hasBudget(budget) ? formatMoney(budget, currency) : "Add your budget"}</strong>
@@ -1436,6 +1585,7 @@ export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
                 : "Your total for everyone, in the currency you choose. Destination budgets are estimates, not live quotes."}
             </p>
           </section>
+          )}
 
           <section className={styles.summaryActions}>
             {trip && !loading && (
@@ -1475,6 +1625,13 @@ export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
 }
 
 
+/** Itemised total when the plan has per-night costs, otherwise the AI's overall figure. */
+function planTotal(plan: SavedPlan): number {
+  const b = computeBudget(plan.trip.dailyItinerary, plan.inputs.budget);
+  if (b.itemised) return b.total;
+  return Number(String(plan.trip.estimatedBudget).replace(/[^\d.]/g, "")) || 0;
+}
+
 function costTotal(plan: SavedPlan): number {
   let total = 0;
   for (const day of plan.trip.dailyItinerary) {
@@ -1494,12 +1651,12 @@ function PlanComparison({ plans, activeId, onOpen }: { plans: SavedPlan[]; activ
     { label: "Length", value: (p) => plural(p.trip.dailyItinerary.length, "day") },
     { label: "Travellers", value: (p) => p.inputs.travellers },
     { label: "Your budget", value: (p) => (hasBudget(p.inputs.budget) ? formatMoney(p.inputs.budget, p.inputs.currency) : "Not set") },
-    { label: "AI estimate (total)", value: (p) => formatMoney(p.trip.estimatedBudget, p.trip.currency) },
+    { label: "Estimated total", value: (p) => (planTotal(p) ? formatMoney(String(planTotal(p)), p.trip.currency) : "Not estimated") },
     {
       label: "Fits the budget?",
       value: (p) => {
         const budget = Number(String(p.inputs.budget).replace(/[^\d.]/g, ""));
-        const estimate = Number(String(p.trip.estimatedBudget).replace(/[^\d.]/g, ""));
+        const estimate = planTotal(p);
         if (!budget || !estimate) return "Can't tell";
         return estimate <= budget ? "Yes" : `Over by ${formatMoney(String(estimate - budget), p.trip.currency)}`;
       },

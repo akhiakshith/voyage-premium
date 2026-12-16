@@ -21,6 +21,8 @@ export type PlanDay = {
   activities: (string | PlanActivity)[];
   transport: string;
   stay: string;
+  stayCost?: string;
+  transportCost?: string;
 };
 
 export type PlanTrip = {

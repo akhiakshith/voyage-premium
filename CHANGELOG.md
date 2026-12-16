@@ -18,6 +18,15 @@
 
 # VOYAGE — technical audit fixes (16 Dec 2026)
 
+## P1 — Budget you can trust, edits in place, saved trip pages
+
+- Itemised budget on every plan: stays, activities & food, local transport and a 10% buffer, compared to the traveller's budget (within / tight / over). Flights or trains to get there are excluded and say so.
+- "Make it fit my budget" appears when a plan runs over.
+- Changing a plan no longer rebuilds it: new `POST /api/v1/plan/refine` (proxied at `/api/plan/refine`) regenerates only the days the request touches ("day 2", "last day", or routed by the model for "make it cheaper"). Each day also has its own "Regenerate Day N" box.
+- Refined plans stay in the same tab and keep their local save; the planner reminds you to save to Trips again.
+- New saved-trip page at `/trips/[id]` with day cards, itemised budget, and Open in planner / Stays / Places / Map. Trip cards link to it.
+- Compare view uses the itemised total; the AI's single rough estimate is hidden when an itemised one exists.
+
 ## Security
 - Collaboration RLS: editors could never update shared trips (policy compared `trip_members.id` to itself). Fixed in `202612160001_fix_editor_update_policy.sql`, which also blocks owner reassignment — once editors can update, the owner policy's WITH CHECK would otherwise let an editor set `user_id` to themselves.
 - AI planner abuse: per-visitor hourly limit for `/plan` and `/plan/stream`; the Next.js proxy forwards the browser IP with a shared secret (`VOYAGE_PROXY_SECRET`) so all Vercel traffic is no longer one rate-limit bucket. Optional `PLANNER_REQUIRE_AUTH`.

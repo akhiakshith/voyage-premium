@@ -92,9 +92,9 @@ export default function TripsPage() {
           {loading ? <div className={styles.emptyState} role="status">Loading your trips…</div> :
             visible.length ? <div className={view === "grid" ? styles.tripGrid : styles.tripList}>{visible.map((trip) => (
               <article className={styles.tripCard} key={trip.id}>
-                <div className={styles.cardImage} style={{ backgroundImage: imageFor(trip.destination), backgroundSize: "cover", backgroundPosition: "center" }} />
+                <Link href={`/trips/${trip.id}`} aria-label={`Open ${trip.title}`} className={styles.cardImage} style={{ backgroundImage: imageFor(trip.destination), backgroundSize: "cover", backgroundPosition: "center", display: "block" }} />
                 <div className={styles.cardBody}>
-                  <h3>{trip.title}</h3><p className={styles.cardDestination}>{trip.destination}</p>
+                  <h3><Link href={`/trips/${trip.id}`} className={styles.cardLink}>{trip.title}</Link></h3><p className={styles.cardDestination}>{trip.destination}</p>
                   <div className={styles.cardMeta}><span>▦ {dateLabel(trip.start_date, trip.end_date)}</span><span>♙ {trip.travellers} travellers</span></div>
                   <div className={styles.cardFooter}><span className={styles.status}>{statusLabel(trip.status)}</span><span>{trip.duration || "Duration not set"}</span></div>
                   {trip.access_role === "owner" ? <div className={styles.cardFooter}>

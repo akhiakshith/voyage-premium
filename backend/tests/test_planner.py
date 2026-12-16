@@ -242,3 +242,60 @@ def test_activity_coordinates_are_kept_only_when_valid():
     assert sanitise_activity({"title": "Free time", "lat": None, "lng": None})["lat"] is None
     assert sanitise_activity({"title": "Nowhere", "lat": 0, "lng": 0})["lng"] is None
     assert sanitise_activity({"title": "Bad", "lat": 123, "lng": 10})["lat"] is None
+
+
+from app.services.planner import days_from_text, money_digits  # noqa: E402
+
+
+def test_days_from_text():
+    assert days_from_text("make Day 2 slower", 4) == [2]
+    assert days_from_text("swap things on days 2 and 4", 4) == [2, 4]
+    assert days_from_text("day 1-3 are too busy", 4) == [1, 2, 3]
+    assert days_from_text("change the last day", 5) == [5]
+    assert days_from_text("make it cheaper", 3) == []
+    assert days_from_text("day 9", 3) == []
+
+
+def test_money_digits():
+    assert money_digits("₹3,500") == "3500"
+    assert money_digits("approx 1200 INR per night") == "1200"
+    assert money_digits("included") == ""
+
+
+def _plan(total=3):
+    return {"title": "Kyoto", "destination": "Kyoto", "overview": "o", "cities": [],
+            "dailyItinerary": [day(n) for n in range(1, total + 1)]}
+
+
+def test_refine_changes_only_the_named_day(monkeypatch):
+    calls = install_fake(monkeypatch, default_responder)
+    response = client.post("/api/v1/plan/refine", json={
+        "prompt": "Kyoto", "trip": _plan(), "instruction": "Make Day 2 slower"})
+    assert response.status_code == 200
+    body = response.json()
+    assert body["changedDays"] == [2]
+    assert len(calls) == 1 and "Make Day 2 slower" in calls[0] and "CURRENT VERSION OF THIS DAY" in calls[0]
+    assert body["trip"]["dailyItinerary"][0] == _plan()["dailyItinerary"][0]
+
+
+def test_refine_routes_whole_trip_requests(monkeypatch):
+    def responder(prompt):
+        if "CHANGE REQUEST" in prompt:
+            return json.dumps({"days": [1, 3], "summary": "Cheaper food and stays."})
+        return default_responder(prompt)
+    calls = install_fake(monkeypatch, responder)
+    body = client.post("/api/v1/plan/refine", json={
+        "prompt": "Kyoto", "trip": _plan(), "instruction": "make it cheaper"}).json()
+    assert body["changedDays"] == [1, 3]
+    assert body["summary"] == "Cheaper food and stays."
+    assert len(calls) == 3
+
+
+def test_refine_with_explicit_day_buttons_and_bad_input(monkeypatch):
+    install_fake(monkeypatch, lambda p: json.dumps({"days": [], "summary": ""}) if "CHANGE REQUEST" in p else default_responder(p))
+    ok = client.post("/api/v1/plan/refine", json={"prompt": "Kyoto", "trip": _plan(), "instruction": "more food", "dayNumbers": [3]})
+    assert ok.json()["changedDays"] == [3]
+    vague = client.post("/api/v1/plan/refine", json={"prompt": "Kyoto", "trip": _plan(), "instruction": "hmm"})
+    assert vague.status_code == 422
+    empty = client.post("/api/v1/plan/refine", json={"prompt": "Kyoto", "trip": {"destination": "x"}, "instruction": "Day 1 slower"})
+    assert empty.status_code == 400

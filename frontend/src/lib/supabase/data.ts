@@ -31,6 +31,11 @@ export async function listTrips() {
   return result.trips;
 }
 
+export async function getTrip(id: string) {
+  const result = await apiRequest<{ trip: StoredTrip }>(`/trips/${encodeURIComponent(id)}`);
+  return result.trip;
+}
+
 export async function saveTrip(input: {
   title: string; destination: string; duration: string; travellers: number;
   budget?: string; currency?: string; status?: StoredTrip["status"];
