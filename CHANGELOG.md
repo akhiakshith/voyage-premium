@@ -1,3 +1,30 @@
+# VOYAGE — technical audit fixes (16 Dec 2026)
+
+## Security
+- Collaboration RLS: editors could never update shared trips (policy compared `trip_members.id` to itself). Fixed in `202612160001_fix_editor_update_policy.sql`, which also blocks owner reassignment — once editors can update, the owner policy's WITH CHECK would otherwise let an editor set `user_id` to themselves.
+- AI planner abuse: per-visitor hourly limit for `/plan` and `/plan/stream`; the Next.js proxy forwards the browser IP with a shared secret (`VOYAGE_PROXY_SECRET`) so all Vercel traffic is no longer one rate-limit bucket. Optional `PLANNER_REQUIRE_AUTH`.
+- Rate-limit buckets and cache are now bounded (previously grew without limit).
+- Planner inputs are length-limited and `mode` is validated (all of it is sent to the model).
+- Destination map popups escape model output (Leaflet popups are innerHTML).
+- `/docs` and `/openapi.json` are off unless `EXPOSE_API_DOCS=true`. Docker image runs as a non-root user. pytest moved to `requirements-dev.txt` and bumped past PYSEC-2026-1845.
+
+## Planner correctness
+- Streaming planner crashed on any invalid day (`logger` was undefined), cutting the stream with no error; it now sends an `error` event.
+- Travel dates now decide the number of days (Dec 23 – Jan 2 produced a 7-day plan before). Dates are validated (format, order, not in the past).
+- Model output is normalised (activity periods, list/string fields, coordinates) so one malformed field can no longer crash the page or hide activities.
+- Plan page: the “named destination” check never matched (escaped regex), so “Plan a 5-day trip to Kyoto” went to generic discovery. Fixed and unit tested.
+- Long trips were cut off by a fixed 85 s limit in the browser and proxy; now an idle timeout plus `maxDuration = 300`. Verified a 21-day trip at ~89 s.
+- Retry repeats the failed action; “New trip” cancels an in-flight generation.
+
+## UI
+- AI dock no longer covers fixed side rails at 1024–1360 px, no longer covers the last section of each page, and drops a backdrop blur that was recomputed on every scroll frame.
+- Home: after the intro, a leftover transform turned the header and AI dock into non-fixed elements; returning visitors saw a blank page until hydration. Both fixed. Replay-intro button restored.
+- Trips: card images never rendered (bare URL in `background`).
+
+## Housekeeping
+- Removed gitignored `.bak`/`.backup` source copies, `.voyage-backup-*`, test caches and `supabase/.temp` (local stack secrets) from the working tree.
+- README/back-end README paths corrected (`backend/`, `frontend/`); CI runs unit tests, a production `npm audit`, and the RLS behaviour check.
+
 # VOYAGE — audit and premium pass
 
 ## Performance

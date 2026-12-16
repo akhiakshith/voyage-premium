@@ -16,3 +16,15 @@ services:
         sync: false
       - key: OPENROUTER_MODEL
         value: nvidia/nemotron-3.5-lightning:free
+      # Shared secret the Next.js planner proxy sends so the API can trust the
+      # forwarded browser IP for rate limiting. Set the same value in Vercel.
+      - key: VOYAGE_PROXY_SECRET
+        sync: false
+      # Render's edge appends the real client address to X-Forwarded-For.
+      - key: TRUST_PROXY_HEADERS
+        value: "true"
+      - key: PLANNER_RATE_LIMIT_PER_HOUR
+        value: "30"
+      # Set to "true" to restrict AI planning to signed-in users.
+      - key: PLANNER_REQUIRE_AUTH
+        value: "false"

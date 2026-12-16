@@ -7,7 +7,8 @@
     "build": "if [ -f ../.env ]; then dotenv -e ../.env -- next build; else next build; fi",
     "start": "if [ -f ../.env ]; then dotenv -e ../.env -- next start; else next start; fi",
     "lint": "eslint",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "node --test \"src/**/*.test.ts\""
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

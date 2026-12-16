@@ -1,13 +1,11 @@
 import { NextResponse } from "next/server";
+import { errorBody, plannerBackendUrl, plannerHeaders } from "@/lib/server/plannerProxy";
 
-// Keep the browser contract while the planner runs in FastAPI.
+// Destination discovery is a single model call; FastAPI caps it at ~75 s.
 export const maxDuration = 90;
 
 export async function POST(request: Request) {
-  const backendUrl = (
-    process.env.VOYAGE_API_URL ||
-    (process.env.NODE_ENV === "development" ? "http://localhost:8000" : "")
-  ).trim();
+  const backendUrl = plannerBackendUrl();
   if (!backendUrl) {
     return NextResponse.json(
       { error: "The Python planning service is not connected. Configure VOYAGE_API_URL in Vercel." },
@@ -23,17 +21,28 @@ export async function POST(request: Request) {
   }
 
   try {
-    const upstream = await fetch(`${backendUrl.replace(/\/$/, "")}/api/v1/plan`, {
+    const upstream = await fetch(`${backendUrl}/api/v1/plan`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: await plannerHeaders(request),
       body: JSON.stringify(body),
       cache: "no-store",
       signal: AbortSignal.timeout(85_000),
     });
-    const payload = await upstream.json().catch(() => ({ error: "The planning service returned an invalid response." }));
-    return NextResponse.json(payload, { status: upstream.status });
+    const payload = await upstream.json().catch(() => null);
+    if (!upstream.ok) {
+      const response = NextResponse.json(
+        errorBody(payload, "The planning service could not complete this request."),
+        { status: upstream.status },
+      );
+      const retryAfter = upstream.headers.get("retry-after");
+      if (retryAfter) response.headers.set("Retry-After", retryAfter);
+      return response;
+    }
+    return NextResponse.json(payload ?? { error: "The planning service returned an invalid response." }, {
+      status: payload ? 200 : 502,
+    });
   } catch (error) {
-    console.error("Python planner proxy failed:", error);
+    console.error("Python planner proxy failed:", error instanceof Error ? error.name : "unknown");
     return NextResponse.json(
       { error: error instanceof Error && (error.name === "TimeoutError" || error.name === "AbortError")
         ? "The itinerary is taking longer than expected. Please try again."

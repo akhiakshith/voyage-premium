@@ -1,43 +1,48 @@
-export const maxDuration = 90;
+import { errorBody, plannerBackendUrl, plannerHeaders } from "@/lib/server/plannerProxy";
+
+// The itinerary is generated one day at a time (up to 21 model calls), which can
+// run well past 90 s. Vercel Functions with Fluid compute allow up to 300 s on
+// every plan; the API enforces its own budget (PLANNER_STREAM_BUDGET_SECONDS).
+export const maxDuration = 300;
+
+const HEADERS_TIMEOUT_MS = 30_000;
 
 export async function POST(request: Request) {
-  const backendUrl = (
-    process.env.VOYAGE_API_URL ||
-    (process.env.NODE_ENV === "development" ? "http://localhost:8000" : "")
-  ).trim();
-
+  const backendUrl = plannerBackendUrl();
   if (!backendUrl) {
-    return Response.json(
-      { error: "The Python planning service is not connected." },
-      { status: 503 }
-    );
+    return Response.json({ error: "The Python planning service is not connected." }, { status: 503 });
   }
 
   let body: unknown;
   try {
     body = await request.json();
   } catch {
-    return Response.json(
-      { error: "We couldn't read your request." },
-      { status: 400 }
-    );
+    return Response.json({ error: "We couldn't read your request." }, { status: 400 });
   }
 
+  // Only the wait for response headers is time-boxed. The stream itself must not
+  // share a fixed deadline, otherwise long trips were cut off mid-way at 85 s.
+  // The browser disconnecting (request.signal) still cancels the upstream call.
+  const controller = new AbortController();
+  const headersTimer = setTimeout(() => controller.abort(new DOMException("Timed out", "TimeoutError")), HEADERS_TIMEOUT_MS);
+  request.signal.addEventListener("abort", () => controller.abort(), { once: true });
+
   try {
-    const upstream = await fetch(
-      `${backendUrl.replace(/\/$/, "")}/api/v1/plan/stream`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body),
-        cache: "no-store",
-        signal: AbortSignal.timeout(85_000),
-      }
-    );
+    const upstream = await fetch(`${backendUrl}/api/v1/plan/stream`, {
+      method: "POST",
+      headers: await plannerHeaders(request),
+      body: JSON.stringify(body),
+      cache: "no-store",
+      signal: controller.signal,
+    });
+    clearTimeout(headersTimer);
 
     if (!upstream.ok || !upstream.body) {
-      const payload = await upstream.json().catch(() => ({}));
-      return Response.json(payload, { status: upstream.status || 503 });
+      const payload = await upstream.json().catch(() => null);
+      return Response.json(errorBody(payload, "The planning service could not start this itinerary."), {
+        status: upstream.ok ? 502 : upstream.status,
+        headers: upstream.headers.get("retry-after") ? { "Retry-After": upstream.headers.get("retry-after")! } : undefined,
+      });
     }
 
     return new Response(upstream.body, {
@@ -49,14 +54,12 @@ export async function POST(request: Request) {
       },
     });
   } catch (error) {
-    console.error("VOYAGE streaming planner proxy failed:", error);
+    clearTimeout(headersTimer);
+    const timedOut = error instanceof Error && (error.name === "TimeoutError" || error.name === "AbortError");
+    console.error("VOYAGE streaming planner proxy failed:", error instanceof Error ? error.name : "unknown");
     return Response.json(
-      {
-        error: error instanceof Error && error.name === "TimeoutError"
-          ? "The itinerary took too long. Please try again."
-          : "The planning service is temporarily unreachable.",
-      },
-      { status: 503 }
+      { error: timedOut ? "The planning service took too long to respond. Please try again." : "The planning service is temporarily unreachable." },
+      { status: 503 },
     );
   }
 }

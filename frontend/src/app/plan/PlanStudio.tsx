@@ -6,7 +6,17 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import styles from "./plan.module.css";
 import { saveTrip } from "@/lib/supabase/data";
+import { daysLabel, escapeHtml, hasNamedDestination, inclusiveDays, isValidCoordinate } from "@/lib/plan/intent";
 import type { Map as LeafletMap } from "leaflet";
+
+// The stream is aborted only if nothing arrives for this long (each day is one
+// model call). A fixed total deadline used to cut long trips off part-way.
+const STREAM_IDLE_TIMEOUT_MS = 75_000;
+const PERIODS = ["morning", "afternoon", "evening", "flexible"] as const;
+
+type LastAction =
+  | { kind: "itinerary"; text: string; conversation: ChatMessage[] }
+  | { kind: "discover"; text: string };
 
 type PlanStudioProps = { initialPrompt: string };
 
@@ -132,13 +142,35 @@ export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
   const mapRef = useRef<LeafletMap | null>(null);
   const leafletRef = useRef<typeof import("leaflet") | null>(null);
   const markerLayerRef = useRef<import("leaflet").LayerGroup | null>(null);
+  const requestRef = useRef<AbortController | null>(null);
+  const lastActionRef = useRef<LastAction | null>(null);
+  const [retryKind, setRetryKind] = useState<LastAction["kind"] | null>(null);
+
+  // Concrete travel dates decide the trip length; the selector is only used without dates.
+  const datesDays = startDate && endDate ? inclusiveDays(startDate, endDate) : null;
+  const effectiveDuration = datesDays ? daysLabel(datesDays) : duration;
+  const durationOptions = ["4 days", "5 days", "7 days", "10 days", "14 days"];
+  if (!durationOptions.includes(effectiveDuration)) durationOptions.push(effectiveDuration);
+
+  function startRequest() {
+    requestRef.current?.abort();
+    const controller = new AbortController();
+    requestRef.current = controller;
+    return controller;
+  }
 
   async function sendPrompt(text: string, conversation: ChatMessage[] = messages) {
     const cleanText = text.trim();
     if (!cleanText || loading) return;
+    if (datesDays !== null && datesDays > 21) {
+      setError("For reliable planning, choose travel dates spanning 21 days or fewer.");
+      return;
+    }
 
     const userMessage: ChatMessage = { role: "user", content: cleanText };
     const updatedMessages = [...conversation, userMessage];
+    lastActionRef.current = { kind: "itinerary", text: cleanText, conversation };
+    setRetryKind("itinerary");
 
     setPrompt(cleanText);
     setMessages(updatedMessages);
@@ -150,6 +182,17 @@ export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
     setPlannerTotal(0);
     setLoading(true);
 
+    const controller = startRequest();
+    let idleTimer = 0;
+    const resetIdleTimer = () => {
+      window.clearTimeout(idleTimer);
+      idleTimer = window.setTimeout(
+        () => controller.abort(new DOMException("Planner stream idle", "TimeoutError")),
+        STREAM_IDLE_TIMEOUT_MS,
+      );
+    };
+    resetIdleTimer();
+
     try {
       const response = await fetch("/api/plan/stream", {
         method: "POST",
@@ -160,7 +203,7 @@ export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
             ? `Starting city: ${departureCity.trim()}. ${cleanText}`
             : cleanText,
           messages: conversation,
-          duration,
+          duration: effectiveDuration,
           travellers,
           budget,
           currency,
@@ -169,7 +212,7 @@ export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
           ageGroup,
           ageGroups,
         }),
-        signal: AbortSignal.timeout(85_000),
+        signal: controller.signal,
       });
 
       if (!response.ok) {
@@ -265,6 +308,7 @@ export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
       while (true) {
         const { value, done } = await reader.read();
         if (done) break;
+        resetIdleTimer();
 
         buffer += decoder.decode(value, { stream: true });
         const lines = buffer.split("\n");
@@ -291,6 +335,10 @@ export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
         throw new Error("The planning service ended before the itinerary was complete.");
       }
     } catch (err) {
+      // A newer request or "New trip" replaced this one: leave the UI to it.
+      if (requestRef.current !== controller || (controller.signal.aborted && controller.signal.reason?.name !== "TimeoutError")) {
+        return;
+      }
       setMessages(conversation);
       setMessage(cleanText);
       setError(
@@ -302,7 +350,11 @@ export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
             : "Something went wrong. Please try again."
       );
     } finally {
-      setLoading(false);
+      window.clearTimeout(idleTimer);
+      if (requestRef.current === controller) {
+        requestRef.current = null;
+        setLoading(false);
+      }
     }
   }
 
@@ -320,6 +372,13 @@ export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
     setHasSavedTrip(false);
     setSaveNotice("");
     setLoading(true);
+    lastActionRef.current = { kind: "discover", text: cleanText };
+    setRetryKind("discover");
+    const controller = startRequest();
+    const timer = window.setTimeout(
+      () => controller.abort(new DOMException("Discovery timed out", "TimeoutError")),
+      80_000,
+    );
 
     try {
       const response = await fetch("/api/plan", {
@@ -328,7 +387,7 @@ export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
         body: JSON.stringify({
           mode: "discover",
           prompt: departureCity.trim() ? `Starting city: ${departureCity.trim()}. ${cleanText}` : cleanText,
-          duration,
+          duration: effectiveDuration,
           travellers,
           budget,
           currency,
@@ -338,10 +397,10 @@ export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
           ageGroups,
           messages,
         }),
-        signal: AbortSignal.timeout(80_000),
+        signal: controller.signal,
       });
 
-      const data = await response.json();
+      const data = await response.json().catch(() => ({}));
       if (!response.ok) {
         throw new Error(data.detail || data.error || "Unable to discover destinations.");
       }
@@ -357,11 +416,29 @@ export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
         { role: "assistant", content: `I found ${data.destinations.length} destinations to compare. Choose the one that interests you most.` },
       ]);
     } catch (err) {
+      if (requestRef.current !== controller || (controller.signal.aborted && controller.signal.reason?.name !== "TimeoutError")) {
+        return;
+      }
       setMessage(cleanText);
-      setError(err instanceof Error ? err.message : "Unable to discover destinations.");
+      setError(
+        err instanceof Error && (err.name === "TimeoutError" || err.name === "AbortError")
+          ? "Finding destinations took too long. Please try again."
+          : err instanceof Error ? err.message : "Unable to discover destinations.",
+      );
     } finally {
-      setLoading(false);
+      window.clearTimeout(timer);
+      if (requestRef.current === controller) {
+        requestRef.current = null;
+        setLoading(false);
+      }
     }
+  }
+
+  function retryLastAction() {
+    const last = lastActionRef.current;
+    if (!last || loading) return;
+    if (last.kind === "itinerary") void sendPrompt(last.text, last.conversation);
+    else void discoverDestinations(last.text);
   }
 
   function generateConfirmedItinerary() {
@@ -369,7 +446,7 @@ export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
     if (!selected || !confirmed || loading) return;
 
     const details = [
-      `Plan a ${duration} trip to ${selected.name}, ${selected.country}.`,
+      `Plan a ${effectiveDuration} trip to ${selected.name}, ${selected.country}.`,
       `Travel dates: ${startDate || "Flexible"} to ${endDate || "Flexible"}.`,
       `Travellers: ${travellers}.`,
       `Age groups: ${ageGroups || "Not specified"}.`,
@@ -377,7 +454,7 @@ export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
       `Destination selected by the traveller after reviewing VOYAGE recommendations.`,
       `Destination preferences: ${selected.whyItFits}`,
       `Original request: ${prompt}`,
-    ].join("\\n");
+    ].join("\n");
 
     void sendPrompt(details, messages);
   }
@@ -389,9 +466,9 @@ export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
     if (!cleanText || loading) return;
 
     // A clearly named place should go straight to itinerary generation.
-    const hasDestination = /\\b(?:to|in|around|near|at)\\s+(?!a\\b|an\\b|the\\b|my\\b|our\\b|your\\b|this\\b|that\\b|me\\b|home\\b|front\\b|between\\b|there\\b|here\\b)[a-z][a-z-]*/i.test(cleanText);
-
-    if (hasDestination) {
+    // (The previous inline regex was written with doubled backslashes inside a
+    // regex literal, so it never matched and every request went to discovery.)
+    if (hasNamedDestination(cleanText)) {
       setDestinations([]);
       setSelectedDestination(null);
       setConfirmed(false);
@@ -406,7 +483,10 @@ export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
   }
 
   useEffect(() => {
-    if (!destinations.length || !mapElementRef.current) return;
+    const mapped = destinations
+      .map((destination, index) => ({ destination, index }))
+      .filter(({ destination }) => isValidCoordinate(destination.latitude, destination.longitude));
+    if (!mapped.length || !mapElementRef.current) return;
 
     let disposed = false;
 
@@ -418,7 +498,7 @@ export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
 
       if (!mapRef.current) {
         const map = L.map(mapElementRef.current, {
-          center: [destinations[0].latitude, destinations[0].longitude],
+          center: [mapped[0].destination.latitude, mapped[0].destination.longitude],
           zoom: 3,
           minZoom: 2,
           maxZoom: 12,
@@ -441,7 +521,7 @@ export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
       markers.clearLayers();
       const bounds = L.latLngBounds([]);
 
-      destinations.forEach((destination, index) => {
+      mapped.forEach(({ destination, index }) => {
         const point: [number, number] = [destination.latitude, destination.longitude];
         bounds.extend(point);
 
@@ -453,8 +533,9 @@ export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
           fillOpacity: 1,
         }).addTo(markers);
 
+        // Model output is untrusted: Leaflet popups are set as innerHTML.
         marker.bindPopup(
-          `<strong>${destination.name}</strong><br/>${destination.country}<br/>${destination.estimatedBudget} ${destination.currency}`
+          `<strong>${escapeHtml(destination.name)}</strong><br/>${escapeHtml(destination.country)}<br/>${escapeHtml(destination.estimatedBudget)} ${escapeHtml(destination.currency)}`
         );
 
         marker.on("click", () => setSelectedDestination(index));
@@ -479,6 +560,8 @@ export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
 
   useEffect(() => {
     return () => {
+      requestRef.current?.abort();
+      requestRef.current = null;
       mapRef.current?.remove();
       mapRef.current = null;
       markerLayerRef.current = null;
@@ -504,6 +587,12 @@ export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
   }
 
   function handleNewTrip() {
+    // Cancel any in-flight generation so late events cannot repopulate the reset form.
+    requestRef.current?.abort();
+    requestRef.current = null;
+    lastActionRef.current = null;
+    setRetryKind(null);
+    setLoading(false);
     setPrompt("");
     setMessage("");
     setTrip(null);
@@ -748,9 +837,14 @@ export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
                 <input type="text" value={departureCity} onChange={(event) => setDepartureCity(event.target.value)} placeholder="e.g. Bengaluru (BLR)" maxLength={100} />
               </label>
               <label className={styles.detailField}>
-                <span>Duration</span>
-                <select value={duration} onChange={(event) => setDuration(event.target.value)}>
-                  <option>4 days</option><option>5 days</option><option>7 days</option><option>10 days</option><option>14 days</option>
+                <span>Duration{datesDays ? " · set by your dates" : ""}</span>
+                <select
+                  value={effectiveDuration}
+                  onChange={(event) => setDuration(event.target.value)}
+                  disabled={datesDays !== null}
+                  title={datesDays ? "Clear the travel dates to choose a duration manually." : undefined}
+                >
+                  {durationOptions.map((option) => <option key={option}>{option}</option>)}
                 </select>
               </label>
               <label className={styles.detailField}>
@@ -807,7 +901,7 @@ export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
               <p>VOYAGE will only create your itinerary after you approve this summary.</p>
               <div className={styles.confirmationSummary}>
                 <strong>{destinations[selectedDestination].name}, {destinations[selectedDestination].country}</strong>
-                <span>{duration} · {travellers}</span>
+                <span>{effectiveDuration} · {travellers}</span>
                 <span>{startDate || "Dates flexible"}{endDate ? ` to ${endDate}` : ""}</span>
                 <span>Age groups: {ageGroups || "Not specified"}</span>
                 <span>Budget: {budget} {currency}</span>
@@ -877,7 +971,11 @@ export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
               <div className={styles.errorCard} role="alert">
                 <strong>We couldn’t complete your plan.</strong>
                 <p>{error}</p>
-                <button type="button" onClick={() => void discoverDestinations(prompt)}>Try destination search again</button>
+                {retryKind && (
+                  <button type="button" onClick={retryLastAction} disabled={loading}>
+                    {retryKind === "itinerary" ? "Retry itinerary" : "Try destination search again"}
+                  </button>
+                )}
               </div>
             )}
 
@@ -891,7 +989,7 @@ export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
                         <div className={styles.cityImage} style={{ backgroundImage: image ? `url("${image}")` : "linear-gradient(135deg,#244c43,#b79a77)" }}>
                           <span>{city.days}</span><h4>{city.name}</h4>
                         </div>
-                        <div className={styles.cityCopy}><p>{city.description}</p><span>{city.highlights.join(" · ")}</span></div>
+                        <div className={styles.cityCopy}><p>{city.description}</p><span>{Array.isArray(city.highlights) ? city.highlights.join(" · ") : String(city.highlights ?? "")}</span></div>
                       </article>
                     );
                   })}
@@ -908,12 +1006,13 @@ export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
                       {expandedDay === index && (
                         <div className={styles.dayDetails}>
                           <div className={styles.experienceTimeline}>
-                            {(["morning", "afternoon", "evening", "flexible"] as const).map((period) => {
-                              const activities = day.activities.filter(
-                                (activity) =>
-                                  typeof activity === "string" ||
-                                  activity.period === period
-                              );
+                            {PERIODS.map((period) => {
+                              // Strings and unrecognised periods are shown once, under "Flexible time",
+                              // instead of being repeated in every period or silently dropped.
+                              const activities = day.activities.filter((activity) => {
+                                const known = typeof activity !== "string" && (PERIODS as readonly string[]).includes(activity.period);
+                                return known ? (activity as TripActivity).period === period : period === "flexible";
+                              });
 
                               if (!activities.length) return null;
 

@@ -9,9 +9,10 @@ type Filter = "All Trips" | "Upcoming" | "Completed" | "Planned" | "Drafts" | "A
 const filters: Filter[] = ["All Trips", "Upcoming", "Completed", "Planned", "Drafts", "Archived"];
 const imageFor = (destination: string) => {
   const value = destination.toLowerCase();
-  if (value.includes("japan") || value.includes("kyoto") || value.includes("tokyo")) return "https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=1200&q=88";
-  if (value.includes("bali") || value.includes("indonesia")) return "https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=1200&q=88";
-  if (value.includes("vietnam")) return "https://images.unsplash.com/photo-1528127269322-539801943592?auto=format&fit=crop&w=1200&q=88";
+  // Must be wrapped in url(): a bare URL is an invalid `background` value, so these images never rendered.
+  if (value.includes("japan") || value.includes("kyoto") || value.includes("tokyo")) return 'url("https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=1200&q=88")';
+  if (value.includes("bali") || value.includes("indonesia")) return 'url("https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=1200&q=88")';
+  if (value.includes("vietnam")) return 'url("https://images.unsplash.com/photo-1528127269322-539801943592?auto=format&fit=crop&w=1200&q=88")';
   return "linear-gradient(135deg,#244c43,#b79a77)";
 };
 const dateLabel = (start: string | null, end: string | null) => {
@@ -91,7 +92,7 @@ export default function TripsPage() {
           {loading ? <div className={styles.emptyState} role="status">Loading your trips…</div> :
             visible.length ? <div className={view === "grid" ? styles.tripGrid : styles.tripList}>{visible.map((trip) => (
               <article className={styles.tripCard} key={trip.id}>
-                <div className={styles.cardImage} style={{ background: imageFor(trip.destination), backgroundSize: "cover", backgroundPosition: "center" }} />
+                <div className={styles.cardImage} style={{ backgroundImage: imageFor(trip.destination), backgroundSize: "cover", backgroundPosition: "center" }} />
                 <div className={styles.cardBody}>
                   <h3>{trip.title}</h3><p className={styles.cardDestination}>{trip.destination}</p>
                   <div className={styles.cardMeta}><span>▦ {dateLabel(trip.start_date, trip.end_date)}</span><span>♙ {trip.travellers} travellers</span></div>

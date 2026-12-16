@@ -6,8 +6,8 @@ FastAPI is the target application backend. The existing Next.js frontend remains
 
 ```bash
 python3 -m venv .venv
-.venv/bin/python -m pip install -r backend-python/requirements.txt
-.venv/bin/uvicorn app.main:app --app-dir backend-python --env-file .env --reload --port 8000
+.venv/bin/python -m pip install -r backend/requirements-dev.txt
+.venv/bin/uvicorn app.main:app --app-dir backend --env-file .env --reload --port 8000
 ```
 
 Keep local credentials in the repository-root `.env` file. `.env.example` documents the required variable names and must not contain real secrets.
@@ -35,6 +35,9 @@ The test suite in `../supabase/tests/` checks required tables, RLS and the invit
 - `GET/POST/DELETE /api/v1/saved-items`
 - `GET/POST/GET by id/PATCH/DELETE /api/v1/trips`
 - `POST /api/v1/plan` — itinerary and destination discovery via OpenRouter chat completions
+- `POST /api/v1/plan/stream` — itinerary generated one day at a time, streamed as NDJSON (`progress`, `overview`, `day`, `complete`, `error` events)
+
+Planner rules: concrete travel dates decide the number of days (inclusive); otherwise an explicit duration in the prompt ("4-day", "2 weeks") wins over the selector. Trips are limited to 1–21 days. Model output is normalised before it reaches the browser (activity periods, list fields, coordinates). Planner routes have their own per-visitor hourly limit (`PLANNER_RATE_LIMIT_PER_HOUR`).
 - `GET/POST /api/v1/support-requests`
 - `GET/PATCH /api/v1/notifications`
 - `GET /api/v1/wallet/documents`, upload URL, completion, download URL and delete
@@ -42,13 +45,19 @@ The test suite in `../supabase/tests/` checks required tables, RLS and the invit
 
 All user-data routes require a Supabase bearer token. Database requests use the signed-in user's token and rely on the existing RLS policies. Never configure a service-role key in this service.
 
+## Code layout (read before editing)
+
+Live request handling is in `app/main.py` (profile, saved items, trips, planner) and `app/extended.py` (support, notifications, wallet, collaboration). Shared planner logic is in `app/services/planner.py`, rate limiting in `app/core/ratelimit.py`, the TTL cache in `app/core/cache.py`.
+
+`app/api/v1/*.py`, `app/core/security.py`, `app/core/dependencies.py` and `app/integrations/supabase.py` are an unfinished modular refactor and are **not mounted** by `app.main`. Editing them has no effect. Either finish the migration (include those routers and delete the duplicate handlers in `main.py`/`extended.py`) or delete them.
+
 ## AI provider
 
-OpenRouter is the only AI provider used by the planner. Set `OPENROUTER_API_KEY` and `OPENROUTER_MODEL=openrouter/free` privately in the hosting provider. The free-model router can be rate-limited or temporarily unavailable; in those cases the API reports the OpenRouter error and does not switch providers. Keep provider keys server-side only.
+OpenRouter is the only AI provider used by the planner. Set `OPENROUTER_API_KEY` and `OPENROUTER_MODEL` privately in the hosting provider. The free-model router can be rate-limited or temporarily unavailable; in those cases the API reports the OpenRouter error and does not switch providers. Keep provider keys server-side only.
 
 ## Deployment and cutover
 
-Deploy this folder as a Docker web service. Configure `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `OPENROUTER_API_KEY`, `OPENROUTER_MODEL`, `FRONTEND_URL`, and optionally `REDIS_URL`.
+Deploy this folder as a Docker web service. Configure `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `OPENROUTER_API_KEY`, `OPENROUTER_MODEL`, `FRONTEND_URL` and `VOYAGE_PROXY_SECRET`. (`REDIS_URL` is not read by the code yet; rate limits and the cache are per instance.)
 
 The Next.js planner proxy uses `VOYAGE_API_URL`. Do not configure that variable in production until the Python service has been deployed and verified.
 

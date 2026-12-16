@@ -1,7 +1,7 @@
 from __future__ import annotations
 
-import asyncio
 import json
+import logging
 import os
 import re
 import time
@@ -9,21 +9,49 @@ from datetime import datetime, timezone
 from typing import Any
 from uuid import UUID
 
-import httpx
+import httpx  # noqa: F401  (tests patch app.main.httpx.AsyncClient)
 from fastapi import Depends, FastAPI, Header, HTTPException, Request, Response
-from fastapi.responses import StreamingResponse
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, ConfigDict, Field
 from supabase import Client, create_client
+
+from app.core.cache import cache_set, cached, invalidate
+from app.core.ratelimit import SlidingWindowLimiter, client_key
 from app.integrations.openrouter import generate_json
+from app.schemas.planner import PlannerRequest
+from app.services.planner import (
+    MAX_TRIP_DAYS,
+    create_plan,
+    dates_label,
+    duration_label,
+    history_text,
+    planner_prompt,  # noqa: F401  (re-exported for tests and callers)
+    resolve_duration,  # noqa: F401
+    resolve_trip_days,
+    sanitise_cities,
+    sanitise_day,
+)
+
+logging.basicConfig(level=os.getenv("LOG_LEVEL", "INFO"))
+logger = logging.getLogger("voyage.api")
 
 APP_NAME = "voyage-api"
 SUPABASE_URL = os.getenv("SUPABASE_URL") or os.getenv("NEXT_PUBLIC_SUPABASE_URL")
 SUPABASE_KEY = os.getenv("SUPABASE_ANON_KEY") or os.getenv("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY")
 FRONTEND_URLS = [v.strip() for v in os.getenv("FRONTEND_URL", "http://localhost:3000").split(",") if v.strip()]
 RATE_LIMIT = int(os.getenv("RATE_LIMIT_PER_MINUTE", "100"))
+PLANNER_RATE_LIMIT = int(os.getenv("PLANNER_RATE_LIMIT_PER_HOUR", "30"))
+PLANNER_STREAM_BUDGET_SECONDS = float(os.getenv("PLANNER_STREAM_BUDGET_SECONDS", "280"))
+EXPOSE_DOCS = os.getenv("EXPOSE_API_DOCS", "false").lower() in {"1", "true", "yes"}
 
-app = FastAPI(title="VOYAGE API", version="1.0.0")
+app = FastAPI(
+    title="VOYAGE API",
+    version="1.0.0",
+    docs_url="/docs" if EXPOSE_DOCS else None,
+    redoc_url=None,
+    openapi_url="/openapi.json" if EXPOSE_DOCS else None,
+)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=FRONTEND_URLS,
@@ -32,9 +60,10 @@ app.add_middleware(
     allow_headers=["Authorization", "Content-Type"],
 )
 
-# Instance-local fallback limiter. Use Redis in multi-instance production.
-_rate_buckets: dict[str, list[float]] = {}
-_cache: dict[str, tuple[float, Any]] = {}
+# Per-instance limiters. Use Redis-backed buckets if the service is scaled out.
+api_limiter = SlidingWindowLimiter(RATE_LIMIT, 60)
+planner_limiter = SlidingWindowLimiter(PLANNER_RATE_LIMIT, 3600)
+PLANNER_PATHS = {"/api/v1/plan", "/api/v1/plan/stream"}
 
 def db_for_token(token: str) -> Client:
     if not SUPABASE_URL or not SUPABASE_KEY:
@@ -58,44 +87,29 @@ def current_user(authorization: str | None = Header(default=None)) -> tuple[dict
 @app.middleware("http")
 async def security_and_rate_limit(request: Request, call_next):
     request_id = request.headers.get("x-request-id", "")
-    client = request.client.host if request.client else "unknown"
-    now = time.time()
-    bucket = [stamp for stamp in _rate_buckets.get(client, []) if now - stamp < 60]
-    if request.url.path.startswith("/api/v1/"):
-        if len(bucket) >= RATE_LIMIT:
+    if request.url.path.startswith("/api/v1/") and request.method != "OPTIONS":
+        key = client_key(request)
+        allowed, retry_after = api_limiter.hit(key)
+        if allowed and request.url.path in PLANNER_PATHS:
+            allowed, retry_after = planner_limiter.hit(key)
+        if not allowed:
             return Response(
-                content=json.dumps({"error": "Too many requests. Please try again later."}),
+                content=json.dumps({"detail": "Too many requests. Please try again later."}),
                 status_code=429, media_type="application/json",
-                headers={"Retry-After": "60"},
+                headers={"Retry-After": str(retry_after or 60)},
             )
-        bucket.append(now)
-        _rate_buckets[client] = bucket
     response = await call_next(request)
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["X-Frame-Options"] = "DENY"
     response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
     if request_id:
-        response.headers["X-Request-ID"] = request_id
+        response.headers["X-Request-ID"] = request_id[:128]
     return response
 
 @app.get("/health")
 @app.get("/api/v1/health")
 def health():
     return {"status": "healthy", "service": APP_NAME, "timestamp": datetime.now(timezone.utc).isoformat()}
-
-def cached(key: str):
-    value = _cache.get(key)
-    if value and value[0] > time.time():
-        return value[1]
-    _cache.pop(key, None)
-    return None
-
-def cache_set(key: str, value: Any):
-    _cache[key] = (time.time() + 30, value)
-
-def invalidate(*keys: str):
-    for key in keys:
-        _cache.pop(key, None)
 
 class ProfilePatch(BaseModel):
     model_config = ConfigDict(extra="forbid")
@@ -137,20 +151,6 @@ class SavedItem(BaseModel):
     title: str = Field(min_length=1, max_length=160)
     subtitle: str | None = Field(default=None, max_length=240)
     metadata: dict[str, Any] = Field(default_factory=dict)
-
-class PlannerRequest(BaseModel):
-    model_config = ConfigDict(extra="ignore")
-    prompt: str = Field(min_length=1, max_length=4000)
-    mode: str = "itinerary"
-    duration: str = "To confirm"
-    travellers: str = "To confirm"
-    budget: str = "To confirm"
-    currency: str = "INR"
-    startDate: str = ""
-    endDate: str = ""
-    ageGroup: str = "To confirm"
-    ageGroups: str = "To confirm"
-    messages: list[dict[str, str]] = Field(default_factory=list)
 
 TRIP_SELECT = "id,user_id,title,destination,duration,travellers,budget,currency,status,start_date,end_date,itinerary,created_at,updated_at"
 PROFILE_SELECT = "id,full_name,home_city,preferred_language,travel_preferences,created_at,updated_at"
@@ -342,95 +342,23 @@ def delete_trip(trip_id: str, auth=Depends(current_user)):
     except Exception:
         raise HTTPException(500, "Your trip could not be deleted.")
 
-def resolve_duration(prompt: str, selected: str) -> str:
-    days = re.search(r"\b(\d{1,2})\s*[- ]?days?\b", prompt, re.I)
-    if days:
-        return f"{int(days.group(1))} days"
-    weeks = re.search(r"\b(\d{1,2})\s*[- ]?weeks?\b", prompt, re.I)
-    if weeks:
-        return f"{int(weeks.group(1)) * 7} days"
-    return selected
+def optional_planner_auth(authorization: str | None) -> None:
+    """When PLANNER_REQUIRE_AUTH=true, only signed-in users may spend AI quota."""
+    if os.getenv("PLANNER_REQUIRE_AUTH", "").lower() not in {"1", "true", "yes"}:
+        return
+    current_user(authorization)
 
-def planner_prompt(data: PlannerRequest) -> str:
-    history = "\n".join(
-        f"{m.get('role','user').upper()}: {m.get('content','')[:4000]}"
-        for m in data.messages[-12:] if m.get("role") in {"user", "assistant"}
-    )
-    duration = resolve_duration(data.prompt, data.duration)
-    if data.mode == "discover":
-        return f"""You are VOYAGE, an expert travel discovery planner. Recommend 3 to 5 distinct, practical destinations. Respect duration, travellers, total budget, currency, dates and age group. Explain specifically why each fits. Give realistic approximate total trip budgets, not live quotes. Never invent bookings, live availability, schedules or prices. Return only JSON object with key destinations, an array of objects containing name,country,tagline,description,whyItFits,estimatedBudget,currency,bestFor,highlights,latitude,longitude.
-REQUEST: {data.prompt}
-DURATION: {duration}; TRAVELLERS: {data.travellers}; TOTAL BUDGET: {data.budget} {data.currency}; DATES: {data.startDate or 'To confirm'} to {data.endDate or 'To confirm'}; AGE GROUP: {data.ageGroups or data.ageGroup}
-HISTORY: {history}"""
-    return f"""You are VOYAGE, an expert travel designer. Produce a detailed, realistic itinerary. Follow the latest request and history; respect budget, traveller count and exact duration; create exactly the requested number of days; group nearby attractions; include realistic travel times, meal breaks, rest, local experiences, transport, stay neighbourhoods and practical notes. All costs are estimates, never claim bookings or live availability. Avoid vague activities and fabricated schedules. Return only JSON matching this shape:
-{{"title":"string","destination":"string","overview":"string","duration":"string","estimatedBudget":"string","currency":"string","cities":[{{"name":"string","days":"string","description":"string","highlights":["string"]}}],"dailyItinerary":[{{"day":"Day 1","location":"string","title":"string","activities":[{{"period":"morning|afternoon|evening|flexible","time":"string","title":"string","description":"string","duration":"string","estimatedCost":"string","localTip":"string"}}],"transport":"string","stay":"string"}}],"practicalNotes":["string"]}}
-TRIP DETAILS: {duration}; travellers={data.travellers}; budget={data.budget} {data.currency}; dates={data.startDate or 'To confirm'} to {data.endDate or 'To confirm'}; age={data.ageGroup}
-HISTORY: {history}
-LATEST REQUEST: {data.prompt}"""
 
 @app.post("/api/v1/plan")
-async def plan(data: PlannerRequest, request: Request):
-    provider = "openrouter"
-    openrouter_key = os.getenv("OPENROUTER_API_KEY")
-    if not openrouter_key:
-        raise HTTPException(503, "OPENROUTER_API_KEY is not configured for the FastAPI service.")
-    if bool(data.startDate) != bool(data.endDate):
-        raise HTTPException(400, "Please provide both a start date and an end date, or leave both blank.")
-    if data.startDate and data.endDate and data.endDate < data.startDate:
-        raise HTTPException(400, "Your return date must be on or after your departure date.")
-    prompt = planner_prompt(data)
-    parsed, model = await generate_json(prompt, data.mode)
-
-    if data.mode == "discover":
-        destinations = parsed.get("destinations")
-        if not isinstance(destinations, list) or not 3 <= len(destinations) <= 5:
-            raise HTTPException(502, "OpenRouter returned an invalid destination response.")
-        return {"destinations": destinations, "model": model, "provider": "openrouter"}
-
-    days = parsed.get("dailyItinerary")
-    requested_days = re.search(r"\d+", resolve_duration(data.prompt, data.duration))
-    if not isinstance(days, list) or not days:
-        raise HTTPException(502, "OpenRouter returned an itinerary without any days.")
-    if requested_days and len(days) != int(requested_days.group()):
-        raise HTTPException(502, "OpenRouter returned the wrong number of itinerary days.")
-    return {"trip": parsed, "model": model, "provider": "openrouter"}
-
-
-@app.post("/api/v1/plan/stream")
-async def plan_stream(data: PlannerRequest, request: Request):
-    if data.mode == "discover":
-        raise HTTPException(400, "Use the standard planner endpoint for destination discovery.")
-
+async def plan(data: PlannerRequest, authorization: str | None = Header(default=None)):
     if not os.getenv("OPENROUTER_API_KEY"):
-        raise HTTPException(503, "The AI planning service is not configured.")
+        raise HTTPException(503, "OPENROUTER_API_KEY is not configured for the FastAPI service.")
+    optional_planner_auth(authorization)
+    return await create_plan(data)
 
-    if bool(data.startDate) != bool(data.endDate):
-        raise HTTPException(400, "Please provide both travel dates or leave both blank.")
-    if data.startDate and data.endDate and data.endDate < data.startDate:
-        raise HTTPException(400, "Your return date must be on or after departure.")
 
-    duration = resolve_duration(data.prompt, data.duration)
-    match = re.search(r"\d+", duration)
-    if not match:
-        raise HTTPException(400, "Please select a trip duration in days.")
-    total_days = int(match.group())
-    if not 1 <= total_days <= 21:
-        raise HTTPException(400, "For reliable planning, choose between 1 and 21 days.")
-
-    async def events():
-        def emit(event, **payload):
-            return json.dumps({"event": event, **payload}, ensure_ascii=False) + "\n"
-
-        try:
-            yield emit("progress", message="Preparing your trip overview…", completed=0, total=total_days)
-
-            history = "\n".join(
-                f"{m.get('role', 'user').upper()}: {m.get('content', '')[:2000]}"
-                for m in data.messages[-8:]
-                if m.get("role") in {"user", "assistant"}
-            )
-
-            overview_prompt = f"""Return only a valid JSON object with this structure:
+def overview_prompt(data: PlannerRequest, duration: str) -> str:
+    return f"""Return only a valid JSON object with this structure:
 {{
 "title":"string",
 "destination":"string",
@@ -443,112 +371,130 @@ async def plan_stream(data: PlannerRequest, request: Request):
 }}
 You are VOYAGE, a careful travel planner. Create the trip overview for exactly {duration}.
 Respect the traveller's destination, budget, dates, party size and age group.
-Include realistic city allocation and useful practical notes. All costs are estimates.
-Never claim live availability, confirmed bookings or exact schedules.
+Allocate the {duration} across cities realistically (the city "days" values must add up to the trip length)
+and account for arrival and departure travel time. estimatedBudget is the total for the whole party in {data.currency}.
+All costs are estimates. Never claim live availability, confirmed bookings or exact schedules.
 TRIP REQUEST: {data.prompt}
 TRAVELLERS: {data.travellers}
 TOTAL BUDGET: {data.budget} {data.currency}
-DATES: {data.startDate or 'Flexible'} to {data.endDate or 'Flexible'}
+DATES: {dates_label(data)}
 AGE GROUPS: {data.ageGroups or data.ageGroup}
 CONVERSATION:
-{history}"""
+{history_text(data, limit=8, max_chars=2000)}"""
+
+
+def day_prompt(data: PlannerRequest, trip: dict, day_number: int, total_days: int, previous_days: list) -> str:
+    position = "first (arrival) day" if day_number == 1 else "final (departure) day" if day_number == total_days else "a full day"
+    return f"""Return only valid JSON in this structure:
+{{"dailyItinerary":[{{"day":"Day {day_number}","location":"string","title":"string",
+"activities":[{{"period":"morning|afternoon|evening|flexible","time":"string",
+"title":"string","description":"string","duration":"string",
+"estimatedCost":"string","localTip":"string"}}],
+"transport":"string","stay":"string"}}]}}
+Create exactly ONE detailed itinerary day: Day {day_number} of {total_days}. This is the {position}; plan its pace accordingly.
+DESTINATION: {trip['destination']}
+TRIP OVERVIEW: {trip['overview']}
+CITY ALLOCATION: {json.dumps(trip['cities'], ensure_ascii=False)}
+TRAVELLERS: {data.travellers}
+TOTAL BUDGET: {data.budget} {data.currency}
+DATES: {dates_label(data)}
+AGE GROUPS: {data.ageGroups or data.ageGroup}
+ORIGINAL REQUEST: {data.prompt}
+PREVIOUS DAYS (stay consistent with these locations and avoid repeating activities):
+{json.dumps(previous_days, ensure_ascii=False)}
+Include 3 or 4 useful activities, realistic travel distances, meal breaks,
+rest, transport and accommodation guidance. Group nearby attractions.
+Only move between cities when the city allocation says so, and include the transfer time.
+Use sensible time windows, not fabricated confirmed schedules.
+Costs are estimates for the stated party size in {data.currency}. Do not claim bookings or availability."""
+
+
+@app.post("/api/v1/plan/stream")
+async def plan_stream(data: PlannerRequest, request: Request, authorization: str | None = Header(default=None)):
+    if data.mode == "discover":
+        raise HTTPException(400, "Use the standard planner endpoint for destination discovery.")
+    if not os.getenv("OPENROUTER_API_KEY"):
+        raise HTTPException(503, "The AI planning service is not configured.")
+    optional_planner_auth(authorization)
+
+    total_days = resolve_trip_days(data)  # validates the date pair
+    if total_days is None:
+        raise HTTPException(400, "Please select a trip duration in days.")
+    if not 1 <= total_days <= MAX_TRIP_DAYS:
+        raise HTTPException(400, f"For reliable planning, choose between 1 and {MAX_TRIP_DAYS} days.")
+    duration = duration_label(total_days, data.duration)
+    deadline = time.monotonic() + PLANNER_STREAM_BUDGET_SECONDS
+
+    async def events():
+        def emit(event, **payload):
+            return json.dumps({"event": event, **payload}, ensure_ascii=False) + "\n"
+
+        try:
+            yield emit("progress", message="Preparing your trip overview…", completed=0, total=total_days)
 
             overview, model = await generate_json(
-                overview_prompt, "itinerary", max_tokens=2500, timeout_seconds=40
+                overview_prompt(data, duration), "itinerary", max_tokens=2500, timeout_seconds=40
             )
-
             required = ("title", "destination", "overview")
             if any(not isinstance(overview.get(k), str) or not overview[k].strip() for k in required):
                 raise ValueError("The AI returned an incomplete trip overview.")
 
-            cities = overview.get("cities")
             notes = overview.get("practicalNotes")
-            if not isinstance(cities, list):
-                cities = []
-            if not isinstance(notes, list):
-                notes = []
-
             trip = {
-                "title": overview["title"],
-                "destination": overview["destination"],
-                "overview": overview["overview"],
+                "title": overview["title"].strip()[:200],
+                "destination": overview["destination"].strip()[:160],
+                "overview": overview["overview"].strip()[:3000],
                 "duration": duration,
-                "estimatedBudget": str(overview.get("estimatedBudget") or data.budget),
-                "currency": str(overview.get("currency") or data.currency),
-                "cities": cities,
+                "estimatedBudget": str(overview.get("estimatedBudget") or data.budget)[:120],
+                "currency": str(overview.get("currency") or data.currency)[:8],
+                "cities": sanitise_cities(overview.get("cities")),
                 "dailyItinerary": [],
-                "practicalNotes": notes,
+                "practicalNotes": [str(n).strip()[:600] for n in notes if str(n).strip()][:20]
+                if isinstance(notes, list) else [],
             }
-
             yield emit("overview", trip=trip, model=model)
-            previous_days = []
+            previous_days: list[dict] = []
 
             for day_number in range(1, total_days + 1):
                 if await request.is_disconnected():
                     return
-
+                remaining = deadline - time.monotonic()
+                if remaining < 10:
+                    yield emit(
+                        "error",
+                        message=f"Planning ran out of time after Day {day_number - 1}. "
+                        "The completed days are shown; please retry for the rest.",
+                    )
+                    return
                 yield emit(
                     "progress",
                     message=f"Creating Day {day_number} of {total_days}…",
                     completed=day_number - 1,
                     total=total_days,
                 )
-
-                day_prompt = f"""Return only valid JSON in this structure:
-{{"dailyItinerary":[{{"day":"Day {day_number}","location":"string","title":"string",
-"activities":[{{"period":"morning|afternoon|evening|flexible","time":"string",
-"title":"string","description":"string","duration":"string",
-"estimatedCost":"string","localTip":"string"}}],
-"transport":"string","stay":"string"}}]}}
-Create exactly ONE detailed itinerary day: Day {day_number} of {total_days}.
-DESTINATION: {trip['destination']}
-TRIP OVERVIEW: {trip['overview']}
-CITY ALLOCATION: {json.dumps(cities, ensure_ascii=False)}
-TRAVELLERS: {data.travellers}
-TOTAL BUDGET: {data.budget} {data.currency}
-DATES: {data.startDate or 'Flexible'} to {data.endDate or 'Flexible'}
-AGE GROUPS: {data.ageGroups or data.ageGroup}
-ORIGINAL REQUEST: {data.prompt}
-PREVIOUS DAYS (avoid repeating activities):
-{json.dumps(previous_days, ensure_ascii=False)}
-Include 3 or 4 useful activities, realistic travel distances, meal breaks,
-rest, transport and accommodation guidance. Group nearby attractions.
-Use sensible time windows, not fabricated confirmed schedules.
-Costs are estimates for the stated party size. Do not claim bookings or availability."""
-
-                result, day_model = await generate_json(
-                    day_prompt, "itinerary", max_tokens=2500, timeout_seconds=40
+                result, _ = await generate_json(
+                    day_prompt(data, trip, day_number, total_days, previous_days),
+                    "itinerary", max_tokens=2500, timeout_seconds=min(40, remaining - 5),
                 )
                 days = result.get("dailyItinerary")
+                if isinstance(days, dict):
+                    days = [days]
                 if not isinstance(days, list) or len(days) != 1:
                     raise ValueError(f"The AI did not return a valid Day {day_number}.")
-
-                day = days[0]
-                activities = day.get("activities")
-                if not isinstance(activities, list) or not activities:
-                    raise ValueError(f"Day {day_number} has no valid activities.")
-
-                day["day"] = f"Day {day_number}"
+                day = sanitise_day(days[0], day_number, trip["destination"])
                 trip["dailyItinerary"].append(day)
                 previous_days.append({
                     "day": day["day"],
-                    "location": day.get("location", ""),
-                    "activities": [
-                        a.get("title", "") for a in activities if isinstance(a, dict)
-                    ],
+                    "location": day["location"],
+                    "activities": [a["title"] for a in day["activities"]],
                 })
-
-                yield emit(
-                    "day",
-                    day=day,
-                    completed=day_number,
-                    total=total_days,
-                    message=f"Day {day_number} is ready.",
-                )
+                yield emit("day", day=day, completed=day_number, total=total_days,
+                           message=f"Day {day_number} is ready.")
 
             yield emit("complete", trip=trip, model=model, provider="openrouter")
 
         except HTTPException as exc:
+            logger.warning("Staged itinerary generation stopped: %s", exc.detail)
             yield emit("error", message=str(exc.detail))
         except Exception:
             logger.exception("Staged itinerary generation failed")
@@ -560,16 +506,15 @@ Costs are estimates for the stated party size. Do not claim bookings or availabi
     return StreamingResponse(
         events(),
         media_type="application/x-ndjson",
-        headers={
-            "Cache-Control": "no-cache, no-transform",
-            "X-Accel-Buffering": "no",
-        },
+        headers={"Cache-Control": "no-cache, no-transform", "X-Accel-Buffering": "no"},
     )
 
 @app.get("/")
 def root():
-    return {"service": APP_NAME, "docs": "/docs", "health": "/health"}
+    return {"service": APP_NAME, "health": "/health"}
 
 
-from app.extended import router as extended_router
+# Imported last: app.extended imports current_user/valid_uuid from this module.
+from app.extended import router as extended_router  # noqa: E402
+
 app.include_router(extended_router)

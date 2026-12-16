@@ -21,6 +21,12 @@
   overflow: visible;
 }
 
+/* Reserve room under the last section for the fixed AI dock (visible pill is
+   ~102 px tall + 32 px offset), so it never permanently covers page content. */
+.main.mainWithAssistant {
+  padding-bottom: 150px;
+}
+
 @media (max-width: 900px) {
   .shell {
     --voyage-header-height: 70px;
@@ -35,5 +41,11 @@
   .main {
     padding-right: 14px;
     padding-left: 14px;
+  }
+}
+
+@media (max-width: 760px) {
+  .main.mainWithAssistant {
+    padding-bottom: 116px;
   }
 }

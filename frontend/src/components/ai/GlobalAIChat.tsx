@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import styles from "./GlobalAIChat.module.css";
 
 const routesWithoutAssistant = ["/login", "/onboarding", "/plan"];
-function isHiddenRoute(pathname: string) {
+export function isHiddenRoute(pathname: string) {
   return routesWithoutAssistant.some((route) => pathname === route || pathname.startsWith(route + "/"));
 }
 export default function GlobalAIChat() {
