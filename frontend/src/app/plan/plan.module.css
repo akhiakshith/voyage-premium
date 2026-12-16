@@ -1223,3 +1223,23 @@
 @media (max-width: 620px) {
   .dayEdit { flex-direction: column; }
 }
+
+.detailsNoticeReady {
+  background: #edf3ef;
+  border-color: rgba(9, 45, 41, 0.25);
+}
+
+.continueReady {
+  border: 0;
+  border-radius: 999px;
+  padding: 9px 18px;
+  background: #F45B16;
+  color: #fff;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.continueReady:hover { background: #d94c0f; }
+.continueReady:disabled { opacity: 0.6; cursor: default; }

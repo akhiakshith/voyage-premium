@@ -154,6 +154,9 @@ export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
   const [departureTime, setDepartureTime] = useState("Not sure");
   const [missingDetails, setMissingDetails] = useState<MissingDetail[]>([]);
   const pendingRequestRef = useRef<PendingRequest | null>(null);
+  // True while a request is parked waiting for travellers/budget. Kept apart from
+  // missingDetails so the Continue button stays once every field is filled.
+  const [awaitingDetails, setAwaitingDetails] = useState(false);
   // Plans kept on this device, shown as tabs in the left panel.
   const plansRaw = useSyncExternalStore(onPlansChanged, plansSnapshot, () => "[]");
   const plans = useMemo(() => parsePlans(plansRaw), [plansRaw]);
@@ -223,6 +226,7 @@ export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
     setConfirmed(false);
     setError("");
     setMissingDetails([]);
+    setAwaitingDetails(false);
     setExpandedDay(0);
     setHasSavedTrip(Boolean(plan.savedToAccount));
     setSaveNotice("");
@@ -645,10 +649,12 @@ export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
     if (!hasBudget(budgetValue)) missing.push("budget");
     if (!missing.length) {
       setMissingDetails([]);
+      setAwaitingDetails(false);
       pendingRequestRef.current = null;
       return { travellers: travellerValue, budget: budgetValue };
     }
     setMissingDetails(missing);
+    setAwaitingDetails(true);
     pendingRequestRef.current = pending;
     setActiveNavigation("Trip details");
     window.setTimeout(() => scrollToSection("plan-budget"), 50);
@@ -870,6 +876,7 @@ export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
     setArrivalTime("Not sure");
     setDepartureTime("Not sure");
     setMissingDetails([]);
+    setAwaitingDetails(false);
     pendingRequestRef.current = null;
     setDestinations([]);
     setSelectedDestination(null);
@@ -1164,15 +1171,26 @@ export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
               <div><span className={styles.sectionEyebrow}>MAKE IT YOURS</span><h3>Trip details</h3></div>
               <span className={styles.helperText}>Travellers and budget are needed to plan. The rest makes the plan sharper.</span>
             </div>
-            {missingDetails.length > 0 && (
-              <div className={styles.detailsNotice} role="alert">
+            {awaitingDetails && (
+              <div className={`${styles.detailsNotice} ${missingDetails.length ? "" : styles.detailsNoticeReady}`} role="status">
                 <span>✧</span>
                 <div>
-                  <strong>Before VOYAGE plans this trip:</strong>{" "}
-                  {missingDetails.map((item) => (item === "travellers" ? "how many people are travelling" : "your total budget")).join(" and ")}.
-                  {" "}Fill in the highlighted {missingDetails.length === 1 ? "field" : "fields"}, then continue.
+                  {missingDetails.length > 0 ? (
+                    <>
+                      <strong>Before VOYAGE plans this trip:</strong>{" "}
+                      {missingDetails.map((item) => (item === "travellers" ? "how many people are travelling" : "your total budget")).join(" and ")}.
+                      {" "}Fill in the highlighted {missingDetails.length === 1 ? "field" : "fields"}, then continue.
+                    </>
+                  ) : (
+                    <><strong>All set.</strong> Continue to build your plan.</>
+                  )}
                   <div style={{ marginTop: 8 }}>
-                    <button type="button" className={styles.copyButton} onClick={continuePendingRequest} disabled={loading}>
+                    <button
+                      type="button"
+                      className={missingDetails.length ? styles.copyButton : styles.continueReady}
+                      onClick={continuePendingRequest}
+                      disabled={loading || missingDetails.length > 0}
+                    >
                       Continue planning →
                     </button>
                   </div>
@@ -1211,6 +1229,12 @@ export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
                     const value = event.target.value;
                     setBudget(value || "To confirm");
                     if (hasBudget(value)) setMissingDetails((items) => items.filter((item) => item !== "budget"));
+                  }}
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter" && awaitingDetails && hasBudget(event.currentTarget.value) && travellers !== "To confirm") {
+                      event.preventDefault();
+                      continuePendingRequest();
+                    }
                   }}
                   placeholder="Total for everyone, e.g. 200000"
                 />

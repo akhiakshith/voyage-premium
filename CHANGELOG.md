@@ -25,6 +25,7 @@
 - Changing a plan no longer rebuilds it: new `POST /api/v1/plan/refine` (proxied at `/api/plan/refine`) regenerates only the days the request touches ("day 2", "last day", or routed by the model for "make it cheaper"). Each day also has its own "Regenerate Day N" box.
 - Refined plans stay in the same tab and keep their local save; the planner reminds you to save to Trips again.
 - New saved-trip page at `/trips/[id]` with day cards, itemised budget, and Open in planner / Stays / Places / Map. Trip cards link to it.
+- Fix: after filling in travellers and budget, "Continue planning" no longer disappears. The box turns to "All set" with the button, and Enter in the budget field continues too.
 - Compare view uses the itemised total; the AI's single rough estimate is hidden when an itemised one exists.
 
 ## Security
