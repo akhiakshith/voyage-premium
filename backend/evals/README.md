@@ -18,12 +18,13 @@ cd backend
 .venv/bin/python -m evals.run --limit 5          # quick look: first five trips
 .venv/bin/python -m evals.run                    # all 30
 .venv/bin/python -m evals.run --only goa-couple-3d,kyoto-autumn-4d
+.venv/bin/python -m evals.run --untested         # only trips a rate limit skipped last time
 .venv/bin/python -m evals.run --rescore evals/results/<file>.json   # re-check saved plans, no model calls
 ```
 
 The report is written to `evals/results/latest.md` (plus a timestamped `.json` with every plan). The folder is git-ignored.
 
-**Model calls:** one run makes about 170 calls (one overview per trip plus one per day; the 30 trips add up to 138 days). The default `openrouter/free` model has a small daily request allowance, so start with `--limit 5`, or set `OPENROUTER_MODEL` to a paid model for full runs.
+**Model calls:** one run makes about 170 calls (one overview per trip plus one per day; the 30 trips add up to 138 days). OpenRouter's free models allow 50 requests per UTC day (1,000 once the account has bought 10 credits), 20 per minute, and failed calls count too. When OpenRouter refuses a call, the trip is marked **not tested** — it is left out of the pass rate — and after two refusals in a row the run stops calling the model. Continue the next day with `--untested`, or set `OPENROUTER_MODEL` to a paid model for full runs.
 
 ## What is checked
 

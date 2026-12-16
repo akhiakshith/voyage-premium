@@ -177,3 +177,12 @@ def test_report_from_saved_outcomes():
 def test_briefs_json_matches_disk():
     raw = json.loads((Path(__file__).resolve().parents[1] / "evals" / "briefs.json").read_text(encoding="utf-8"))
     assert all({"id", "prompt", "request", "expect"} <= set(item) for item in raw)
+
+
+def test_rate_limited_trips_are_not_tested_not_failed():
+    rows = [score_outcome(BRIEF, {"trip": good_trip(), "seconds": 12}),
+            score_outcome(BRIEF, {"trip": None, "error": "OpenRouter rate limit reached. The free AI provider is currently rate-limiting requests."})]
+    summary = summarise(rows)
+    assert rows[1]["status"] == "not_tested"
+    assert summary["briefs"] == 1 and summary["pass_rate"] == 1.0
+    assert summary["not_tested"] == ["kyoto-test"]

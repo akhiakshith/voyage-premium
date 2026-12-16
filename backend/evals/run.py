@@ -8,6 +8,7 @@ writes a JSON + Markdown report to evals/results/.
   python -m evals.run                         # all 30 briefs
   python -m evals.run --only goa-couple-3d,kyoto-autumn-4d
   python -m evals.run --limit 5               # first five, for a quick look
+  python -m evals.run --untested              # only the trips a rate limit skipped last time
   python -m evals.run --rescore evals/results/2026-12-16T21-00.json   # re-check saved plans, no model calls
 
 Exit code 1 when fewer than --min-pass of the briefs pass (no hard failures),
@@ -30,7 +31,11 @@ import httpx
 from evals.checks import Brief, evaluate, itemised_total, score
 
 HERE = Path(__file__).resolve().parent
-RATE_LIMIT_WORDS = ("rate limit", "too many", "429", "free-models-per-day", "temporarily")
+RATE_LIMIT_WORDS = ("rate limit", "rate-limit", "too many", "429", "free-models-per-day")
+
+
+def is_rate_limited(error: str) -> bool:
+    return any(word in error.lower() for word in RATE_LIMIT_WORDS)
 
 
 def load_briefs(only: list[str] | None, limit: int | None) -> list[Brief]:
@@ -80,20 +85,22 @@ async def run_brief(client, base_url, brief, headers, retries, pause) -> dict:
     attempt = 0
     while True:
         outcome = await generate(client, base_url, brief, headers)
-        rate_limited = any(word in outcome["error"].lower() for word in RATE_LIMIT_WORDS)
-        if outcome["trip"] is not None or attempt >= retries or not outcome["error"]:
+        # A provider rate limit says nothing about plan quality, and failed calls
+        # still count against the free daily allowance: don't retry those.
+        if outcome["trip"] is not None or not outcome["error"] or is_rate_limited(outcome["error"]) or attempt >= retries:
             break
         attempt += 1
-        wait = pause * (4 if rate_limited else 1)
-        print(f"   retry {attempt}/{retries} for {brief.id} in {wait:.0f}s ({outcome['error'][:80]})", flush=True)
-        await asyncio.sleep(wait)
+        print(f"   retry {attempt}/{retries} for {brief.id} in {pause:.0f}s ({outcome['error'][:80]})", flush=True)
+        await asyncio.sleep(pause)
     return score_outcome(brief, outcome, attempts=attempt + 1)
 
 
 def score_outcome(brief: Brief, outcome: dict, attempts: int = 1) -> dict:
     trip = outcome.get("trip")
     if trip is None:
-        return {"id": brief.id, "passed": False, "score": 0.0, "error": outcome.get("error", ""),
+        error = outcome.get("error", "")
+        return {"id": brief.id, "passed": False, "score": 0.0, "error": error,
+                "status": "not_tested" if is_rate_limited(error) else "failed",
                 "seconds": round(outcome.get("seconds", 0), 1), "model": outcome.get("model", ""),
                 "attempts": attempts, "checks": [], "trip": None}
     results = evaluate(trip, brief)
@@ -106,6 +113,7 @@ def score_outcome(brief: Brief, outcome: dict, attempts: int = 1) -> dict:
         "seconds": round(outcome.get("seconds", 0), 1),
         "model": outcome.get("model", ""),
         "attempts": attempts,
+        "status": "passed" if passed else "failed",
         "itemised_total": itemised_total(trip)["total"],
         "checks": [r.__dict__ for r in results],
         "trip": trip,
@@ -113,7 +121,9 @@ def score_outcome(brief: Brief, outcome: dict, attempts: int = 1) -> dict:
 
 
 def summarise(rows: list[dict]) -> dict:
-    total = len(rows)
+    not_tested = [r["id"] for r in rows if r.get("status") == "not_tested"]
+    tested = [r for r in rows if r.get("status") != "not_tested"]
+    total = len(tested)
     generated = [r for r in rows if r["trip"] is not None]
     check_names = [c["name"] for c in generated[0]["checks"]] if generated else []
     per_check = {}
@@ -126,9 +136,10 @@ def summarise(rows: list[dict]) -> dict:
         }
     return {
         "briefs": total,
+        "not_tested": not_tested,
         "generated": len(generated),
-        "passed": sum(r["passed"] for r in rows),
-        "pass_rate": round(sum(r["passed"] for r in rows) / total, 3) if total else 0,
+        "passed": sum(r["passed"] for r in tested),
+        "pass_rate": round(sum(r["passed"] for r in tested) / total, 3) if total else 0,
         "mean_score": round(sum(r["score"] for r in generated) / len(generated), 3) if generated else 0,
         "median_seconds": sorted(r["seconds"] for r in generated)[len(generated) // 2] if generated else 0,
         "models": sorted({r["model"] for r in generated if r["model"]}),
@@ -140,10 +151,12 @@ def markdown(summary: dict, rows: list[dict], started: str) -> str:
     lines = [
         f"# Planner evaluation — {started}",
         "",
-        f"**{summary['passed']}/{summary['briefs']} briefs passed** (no hard failures) · "
+        f"**{summary['passed']}/{summary['briefs']} tested briefs passed** (no hard failures) · "
         f"{summary['generated']} generated · mean check score {summary['mean_score']:.0%} · "
         f"median {summary['median_seconds']:.0f}s per plan · model {', '.join(summary['models']) or 'unknown'}",
         "",
+        *([f"Not tested (provider rate limit, not a quality result): {', '.join(summary['not_tested'])}", ""]
+          if summary["not_tested"] else []),
         "## By check",
         "",
         "| Check | Type | Passed |",
@@ -153,6 +166,9 @@ def markdown(summary: dict, rows: list[dict], started: str) -> str:
         lines.append(f"| {name} | {item['severity']} | {item['passed']}/{item['of']} |")
     lines += ["", "## By brief", "", "| Brief | Result | Score | Time | Failed checks |", "|---|---|---|---|---|"]
     for r in rows:
+        if r.get("status") == "not_tested":
+            lines.append(f"| {r['id']} | – not tested | – | – | provider rate limit |")
+            continue
         if r["trip"] is None:
             lines.append(f"| {r['id']} | ✗ not generated | – | {r['seconds']:.0f}s | {r['error'][:120]} |")
             continue
@@ -171,10 +187,25 @@ async def main() -> int:
     parser.add_argument("--pause", type=float, default=15, help="Seconds before a retry")
     parser.add_argument("--min-pass", type=float, default=0.8, help="Pass-rate below which the run exits 1")
     parser.add_argument("--rescore", default="", help="Re-check plans saved in an earlier results JSON")
+    parser.add_argument("--untested", nargs="?", const="latest", default="",
+                        help="Only the trips not tested in an earlier run (default: the most recent results file)")
     parser.add_argument("--out", default=str(HERE / "results"))
     args = parser.parse_args()
 
-    briefs = load_briefs([s.strip() for s in args.only.split(",") if s.strip()], args.limit or None)
+    only = [s.strip() for s in args.only.split(",") if s.strip()]
+    if args.untested:
+        if args.untested == "latest":
+            files = sorted(Path(args.out).glob("*.json"))
+            if not files:
+                sys.exit("No earlier results to take untested trips from.")
+            source = files[-1]
+        else:
+            source = Path(args.untested)
+        only = json.loads(source.read_text(encoding="utf-8"))["summary"].get("not_tested", [])
+        if not only:
+            sys.exit(f"Every trip in {source.name} was tested.")
+        print(f"Re-running {len(only)} untested trips from {source.name}")
+    briefs = load_briefs(only, args.limit or None)
     started = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H-%M")
 
     if args.rescore:
@@ -189,12 +220,22 @@ async def main() -> int:
         semaphore = asyncio.Semaphore(max(1, args.concurrency))
         timeout = httpx.Timeout(connect=10, read=120, write=10, pool=10)
         rows: list[dict] = []
+        limited_in_a_row = 0
         async with httpx.AsyncClient(timeout=timeout) as client:
             async def one(index: int, brief: Brief):
+                nonlocal limited_in_a_row
                 async with semaphore:
+                    if limited_in_a_row >= 2:
+                        print(f"[{index}/{len(briefs)}] {brief.id} – skipped, provider rate limit", flush=True)
+                        rows.append(score_outcome(brief, {"trip": None, "error": "rate limit: skipped after earlier limits"}, attempts=0))
+                        return
                     print(f"[{index}/{len(briefs)}] {brief.id} …", flush=True)
                     row = await run_brief(client, args.base_url, brief, headers, args.retries, args.pause)
-                    mark = "✓" if row["passed"] else "✗"
+                    limited_in_a_row = limited_in_a_row + 1 if row.get("status") == "not_tested" else 0
+                    if limited_in_a_row == 2:
+                        print("    OpenRouter is rate-limiting: skipping the rest. Free models allow 50 requests per UTC day "
+                              "(1,000 after buying 10 credits); failed calls count too.", flush=True)
+                    mark = {"passed": "✓", "not_tested": "–"}.get(row.get("status"), "✗")
                     why = row["error"][:80] or "; ".join(c["name"] for c in row["checks"] if not c["passed"])
                     print(f"    {mark} {brief.id} {row['score']:.0%} in {row['seconds']:.0f}s {why}", flush=True)
                     rows.append(row)
@@ -210,7 +251,10 @@ async def main() -> int:
     (out / f"{started}.md").write_text(report, encoding="utf-8")
     (out / "latest.md").write_text(report, encoding="utf-8")
     print()
-    print(f"{summary['passed']}/{summary['briefs']} passed ({summary['pass_rate']:.0%}); report: {out / (started + '.md')}")
+    skipped = f"; {len(summary['not_tested'])} not tested (rate limit)" if summary["not_tested"] else ""
+    print(f"{summary['passed']}/{summary['briefs']} tested passed ({summary['pass_rate']:.0%}){skipped}; report: {out / (started + '.md')}")
+    if not summary["briefs"]:
+        return 2  # nothing was tested
     return 0 if summary["pass_rate"] >= args.min_pass else 1
 
 
