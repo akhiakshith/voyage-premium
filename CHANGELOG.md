@@ -18,6 +18,13 @@
 
 # VOYAGE — technical audit fixes (16 Dec 2026)
 
+## Planner evaluation
+
+- `backend/evals/`: 30 realistic trip requests (India and abroad, solo to families, INR/USD/EUR/GBP/CHF/KRW/ZAR, arrival and departure times, multi-city, diet and access needs) run through the real streaming planner.
+- 13 automatic checks per plan: 6 hard (day count, destination, currency, no invented flights or bookings, nothing before arrival, map pins in the right place) and 7 soft (activities per day, pins present, plain-number costs, budget fit, departure, repeats, stated needs reflected).
+- `python -m evals.run` writes a Markdown and JSON report; `--rescore` re-checks saved plans without model calls; exits 1 below the pass-rate threshold.
+- New GitHub workflow "Planner evaluation" (manual + weekly, needs the `OPENROUTER_API_KEY` secret). The checks have their own unit tests in normal CI.
+
 ## P1 — Budget you can trust, edits in place, saved trip pages
 
 - Itemised budget on every plan: stays, activities & food, local transport and a 10% buffer, compared to the traveller's budget (within / tight / over). Flights or trains to get there are excluded and say so.

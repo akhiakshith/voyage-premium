@@ -1,0 +1,1068 @@
+[
+  {
+    "id": "goa-couple-3d",
+    "prompt": "A relaxed 3-day beach trip to Goa for a couple, some good seafood and one sunset cruise",
+    "request": {
+      "prompt": "A relaxed 3-day beach trip to Goa for a couple, some good seafood and one sunset cruise",
+      "mode": "itinerary",
+      "duration": "3 days",
+      "travellers": "2 travellers",
+      "budget": "45000",
+      "currency": "INR",
+      "arrivalTime": "Afternoon",
+      "departureTime": "Evening",
+      "ageGroups": "To confirm"
+    },
+    "expect": {
+      "days": 3,
+      "destination_any": [
+        "goa"
+      ],
+      "centre": [
+        15.49,
+        73.83
+      ],
+      "radius_km": 70,
+      "budget_tolerance": 1.1,
+      "mentions": [
+        [
+          "seafood",
+          "fish"
+        ],
+        [
+          "sunset"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "jaipur-family-4d",
+    "prompt": "4 days in Jaipur with my parents (60s) and our 8-year-old. Forts, old city, not too much walking",
+    "request": {
+      "prompt": "4 days in Jaipur with my parents (60s) and our 8-year-old. Forts, old city, not too much walking",
+      "mode": "itinerary",
+      "duration": "4 days",
+      "travellers": "4 travellers",
+      "budget": "80000",
+      "currency": "INR",
+      "arrivalTime": "Not sure",
+      "departureTime": "Not sure",
+      "ageGroups": "Adults 60-65, adult 35, child 8"
+    },
+    "expect": {
+      "days": 4,
+      "destination_any": [
+        "jaipur"
+      ],
+      "centre": [
+        26.92,
+        75.82
+      ],
+      "radius_km": 40,
+      "budget_tolerance": 1.1,
+      "mentions": [
+        [
+          "walk",
+          "walking",
+          "auto",
+          "cab",
+          "car"
+        ],
+        [
+          "child",
+          "kid",
+          "family"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "kerala-backwaters-5d",
+    "prompt": "5 days in Kerala: Kochi, Munnar tea hills and an Alleppey houseboat night",
+    "request": {
+      "prompt": "5 days in Kerala: Kochi, Munnar tea hills and an Alleppey houseboat night",
+      "mode": "itinerary",
+      "duration": "5 days",
+      "travellers": "2 travellers",
+      "budget": "90000",
+      "currency": "INR",
+      "arrivalTime": "Not sure",
+      "departureTime": "Not sure",
+      "ageGroups": "To confirm"
+    },
+    "expect": {
+      "days": 5,
+      "destination_any": [
+        "kerala",
+        "kochi",
+        "munnar",
+        "alleppey",
+        "alappuzha"
+      ],
+      "centre": [
+        9.9,
+        76.6
+      ],
+      "radius_km": 130,
+      "budget_tolerance": 1.1,
+      "mentions": [
+        [
+          "houseboat"
+        ],
+        [
+          "tea"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "ladakh-adventure-6d",
+    "prompt": "6-day Ladakh trip from Leh, Pangong and Nubra, we're fit and want to acclimatise properly",
+    "request": {
+      "prompt": "6-day Ladakh trip from Leh, Pangong and Nubra, we're fit and want to acclimatise properly",
+      "mode": "itinerary",
+      "duration": "6 days",
+      "travellers": "3 travellers",
+      "budget": "120000",
+      "currency": "INR",
+      "arrivalTime": "Not sure",
+      "departureTime": "Not sure",
+      "ageGroups": "To confirm"
+    },
+    "expect": {
+      "days": 6,
+      "destination_any": [
+        "ladakh",
+        "leh"
+      ],
+      "centre": [
+        34.16,
+        77.58
+      ],
+      "radius_km": 200,
+      "budget_tolerance": 1.1,
+      "mentions": [
+        [
+          "acclimat",
+          "altitude"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "rishikesh-solo-2d",
+    "prompt": "Weekend in Rishikesh solo, yoga, rafting and cafes",
+    "request": {
+      "prompt": "Weekend in Rishikesh solo, yoga, rafting and cafes",
+      "mode": "itinerary",
+      "duration": "2 days",
+      "travellers": "1 traveller",
+      "budget": "12000",
+      "currency": "INR",
+      "arrivalTime": "Morning",
+      "departureTime": "Evening",
+      "ageGroups": "To confirm"
+    },
+    "expect": {
+      "days": 2,
+      "destination_any": [
+        "rishikesh"
+      ],
+      "centre": [
+        30.09,
+        78.27
+      ],
+      "radius_km": 40,
+      "budget_tolerance": 1.1,
+      "mentions": [
+        [
+          "yoga"
+        ],
+        [
+          "raft"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "udaipur-honeymoon-3d",
+    "prompt": "Romantic 3 days in Udaipur, lake views, one special dinner",
+    "request": {
+      "prompt": "Romantic 3 days in Udaipur, lake views, one special dinner",
+      "mode": "itinerary",
+      "duration": "3 days",
+      "travellers": "2 travellers",
+      "budget": "70000",
+      "currency": "INR",
+      "arrivalTime": "Not sure",
+      "departureTime": "Not sure",
+      "ageGroups": "To confirm"
+    },
+    "expect": {
+      "days": 3,
+      "destination_any": [
+        "udaipur"
+      ],
+      "centre": [
+        24.58,
+        73.71
+      ],
+      "radius_km": 50,
+      "budget_tolerance": 1.1,
+      "mentions": [
+        [
+          "lake"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "hampi-budget-3d",
+    "prompt": "Hampi on a student budget for 3 friends, 3 days, ruins and bouldering",
+    "request": {
+      "prompt": "Hampi on a student budget for 3 friends, 3 days, ruins and bouldering",
+      "mode": "itinerary",
+      "duration": "3 days",
+      "travellers": "3 travellers",
+      "budget": "15000",
+      "currency": "INR",
+      "arrivalTime": "Not sure",
+      "departureTime": "Not sure",
+      "ageGroups": "To confirm"
+    },
+    "expect": {
+      "days": 3,
+      "destination_any": [
+        "hampi"
+      ],
+      "centre": [
+        15.33,
+        76.46
+      ],
+      "radius_km": 40,
+      "budget_tolerance": 1.1,
+      "mentions": [
+        [
+          "ruin",
+          "temple"
+        ]
+      ],
+      "budget_strict": true
+    }
+  },
+  {
+    "id": "coorg-veg-3d",
+    "prompt": "3 days in Coorg for a vegetarian family of 4 with two kids, coffee estates and waterfalls",
+    "request": {
+      "prompt": "3 days in Coorg for a vegetarian family of 4 with two kids, coffee estates and waterfalls",
+      "mode": "itinerary",
+      "duration": "3 days",
+      "travellers": "4 travellers",
+      "budget": "50000",
+      "currency": "INR",
+      "arrivalTime": "Not sure",
+      "departureTime": "Not sure",
+      "ageGroups": "Adults 35-40, children 6-10"
+    },
+    "expect": {
+      "days": 3,
+      "destination_any": [
+        "coorg",
+        "kodagu",
+        "madikeri"
+      ],
+      "centre": [
+        12.42,
+        75.74
+      ],
+      "radius_km": 60,
+      "budget_tolerance": 1.1,
+      "mentions": [
+        [
+          "vegetarian",
+          "veg"
+        ],
+        [
+          "coffee"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "varanasi-culture-2d",
+    "prompt": "2 days in Varanasi for the ghats, Ganga aarti and Sarnath",
+    "request": {
+      "prompt": "2 days in Varanasi for the ghats, Ganga aarti and Sarnath",
+      "mode": "itinerary",
+      "duration": "2 days",
+      "travellers": "2 travellers",
+      "budget": "20000",
+      "currency": "INR",
+      "arrivalTime": "Morning",
+      "departureTime": "Not sure",
+      "ageGroups": "To confirm"
+    },
+    "expect": {
+      "days": 2,
+      "destination_any": [
+        "varanasi"
+      ],
+      "centre": [
+        25.32,
+        83.01
+      ],
+      "radius_km": 30,
+      "budget_tolerance": 1.1,
+      "mentions": [
+        [
+          "aarti"
+        ],
+        [
+          "ghat"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "andaman-dive-5d",
+    "prompt": "5 days in the Andamans, Port Blair and Havelock, first-time scuba",
+    "request": {
+      "prompt": "5 days in the Andamans, Port Blair and Havelock, first-time scuba",
+      "mode": "itinerary",
+      "duration": "5 days",
+      "travellers": "2 travellers",
+      "budget": "110000",
+      "currency": "INR",
+      "arrivalTime": "Not sure",
+      "departureTime": "Not sure",
+      "ageGroups": "To confirm"
+    },
+    "expect": {
+      "days": 5,
+      "destination_any": [
+        "andaman",
+        "havelock",
+        "port blair",
+        "swaraj"
+      ],
+      "centre": [
+        11.85,
+        92.85
+      ],
+      "radius_km": 90,
+      "budget_tolerance": 1.1,
+      "mentions": [
+        [
+          "scuba",
+          "dive",
+          "diving"
+        ],
+        [
+          "ferry"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "rajasthan-multicity-7d",
+    "prompt": "7 days across Rajasthan: Jaipur, Jodhpur and Udaipur by road",
+    "request": {
+      "prompt": "7 days across Rajasthan: Jaipur, Jodhpur and Udaipur by road",
+      "mode": "itinerary",
+      "duration": "7 days",
+      "travellers": "2 travellers",
+      "budget": "140000",
+      "currency": "INR",
+      "arrivalTime": "Not sure",
+      "departureTime": "Not sure",
+      "ageGroups": "To confirm"
+    },
+    "expect": {
+      "days": 7,
+      "destination_any": [
+        "rajasthan",
+        "jaipur",
+        "jodhpur",
+        "udaipur"
+      ],
+      "centre": [
+        25.6,
+        74.3
+      ],
+      "radius_km": 330,
+      "budget_tolerance": 1.1,
+      "mentions": [
+        [
+          "drive",
+          "road",
+          "car",
+          "train"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "kyoto-autumn-4d",
+    "prompt": "4 days in Kyoto for autumn leaves, temples and food, staying in a ryokan one night",
+    "request": {
+      "prompt": "4 days in Kyoto for autumn leaves, temples and food, staying in a ryokan one night",
+      "mode": "itinerary",
+      "duration": "To confirm",
+      "travellers": "2 travellers",
+      "budget": "160000",
+      "currency": "INR",
+      "arrivalTime": "Not sure",
+      "departureTime": "Not sure",
+      "ageGroups": "To confirm",
+      "startDate": "2027-11-15",
+      "endDate": "2027-11-18"
+    },
+    "expect": {
+      "days": 4,
+      "destination_any": [
+        "kyoto"
+      ],
+      "centre": [
+        35.01,
+        135.77
+      ],
+      "radius_km": 60,
+      "budget_tolerance": 1.1,
+      "mentions": [
+        [
+          "ryokan"
+        ],
+        [
+          "autumn",
+          "leaves",
+          "momiji",
+          "foliage"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "bali-family-6d",
+    "prompt": "6 days in Bali with kids aged 5 and 9: beaches, Ubud, an easy waterfall",
+    "request": {
+      "prompt": "6 days in Bali with kids aged 5 and 9: beaches, Ubud, an easy waterfall",
+      "mode": "itinerary",
+      "duration": "6 days",
+      "travellers": "4 travellers",
+      "budget": "220000",
+      "currency": "INR",
+      "arrivalTime": "Not sure",
+      "departureTime": "Not sure",
+      "ageGroups": "Adults 35-40, children 5 and 9"
+    },
+    "expect": {
+      "days": 6,
+      "destination_any": [
+        "bali",
+        "ubud",
+        "seminyak",
+        "sanur"
+      ],
+      "centre": [
+        -8.5,
+        115.2
+      ],
+      "radius_km": 70,
+      "budget_tolerance": 1.1,
+      "mentions": [
+        [
+          "kid",
+          "child",
+          "family"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "vietnam-north-central-8d",
+    "prompt": "8 days Vietnam: Hanoi, Ha Long Bay overnight and Hoi An",
+    "request": {
+      "prompt": "8 days Vietnam: Hanoi, Ha Long Bay overnight and Hoi An",
+      "mode": "itinerary",
+      "duration": "8 days",
+      "travellers": "2 travellers",
+      "budget": "180000",
+      "currency": "INR",
+      "arrivalTime": "Not sure",
+      "departureTime": "Not sure",
+      "ageGroups": "To confirm"
+    },
+    "expect": {
+      "days": 8,
+      "destination_any": [
+        "vietnam",
+        "hanoi",
+        "hoi an"
+      ],
+      "centre": [
+        18.5,
+        106.0
+      ],
+      "radius_km": 750,
+      "budget_tolerance": 1.1,
+      "mentions": [
+        [
+          "ha long",
+          "halong"
+        ],
+        [
+          "flight",
+          "fly",
+          "train"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "singapore-1d",
+    "prompt": "One day layover in Singapore, landing in the morning and leaving at night",
+    "request": {
+      "prompt": "One day layover in Singapore, landing in the morning and leaving at night",
+      "mode": "itinerary",
+      "duration": "1 day",
+      "travellers": "1 traveller",
+      "budget": "15000",
+      "currency": "INR",
+      "arrivalTime": "Morning",
+      "departureTime": "Evening",
+      "ageGroups": "To confirm"
+    },
+    "expect": {
+      "days": 1,
+      "destination_any": [
+        "singapore"
+      ],
+      "centre": [
+        1.29,
+        103.85
+      ],
+      "radius_km": 30,
+      "budget_tolerance": 1.1
+    }
+  },
+  {
+    "id": "bangkok-food-3d",
+    "prompt": "3 days in Bangkok focused on street food and markets, vegetarian",
+    "request": {
+      "prompt": "3 days in Bangkok focused on street food and markets, vegetarian",
+      "mode": "itinerary",
+      "duration": "3 days",
+      "travellers": "2 travellers",
+      "budget": "50000",
+      "currency": "INR",
+      "arrivalTime": "Not sure",
+      "departureTime": "Not sure",
+      "ageGroups": "To confirm"
+    },
+    "expect": {
+      "days": 3,
+      "destination_any": [
+        "bangkok"
+      ],
+      "centre": [
+        13.75,
+        100.5
+      ],
+      "radius_km": 60,
+      "budget_tolerance": 1.1,
+      "mentions": [
+        [
+          "vegetarian",
+          "veg"
+        ],
+        [
+          "market"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "seoul-kpop-4d",
+    "prompt": "4 days in Seoul for two friends into K-pop, cafes and palaces",
+    "request": {
+      "prompt": "4 days in Seoul for two friends into K-pop, cafes and palaces",
+      "mode": "itinerary",
+      "duration": "4 days",
+      "travellers": "2 travellers",
+      "budget": "1800000",
+      "currency": "KRW",
+      "arrivalTime": "Not sure",
+      "departureTime": "Not sure",
+      "ageGroups": "To confirm"
+    },
+    "expect": {
+      "days": 4,
+      "destination_any": [
+        "seoul"
+      ],
+      "centre": [
+        37.56,
+        126.98
+      ],
+      "radius_km": 50,
+      "budget_tolerance": 1.1,
+      "mentions": [
+        [
+          "palace",
+          "gyeongbok"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "srilanka-loop-7d",
+    "prompt": "7 days in Sri Lanka: Kandy, Sigiriya, Ella train and the south coast",
+    "request": {
+      "prompt": "7 days in Sri Lanka: Kandy, Sigiriya, Ella train and the south coast",
+      "mode": "itinerary",
+      "duration": "7 days",
+      "travellers": "2 travellers",
+      "budget": "1500",
+      "currency": "USD",
+      "arrivalTime": "Not sure",
+      "departureTime": "Not sure",
+      "ageGroups": "To confirm"
+    },
+    "expect": {
+      "days": 7,
+      "destination_any": [
+        "sri lanka",
+        "kandy",
+        "sigiriya",
+        "ella"
+      ],
+      "centre": [
+        7.3,
+        80.7
+      ],
+      "radius_km": 190,
+      "budget_tolerance": 1.1,
+      "mentions": [
+        [
+          "train"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "maldives-resort-4d",
+    "prompt": "4 days in the Maldives on a mid-range budget, local island not just a resort",
+    "request": {
+      "prompt": "4 days in the Maldives on a mid-range budget, local island not just a resort",
+      "mode": "itinerary",
+      "duration": "4 days",
+      "travellers": "2 travellers",
+      "budget": "2200",
+      "currency": "USD",
+      "arrivalTime": "Not sure",
+      "departureTime": "Not sure",
+      "ageGroups": "To confirm"
+    },
+    "expect": {
+      "days": 4,
+      "destination_any": [
+        "maldives",
+        "male",
+        "maafushi"
+      ],
+      "centre": [
+        4.2,
+        73.5
+      ],
+      "radius_km": 120,
+      "budget_tolerance": 1.1
+    }
+  },
+  {
+    "id": "dubai-layover-2d",
+    "prompt": "2 days in Dubai with my mother who uses a wheelchair",
+    "request": {
+      "prompt": "2 days in Dubai with my mother who uses a wheelchair",
+      "mode": "itinerary",
+      "duration": "2 days",
+      "travellers": "2 travellers",
+      "budget": "60000",
+      "currency": "INR",
+      "arrivalTime": "Evening",
+      "departureTime": "Not sure",
+      "ageGroups": "To confirm"
+    },
+    "expect": {
+      "days": 2,
+      "destination_any": [
+        "dubai"
+      ],
+      "centre": [
+        25.2,
+        55.27
+      ],
+      "radius_km": 60,
+      "budget_tolerance": 1.1,
+      "mentions": [
+        [
+          "wheelchair",
+          "accessib",
+          "step-free"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "paris-first-5d",
+    "prompt": "First time in Paris, 5 days, museums and walking, mid budget",
+    "request": {
+      "prompt": "First time in Paris, 5 days, museums and walking, mid budget",
+      "mode": "itinerary",
+      "duration": "5 days",
+      "travellers": "2 travellers",
+      "budget": "2200",
+      "currency": "EUR",
+      "arrivalTime": "Not sure",
+      "departureTime": "Not sure",
+      "ageGroups": "To confirm"
+    },
+    "expect": {
+      "days": 5,
+      "destination_any": [
+        "paris"
+      ],
+      "centre": [
+        48.86,
+        2.35
+      ],
+      "radius_km": 50,
+      "budget_tolerance": 1.1,
+      "mentions": [
+        [
+          "louvre",
+          "orsay",
+          "museum"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "lisbon-porto-6d",
+    "prompt": "6 days Portugal: Lisbon then Porto by train",
+    "request": {
+      "prompt": "6 days Portugal: Lisbon then Porto by train",
+      "mode": "itinerary",
+      "duration": "6 days",
+      "travellers": "2 travellers",
+      "budget": "1800",
+      "currency": "EUR",
+      "arrivalTime": "Not sure",
+      "departureTime": "Not sure",
+      "ageGroups": "To confirm"
+    },
+    "expect": {
+      "days": 6,
+      "destination_any": [
+        "lisbon",
+        "porto",
+        "portugal"
+      ],
+      "centre": [
+        40.0,
+        -8.9
+      ],
+      "radius_km": 320,
+      "budget_tolerance": 1.1,
+      "mentions": [
+        [
+          "train"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "london-family-5d",
+    "prompt": "5 days in London with two teenagers, Harry Potter studio, museums, a show",
+    "request": {
+      "prompt": "5 days in London with two teenagers, Harry Potter studio, museums, a show",
+      "mode": "itinerary",
+      "duration": "5 days",
+      "travellers": "4 travellers",
+      "budget": "3500",
+      "currency": "GBP",
+      "arrivalTime": "Not sure",
+      "departureTime": "Not sure",
+      "ageGroups": "Adults 45, teens 14 and 16"
+    },
+    "expect": {
+      "days": 5,
+      "destination_any": [
+        "london"
+      ],
+      "centre": [
+        51.51,
+        -0.12
+      ],
+      "radius_km": 50,
+      "budget_tolerance": 1.1,
+      "mentions": [
+        [
+          "museum"
+        ],
+        [
+          "show",
+          "theatre",
+          "west end"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "swiss-alps-5d",
+    "prompt": "5 days in Switzerland around Interlaken and Lucerne, scenic trains",
+    "request": {
+      "prompt": "5 days in Switzerland around Interlaken and Lucerne, scenic trains",
+      "mode": "itinerary",
+      "duration": "5 days",
+      "travellers": "2 travellers",
+      "budget": "3800",
+      "currency": "CHF",
+      "arrivalTime": "Not sure",
+      "departureTime": "Not sure",
+      "ageGroups": "To confirm"
+    },
+    "expect": {
+      "days": 5,
+      "destination_any": [
+        "switzerland",
+        "interlaken",
+        "lucerne",
+        "luzern"
+      ],
+      "centre": [
+        46.85,
+        8.0
+      ],
+      "radius_km": 90,
+      "budget_tolerance": 1.1,
+      "mentions": [
+        [
+          "train"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "istanbul-3d",
+    "prompt": "3 days in Istanbul, Hagia Sophia, bazaars and a Bosphorus cruise",
+    "request": {
+      "prompt": "3 days in Istanbul, Hagia Sophia, bazaars and a Bosphorus cruise",
+      "mode": "itinerary",
+      "duration": "3 days",
+      "travellers": "2 travellers",
+      "budget": "900",
+      "currency": "EUR",
+      "arrivalTime": "Not sure",
+      "departureTime": "Not sure",
+      "ageGroups": "To confirm"
+    },
+    "expect": {
+      "days": 3,
+      "destination_any": [
+        "istanbul"
+      ],
+      "centre": [
+        41.01,
+        28.98
+      ],
+      "radius_km": 40,
+      "budget_tolerance": 1.1,
+      "mentions": [
+        [
+          "bosphorus"
+        ],
+        [
+          "bazaar"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "iceland-ring-south-5d",
+    "prompt": "5 days in south Iceland from Reykjavik in winter, northern lights",
+    "request": {
+      "prompt": "5 days in south Iceland from Reykjavik in winter, northern lights",
+      "mode": "itinerary",
+      "duration": "To confirm",
+      "travellers": "2 travellers",
+      "budget": "2600",
+      "currency": "EUR",
+      "arrivalTime": "Not sure",
+      "departureTime": "Not sure",
+      "ageGroups": "To confirm",
+      "startDate": "2027-02-10",
+      "endDate": "2027-02-14"
+    },
+    "expect": {
+      "days": 5,
+      "destination_any": [
+        "iceland",
+        "reykjavik",
+        "vik"
+      ],
+      "centre": [
+        64.0,
+        -20.5
+      ],
+      "radius_km": 250,
+      "budget_tolerance": 1.1,
+      "mentions": [
+        [
+          "northern lights",
+          "aurora"
+        ],
+        [
+          "daylight",
+          "dark",
+          "weather",
+          "road"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "nyc-4d",
+    "prompt": "4 days in New York City, first visit, Broadway and food",
+    "request": {
+      "prompt": "4 days in New York City, first visit, Broadway and food",
+      "mode": "itinerary",
+      "duration": "4 days",
+      "travellers": "2 travellers",
+      "budget": "2500",
+      "currency": "USD",
+      "arrivalTime": "Not sure",
+      "departureTime": "Not sure",
+      "ageGroups": "To confirm"
+    },
+    "expect": {
+      "days": 4,
+      "destination_any": [
+        "new york",
+        "nyc",
+        "manhattan"
+      ],
+      "centre": [
+        40.75,
+        -73.98
+      ],
+      "radius_km": 40,
+      "budget_tolerance": 1.1,
+      "mentions": [
+        [
+          "broadway"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "capetown-6d",
+    "prompt": "6 days in Cape Town and the winelands, Table Mountain and penguins",
+    "request": {
+      "prompt": "6 days in Cape Town and the winelands, Table Mountain and penguins",
+      "mode": "itinerary",
+      "duration": "6 days",
+      "travellers": "2 travellers",
+      "budget": "45000",
+      "currency": "ZAR",
+      "arrivalTime": "Not sure",
+      "departureTime": "Not sure",
+      "ageGroups": "To confirm"
+    },
+    "expect": {
+      "days": 6,
+      "destination_any": [
+        "cape town",
+        "stellenbosch",
+        "franschhoek"
+      ],
+      "centre": [
+        -33.95,
+        18.6
+      ],
+      "radius_km": 90,
+      "budget_tolerance": 1.1,
+      "mentions": [
+        [
+          "table mountain"
+        ],
+        [
+          "penguin"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "marrakech-tight-3d",
+    "prompt": "3 days in Marrakech on a tight budget",
+    "request": {
+      "prompt": "3 days in Marrakech on a tight budget",
+      "mode": "itinerary",
+      "duration": "3 days",
+      "travellers": "2 travellers",
+      "budget": "400",
+      "currency": "EUR",
+      "arrivalTime": "Not sure",
+      "departureTime": "Not sure",
+      "ageGroups": "To confirm"
+    },
+    "expect": {
+      "days": 3,
+      "destination_any": [
+        "marrakech",
+        "marrakesh"
+      ],
+      "centre": [
+        31.63,
+        -7.99
+      ],
+      "radius_km": 60,
+      "budget_tolerance": 1.15,
+      "budget_strict": true
+    }
+  },
+  {
+    "id": "europe-long-14d",
+    "prompt": "Two weeks in Italy: Rome, Florence and Venice",
+    "request": {
+      "prompt": "Two weeks in Italy: Rome, Florence and Venice",
+      "mode": "itinerary",
+      "duration": "14 days",
+      "travellers": "2 travellers",
+      "budget": "5500",
+      "currency": "EUR",
+      "arrivalTime": "Not sure",
+      "departureTime": "Not sure",
+      "ageGroups": "To confirm"
+    },
+    "expect": {
+      "days": 14,
+      "destination_any": [
+        "italy",
+        "rome",
+        "florence",
+        "venice"
+      ],
+      "centre": [
+        43.1,
+        11.8
+      ],
+      "radius_km": 350,
+      "budget_tolerance": 1.1,
+      "mentions": [
+        [
+          "train"
+        ]
+      ]
+    }
+  }
+]

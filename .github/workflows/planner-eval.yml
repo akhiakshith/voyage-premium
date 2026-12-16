@@ -1,0 +1,90 @@
+name: Planner evaluation
+
+# Runs the 30 test trips through the real planner and checks every plan.
+# Uses real model calls, so it only runs by hand (Actions > Planner evaluation >
+# Run workflow) or once a week, never on every push.
+# Needs the repository secret OPENROUTER_API_KEY; OPENROUTER_MODEL is optional.
+
+on:
+  workflow_dispatch:
+    inputs:
+      only:
+        description: "Brief ids, comma-separated (empty = all 30)"
+        required: false
+        default: ""
+      min_pass:
+        description: "Pass rate needed for a green run (0-1)"
+        required: false
+        default: "0.8"
+  schedule:
+    - cron: "17 3 * * 1"  # Mondays 03:17 UTC
+
+concurrency:
+  group: planner-eval
+  cancel-in-progress: false
+
+jobs:
+  evaluate:
+    name: Evaluate planner output
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    defaults:
+      run:
+        working-directory: backend
+    env:
+      PYTHONPATH: .
+      OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+      OPENROUTER_MODEL: ${{ vars.OPENROUTER_MODEL }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check for the model key
+        id: key
+        run: |
+          if [ -z "$OPENROUTER_API_KEY" ]; then
+            echo "::notice::OPENROUTER_API_KEY is not set as a repository secret; skipping the evaluation."
+            echo "present=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Set up Python
+        if: steps.key.outputs.present == 'true'
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/requirements-dev.txt
+
+      - name: Install dependencies
+        if: steps.key.outputs.present == 'true'
+        run: python -m pip install -r requirements-dev.txt
+
+      - name: Start the planner API
+        if: steps.key.outputs.present == 'true'
+        run: |
+          python -m uvicorn app.main:app --host 127.0.0.1 --port 8000 > /tmp/api.log 2>&1 &
+          for i in $(seq 1 30); do curl -sf http://127.0.0.1:8000/health > /dev/null && exit 0; sleep 1; done
+          echo "API did not start"; cat /tmp/api.log; exit 1
+
+      - name: Run evaluation
+        if: steps.key.outputs.present == 'true'
+        env:
+          PLANNER_RATE_LIMIT_PER_HOUR: "100000"
+        run: |
+          python -m evals.run \
+            --only "${{ github.event.inputs.only }}" \
+            --min-pass "${{ github.event.inputs.min_pass || '0.8' }}" \
+            --pause 20 --retries 2
+
+      - name: Add report to the run summary
+        if: always() && steps.key.outputs.present == 'true'
+        run: test -f evals/results/latest.md && cat evals/results/latest.md >> "$GITHUB_STEP_SUMMARY" || true
+
+      - name: Upload report and plans
+        if: always() && steps.key.outputs.present == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: planner-eval-${{ github.run_number }}
+          path: backend/evals/results/
+          retention-days: 30
