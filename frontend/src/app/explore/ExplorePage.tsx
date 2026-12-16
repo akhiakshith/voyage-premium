@@ -7,6 +7,7 @@ import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { listSavedItems, removeSavedItem, saveSavedItem } from "@/lib/supabase/data";
 import { useRouter, useSearchParams } from "next/navigation";
 import styles from "./explore.module.css";
+import { PlacesForPlan } from "@/components/plan/PlanContext";
 
 type Destination = {
   id: number;
@@ -251,6 +252,7 @@ function ExploreContent({ initialSearch }: { initialSearch: string }) {
       </aside>
 
       <div className={styles.mainContent}>
+        <PlacesForPlan />
         <section className={styles.hero} data-explore-hero>
           <div className={styles.heroImage} />
           <div className={styles.heroContent}>

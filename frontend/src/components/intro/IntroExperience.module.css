@@ -157,10 +157,10 @@
     right: 14px;
   }
 
-  /* Sit above the mobile AI dock (≈100 px tall including its offset). */
+  /* Sit above the mobile AI pill (46 px tall + 16 px offset). */
   .replayButton {
     right: 14px;
-    bottom: calc(max(22px, env(safe-area-inset-bottom)) + 88px);
+    bottom: calc(max(16px, env(safe-area-inset-bottom)) + 58px);
     padding: 8px 12px;
   }
 }

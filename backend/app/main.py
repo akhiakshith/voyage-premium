@@ -392,7 +392,7 @@ def day_prompt(data: PlannerRequest, trip: dict, day_number: int, total_days: in
 {{"dailyItinerary":[{{"day":"Day {day_number}","location":"string","title":"string",
 "activities":[{{"period":"morning|afternoon|evening|flexible","time":"string",
 "title":"string","description":"string","duration":"string",
-"estimatedCost":"string","localTip":"string"}}],
+"estimatedCost":"string","localTip":"string","lat":0.0,"lng":0.0}}],
 "transport":"string","stay":"string"}}]}}
 Create exactly ONE detailed itinerary day: Day {day_number} of {total_days}. This is the {position}; plan its pace accordingly.
 DESTINATION: {trip['destination']}
@@ -405,6 +405,7 @@ AGE GROUPS: {data.ageGroups or data.ageGroup}
 ORIGINAL REQUEST: {data.prompt}
 PREVIOUS DAYS (stay consistent with these locations and avoid repeating activities):
 {json.dumps(previous_days, ensure_ascii=False)}
+lat and lng are the approximate decimal coordinates of the activity's place (null if it has no fixed place).
 Include 3 or 4 useful activities, realistic travel distances, meal breaks,
 rest, transport and accommodation guidance. Group nearby attractions.
 Only move between cities when the city allocation says so, and include the transfer time.

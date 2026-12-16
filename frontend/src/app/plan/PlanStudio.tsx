@@ -2,12 +2,17 @@
 
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import Link from "next/link";
 import styles from "./plan.module.css";
 import { saveTrip } from "@/lib/supabase/data";
 import { budgetFromText, daysLabel, durationFromText, escapeHtml, hasNamedDestination, inclusiveDays, isValidCoordinate, travellersFromText } from "@/lib/plan/intent";
 import { formatMoney, hasBudget, plural } from "@/lib/plan/format";
+import {
+  deletePlan, getActivePlanId, getPlan, newPlanId, onPlansChanged, parsePlans, plansSnapshot, setActivePlanId, upsertPlan,
+  type PlanInputs, type SavedPlan,
+} from "@/lib/plan/store";
+import { createClient } from "@/lib/supabase/client";
 import type { Map as LeafletMap } from "leaflet";
 
 // The stream is aborted only if nothing arrives for this long (each day is one
@@ -146,6 +151,14 @@ export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
   const [departureTime, setDepartureTime] = useState("Not sure");
   const [missingDetails, setMissingDetails] = useState<MissingDetail[]>([]);
   const pendingRequestRef = useRef<PendingRequest | null>(null);
+  // Plans kept on this device, shown as tabs in the left panel.
+  const plansRaw = useSyncExternalStore(onPlansChanged, plansSnapshot, () => "[]");
+  const plans = useMemo(() => parsePlans(plansRaw), [plansRaw]);
+  const [activePlanId, setActivePlanIdState] = useState<string | null>(null);
+  const [compareOpen, setCompareOpen] = useState(false);
+  const planIdRef = useRef<string | null>(null);
+  const pendingAccountSaveRef = useRef(false);
+  const persistRef = useRef<() => Promise<void>>(async () => {});
   const [activeTool, setActiveTool] = useState("Itinerary");
   const [expandedDay, setExpandedDay] = useState<number | null>(0);
   const [copied, setCopied] = useState(false);
@@ -164,6 +177,60 @@ export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
   const durationOptions = ["4 days", "5 days", "7 days", "10 days", "14 days"];
   if (!durationOptions.includes(effectiveDuration)) durationOptions.push(effectiveDuration);
 
+  function currentInputs(overrides?: RequiredDetails): PlanInputs {
+    return {
+      prompt, travellers: overrides?.travellers ?? travellers, budget: overrides?.budget ?? budget,
+      currency, duration: effectiveDuration, startDate, endDate, arrivalTime, departureTime,
+      departureCity, ageGroup, ageGroups,
+    };
+  }
+
+  function selectPlanId(id: string | null) {
+    planIdRef.current = id;
+    setActivePlanIdState(id);
+    setActivePlanId(id);
+  }
+
+  /** Show a saved plan: restores the trip, the details it was planned with and the conversation. */
+  function loadPlan(plan: SavedPlan) {
+    requestRef.current?.abort();
+    requestRef.current = null;
+    setLoading(false);
+    const inputs = plan.inputs;
+    setTrip(plan.trip);
+    setPrompt(inputs.prompt);
+    setMessage("");
+    setTravellers(inputs.travellers || "To confirm");
+    setBudget(inputs.budget || "To confirm");
+    setCurrency(inputs.currency || "INR");
+    setDuration(inputs.duration || "7 days");
+    setStartDate(inputs.startDate || "");
+    setEndDate(inputs.endDate || "");
+    setArrivalTime(inputs.arrivalTime || "Not sure");
+    setDepartureTime(inputs.departureTime || "Not sure");
+    setDepartureCity(inputs.departureCity || "");
+    setAgeGroup(inputs.ageGroup || "Not specified");
+    setAgeGroups(inputs.ageGroups || "");
+    setMessages(plan.messages ?? []);
+    setDestinations([]);
+    setSelectedDestination(null);
+    setConfirmed(false);
+    setError("");
+    setMissingDetails([]);
+    setExpandedDay(0);
+    setHasSavedTrip(Boolean(plan.savedToAccount));
+    setSaveNotice("");
+    lastActionRef.current = null;
+    setRetryKind(null);
+    selectPlanId(plan.id);
+  }
+
+  function removePlan(plan: SavedPlan) {
+    if (!window.confirm(`Remove “${plan.trip.title}” from this device?`)) return;
+    deletePlan(plan.id);
+    if (planIdRef.current === plan.id) handleNewTrip();
+  }
+
   function startRequest() {
     requestRef.current?.abort();
     const controller = new AbortController();
@@ -181,6 +248,7 @@ export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
 
     const userMessage: ChatMessage = { role: "user", content: cleanText };
     const updatedMessages = [...conversation, userMessage];
+    const requestInputs = { ...currentInputs(details), prompt: cleanText };
     lastActionRef.current = { kind: "itinerary", text: cleanText, conversation };
     setRetryKind("itinerary");
 
@@ -306,10 +374,24 @@ export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
           setPlannerCompleted(finalTrip.dailyItinerary.length);
           setPlannerTotal(finalTrip.dailyItinerary.length);
           setPlannerProgress("Your itinerary is ready.");
-          setMessages([
+          const finalMessages: ChatMessage[] = [
             ...updatedMessages,
             { role: "assistant", content: finalTrip.overview },
-          ]);
+          ];
+          setMessages(finalMessages);
+          // Keep every finished plan on this device as a tab.
+          const id = planIdRef.current ?? newPlanId();
+          const existing = getPlan(id);
+          upsertPlan({
+            id,
+            createdAt: existing?.createdAt ?? new Date().toISOString(),
+            updatedAt: new Date().toISOString(),
+            trip: finalTrip,
+            inputs: requestInputs,
+            messages: finalMessages,
+            savedToAccount: false,
+          });
+          selectPlanId(id);
           completed = true;
           return;
         }
@@ -467,13 +549,14 @@ export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
   function ensureRequiredDetails(text: string, pending: PendingRequest): RequiredDetails | null {
     let travellerValue = travellers;
     let budgetValue = budget;
+    // Values stated in this request win over whatever the previous plan left in the fields.
     const statedTravellers = travellersFromText(text);
-    if (travellerValue === "To confirm" && statedTravellers) {
+    if (statedTravellers) {
       travellerValue = statedTravellers >= 6 ? "6+ travellers" : plural(statedTravellers, "traveller");
       setTravellers(travellerValue);
     }
     const statedBudget = budgetFromText(text);
-    if (!hasBudget(budgetValue) && statedBudget) {
+    if (statedBudget) {
       budgetValue = String(statedBudget);
       setBudget(budgetValue);
     }
@@ -507,6 +590,7 @@ export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
     if (!selected || !confirmed || loading) return;
     const required = ensureRequiredDetails(prompt, { kind: "confirmed" });
     if (!required) return;
+    selectPlanId(null);
 
     const details = [
       `Plan a ${effectiveDuration} trip to ${selected.name}, ${selected.country}.`,
@@ -522,8 +606,9 @@ export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
     void sendPrompt(details, messages, required);
   }
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  function handleSubmit(event: FormEvent<HTMLFormElement>, refine = false) {
     event.preventDefault();
+    if (!refine) selectPlanId(null);
 
     const cleanText = message.trim();
     if (!cleanText || loading) return;
@@ -628,6 +713,31 @@ export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
   }, [destinations, selectedDestination]);
 
   useEffect(() => {
+    // Coming back to /plan (from Stays, Maps, or after Google sign-in) restores the
+    // plan you were on, unless you arrived with a new prompt from the AI pill.
+    // Restored on the next frame: this reads localStorage, an external store.
+    const active = initialPrompt ? null : getPlan(getActivePlanId());
+    const frame = active ? window.requestAnimationFrame(() => loadPlan(active)) : 0;
+    let authSub: { unsubscribe: () => void } | null = null;
+    try {
+      authSub = createClient().auth.onAuthStateChange((event) => {
+        if (event === "SIGNED_IN" && pendingAccountSaveRef.current) {
+          pendingAccountSaveRef.current = false;
+          window.setTimeout(() => void persistRef.current(), 300);
+        }
+      }).data.subscription;
+    } catch {
+      // Supabase not configured: account saving is unavailable, local plans still work.
+    }
+    return () => {
+      window.cancelAnimationFrame(frame);
+      authSub?.unsubscribe();
+    };
+    // Runs once on mount; loadPlan only sets state.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
     return () => {
       requestRef.current?.abort();
       requestRef.current = null;
@@ -657,6 +767,8 @@ export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
 
   function handleNewTrip() {
     // Cancel any in-flight generation so late events cannot repopulate the reset form.
+    selectPlanId(null);
+    setCompareOpen(false);
     requestRef.current?.abort();
     requestRef.current = null;
     lastActionRef.current = null;
@@ -705,11 +817,23 @@ export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
         itinerary: { overview: trip.overview, cities: trip.cities, dailyItinerary: trip.dailyItinerary, practicalNotes: trip.practicalNotes },
       });
       setHasSavedTrip(true);
-      setSaveNotice("Your itinerary is saved to My Trips.");
+      setSaveNotice("Saved to My Trips in your account.");
+      const local = getPlan(planIdRef.current);
+      if (local) upsertPlan({ ...local, savedToAccount: true });
     } catch (err) {
-      setSaveNotice(err instanceof Error ? err.message : "Please sign in before saving this trip.");
+      const message = err instanceof Error ? err.message : "";
+      if (/sign in/i.test(message)) {
+        pendingAccountSaveRef.current = true;
+        setSaveNotice("Sign in to save this plan to your account. It's already kept on this device.");
+        window.dispatchEvent(new Event("voyage:open-auth"));
+      } else {
+        setSaveNotice(message || "This plan couldn't be saved. Please try again.");
+      }
     } finally { setSavingTrip(false); }
   }
+  useEffect(() => {
+    persistRef.current = persistTrip;
+  });
 
   async function copyItinerary() {
     if (!trip) return;
@@ -759,6 +883,49 @@ export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
             ))}
           </nav>
 
+          <section className={styles.planTabs} aria-label="Your plans">
+            <div className={styles.planTabsHeader}>
+              <span className={styles.sidebarEyebrow}>YOUR PLANS{plans.length ? ` · ${plans.length}` : ""}</span>
+              <button type="button" className={styles.planTabsNew} onClick={handleNewTrip} aria-label="Start a new plan">＋ New</button>
+            </div>
+            {plans.length === 0 ? (
+              <p className={styles.planTabsEmpty}>Plans you create stay here on this device, so you can switch between them and compare.</p>
+            ) : (
+              <ul className={styles.planTabList} role="tablist" aria-orientation="vertical">
+                {plans.map((plan) => {
+                  const active = plan.id === activePlanId;
+                  return (
+                    <li key={plan.id} className={active ? styles.planTabActive : styles.planTab}>
+                      <button
+                        type="button"
+                        role="tab"
+                        aria-selected={active}
+                        className={styles.planTabButton}
+                        onClick={() => { loadPlan(plan); setCompareOpen(false); scrollToSection("plan-overview"); }}
+                        disabled={loading && !active}
+                      >
+                        <strong>{plan.trip.title}</strong>
+                        <small>
+                          {plural(plan.trip.dailyItinerary.length, "day")} · {formatMoney(plan.trip.estimatedBudget, plan.trip.currency)}
+                          {plan.savedToAccount ? " · in Trips" : ""}
+                        </small>
+                      </button>
+                      <button type="button" className={styles.planTabRemove} onClick={() => removePlan(plan)} aria-label={`Remove ${plan.trip.title}`}>×</button>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+            {plans.length >= 2 && (
+              <button
+                type="button"
+                className={compareOpen ? styles.compareToggleActive : styles.compareToggle}
+                onClick={() => { setCompareOpen((open) => !open); window.setTimeout(() => scrollToSection("plan-compare"), 60); }}
+              >
+                ⇆ {compareOpen ? "Hide comparison" : `Compare ${Math.min(plans.length, 4)} plans`}
+              </button>
+            )}
+          </section>
         </aside>
 
         <div className={styles.mainColumn}>
@@ -856,7 +1023,7 @@ export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
 
           <nav className={styles.quickTools} aria-label="Trip planning tools">
             {quickTools.map((tool) => tool.href ? (
-              <Link key={tool.label} href={tool.href} className={styles.quickTool}>
+              <Link key={tool.label} href={trip && activePlanId ? `${tool.href}?plan=${activePlanId}` : tool.href} className={styles.quickTool}>
                 <span>{tool.icon}</span>{tool.label} <span aria-hidden="true">↗</span>
               </Link>
             ) : (
@@ -870,6 +1037,14 @@ export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
               </button>
             ))}
           </nav>
+
+          {compareOpen && plans.length >= 2 && (
+            <PlanComparison
+              plans={plans.slice(0, 4)}
+              activeId={activePlanId}
+              onOpen={(plan) => { loadPlan(plan); setCompareOpen(false); window.setTimeout(() => scrollToSection("plan-overview"), 60); }}
+            />
+          )}
 
           <section className={styles.planCard} id="plan-overview">
             <div className={styles.sectionHeader}>
@@ -951,7 +1126,11 @@ export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
                   type="text"
                   inputMode="numeric"
                   value={budget === "To confirm" ? "" : budget}
-                  onChange={(event) => setBudget(event.target.value || "To confirm")}
+                  onChange={(event) => {
+                    const value = event.target.value;
+                    setBudget(value || "To confirm");
+                    if (hasBudget(value)) setMissingDetails((items) => items.filter((item) => item !== "budget"));
+                  }}
                   placeholder="Total for everyone, e.g. 200000"
                 />
               </label>
@@ -1193,8 +1372,8 @@ export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
             </div>
             <div className={styles.essentialGrid}>
               <article><span>✈</span><strong>Flights</strong><p>Flight search isn’t connected yet. Upload your tickets to your travel wallet to keep them with your trip.</p><Link href="/wallet">Open wallet ↗</Link></article>
-              <article><span>▱</span><strong>Stays</strong><p>Collect accommodation choices for each stop.</p><Link href="/stays">Explore stays ↗</Link></article>
-              <article><span>◎</span><strong>Places & activities</strong><p>Save the experiences you want to make time for.</p><Link href="/explore">Explore places ↗</Link></article>
+              <article><span>▱</span><strong>Stays</strong><p>Collect accommodation choices for each stop.</p><Link href={trip && activePlanId ? `/stays?plan=${activePlanId}` : "/stays"}>{trip ? "Stays for this plan ↗" : "Explore stays ↗"}</Link></article>
+              <article><span>◎</span><strong>Places & activities</strong><p>Save the experiences you want to make time for.</p><Link href={trip && activePlanId ? `/explore?plan=${activePlanId}` : "/explore"}>{trip ? "Places in this plan ↗" : "Explore places ↗"}</Link></article>
             </div>
             {trip?.practicalNotes?.length ? <div className={styles.practicalNotes}><strong>Good to know</strong><ul>{trip.practicalNotes.map((note, index) => <li key={index}>{note}</li>)}</ul></div> : null}
           </section>
@@ -1222,7 +1401,7 @@ export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
                   <small>{item.role === "user" ? "YOU" : "VOYAGE AI"}</small>{item.content}
                 </div>
               ))}
-              <form className={styles.refineForm} onSubmit={handleSubmit}>
+              <form className={styles.refineForm} onSubmit={(event) => handleSubmit(event, true)}>
                 <span>✧</span>
                 <input value={message} onChange={(event) => setMessage(event.target.value)} placeholder="Refine your journey…" aria-label="Refine your trip" disabled={loading}/>
                 <button type="submit" disabled={!message.trim() || loading}>{loading ? "…" : "→"}</button>
@@ -1259,12 +1438,112 @@ export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
           </section>
 
           <section className={styles.summaryActions}>
-            <button type="button" onClick={() => { setActiveNavigation("AI Trip Planner"); scrollToSection("plan-prompt"); promptInputRef.current?.focus(); }}>Refine your plan <span>↗</span></button>
-            <Link href="/maps">Open journey map <span>↗</span></Link>
-            <Link href="/trips">View your trips <span>↗</span></Link>
+            {trip && !loading && (
+              <>
+                <button type="button" className={styles.summarySave} onClick={() => void persistTrip()} disabled={savingTrip || hasSavedTrip}>
+                  {savingTrip ? "Saving…" : hasSavedTrip ? "Saved to Trips ✓" : "Save to Trips"} <span>{hasSavedTrip ? "" : "↗"}</span>
+                </button>
+                <p className={styles.summaryNote} role="status">
+                  {saveNotice || (activePlanId ? "Kept on this device. Save to Trips to keep it in your account." : "")}
+                </p>
+                {activePlanId && (
+                  <>
+                    <Link href={`/stays?plan=${activePlanId}`}>Stays for this plan <span>↗</span></Link>
+                    <Link href={`/explore?plan=${activePlanId}`}>Places in this plan <span>↗</span></Link>
+                    <Link href={`/maps?plan=${activePlanId}`}>Map of this plan <span>↗</span></Link>
+                  </>
+                )}
+              </>
+            )}
+            <button
+              type="button"
+              onClick={() => {
+                const target = trip && messages.length ? "plan-conversation" : "plan-prompt";
+                setActiveNavigation(target === "plan-conversation" ? "Conversation" : "Describe your trip");
+                scrollToSection(target);
+                if (target === "plan-prompt") promptInputRef.current?.focus();
+              }}
+            >
+              {trip ? "Refine this plan" : "Describe your trip"} <span>↗</span>
+            </button>
+            {!trip && <Link href="/trips">View your trips <span>↗</span></Link>}
           </section>
         </aside>
       </div>
     </div>
+  );
+}
+
+
+function costTotal(plan: SavedPlan): number {
+  let total = 0;
+  for (const day of plan.trip.dailyItinerary) {
+    for (const activity of day.activities) {
+      if (typeof activity === "string") continue;
+      const value = Number(String(activity.estimatedCost ?? "").replace(/[^\d.]/g, ""));
+      if (Number.isFinite(value)) total += value;
+    }
+  }
+  return total;
+}
+
+/** Side-by-side view of up to four plans kept on this device. */
+function PlanComparison({ plans, activeId, onOpen }: { plans: SavedPlan[]; activeId: string | null; onOpen: (plan: SavedPlan) => void }) {
+  const rows: { label: string; value: (plan: SavedPlan) => string }[] = [
+    { label: "Destination", value: (p) => p.trip.destination },
+    { label: "Length", value: (p) => plural(p.trip.dailyItinerary.length, "day") },
+    { label: "Travellers", value: (p) => p.inputs.travellers },
+    { label: "Your budget", value: (p) => (hasBudget(p.inputs.budget) ? formatMoney(p.inputs.budget, p.inputs.currency) : "Not set") },
+    { label: "AI estimate (total)", value: (p) => formatMoney(p.trip.estimatedBudget, p.trip.currency) },
+    {
+      label: "Fits the budget?",
+      value: (p) => {
+        const budget = Number(String(p.inputs.budget).replace(/[^\d.]/g, ""));
+        const estimate = Number(String(p.trip.estimatedBudget).replace(/[^\d.]/g, ""));
+        if (!budget || !estimate) return "Can't tell";
+        return estimate <= budget ? "Yes" : `Over by ${formatMoney(String(estimate - budget), p.trip.currency)}`;
+      },
+    },
+    { label: "Activity costs listed", value: (p) => formatMoney(String(costTotal(p)), p.trip.currency) },
+    { label: "Cities", value: (p) => p.trip.cities.map((c) => c.name).join(", ") || p.trip.destination },
+    {
+      label: "Activities",
+      value: (p) => String(p.trip.dailyItinerary.reduce((n, d) => n + d.activities.length, 0)),
+    },
+    { label: "Arrive / leave", value: (p) => `${p.inputs.arrivalTime || "Not sure"} / ${p.inputs.departureTime || "Not sure"}` },
+  ];
+  return (
+    <section className={styles.compareSection} id="plan-compare" aria-label="Compare plans">
+      <div className={styles.sectionHeaderCompact}>
+        <div>
+          <span className={styles.sectionEyebrow}>SIDE BY SIDE</span>
+          <h3>Compare your plans</h3>
+        </div>
+        <span className={styles.helperText}>Estimates from the AI. Confirm prices before booking.</span>
+      </div>
+      <div className={styles.compareScroll}>
+        <table className={styles.compareTable}>
+          <thead>
+            <tr>
+              <th scope="col"><span className={styles.srOnly}>Detail</span></th>
+              {plans.map((plan) => (
+                <th scope="col" key={plan.id} className={plan.id === activeId ? styles.compareActive : undefined}>
+                  <strong>{plan.trip.title}</strong>
+                  <button type="button" onClick={() => onOpen(plan)}>{plan.id === activeId ? "Showing" : "Open"}</button>
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((row) => (
+              <tr key={row.label}>
+                <th scope="row">{row.label}</th>
+                {plans.map((plan) => <td key={plan.id} className={plan.id === activeId ? styles.compareActive : undefined}>{row.value(plan)}</td>)}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
   );
 }

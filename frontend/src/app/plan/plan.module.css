@@ -1143,3 +1143,53 @@
 @media (prefers-reduced-motion: reduce) {
   .dayPending .dayNumber { animation: none; }
 }
+
+/* ---------------------------------------------------------------------------
+   Plan tabs (left panel) and side-by-side comparison
+   --------------------------------------------------------------------------- */
+.planTabs { display: grid; gap: 8px; padding-top: 14px; border-top: 1px solid var(--border-subtle); }
+.planTabsHeader { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 4px; }
+.planTabsNew { padding: 4px 9px; border: 1px solid var(--border-subtle); border-radius: 999px; background: transparent; color: var(--voyage-forest); font: inherit; font-size: 9px; cursor: pointer; transition: border-color 160ms ease; }
+.planTabsNew:hover { border-color: var(--voyage-copper); }
+.planTabsEmpty { margin: 0; padding: 0 4px; color: var(--text-secondary); font-size: 9.5px; line-height: 1.5; }
+.planTabList { display: grid; gap: 5px; margin: 0; padding: 0; list-style: none; }
+.planTab,
+.planTabActive { position: relative; display: flex; align-items: stretch; border: 1px solid transparent; border-radius: 13px; transition: background 160ms ease, border-color 160ms ease; }
+.planTab:hover { background: var(--surface-secondary); }
+.planTabActive { border-color: rgba(244, 91, 22, .35); background: rgba(244, 91, 22, .07); }
+.planTabActive::before { content: ""; position: absolute; top: 9px; bottom: 9px; left: 0; width: 3px; border-radius: 0 3px 3px 0; background: var(--voyage-copper); }
+.planTabButton { display: grid; flex: 1; min-width: 0; gap: 2px; padding: 8px 4px 8px 11px; border: 0; background: transparent; color: var(--text-primary); font: inherit; text-align: left; cursor: pointer; }
+.planTabButton:disabled { opacity: .5; cursor: default; }
+.planTabButton strong { overflow: hidden; font-family: var(--font-editorial-serif, Georgia, serif); font-size: 12px; font-weight: 500; line-height: 1.25; text-overflow: ellipsis; white-space: nowrap; }
+.planTabButton small { overflow: hidden; color: var(--text-secondary); font-size: 9px; text-overflow: ellipsis; white-space: nowrap; }
+.planTabRemove { flex: 0 0 26px; border: 0; border-radius: 0 13px 13px 0; background: transparent; color: var(--text-muted); font-size: 15px; cursor: pointer; opacity: 0; transition: opacity 140ms ease, color 140ms ease; }
+.planTab:hover .planTabRemove, .planTabActive:hover .planTabRemove, .planTabRemove:focus-visible { opacity: 1; }
+.planTabRemove:hover { color: var(--voyage-copper); }
+.compareToggle,
+.compareToggleActive { min-height: 34px; border: 1px dashed var(--border-strong); border-radius: 999px; background: transparent; color: var(--voyage-forest); font: inherit; font-size: 10px; cursor: pointer; }
+.compareToggleActive { border-style: solid; border-color: var(--voyage-forest); background: var(--voyage-forest); color: #fffdfa; }
+
+.compareSection { min-width: 0; padding: 18px; border: 1px solid var(--border-subtle); border-radius: 19px; background: rgba(255, 253, 250, .86); }
+.compareScroll { overflow-x: auto; margin-top: 10px; }
+.compareTable { width: 100%; min-width: 520px; border-collapse: separate; border-spacing: 0; font-size: 10.5px; }
+.compareTable th, .compareTable td { padding: 9px 10px; border-bottom: 1px solid var(--border-subtle); text-align: left; vertical-align: top; }
+.compareTable thead th { vertical-align: bottom; }
+.compareTable thead th strong { display: block; margin-bottom: 6px; font-family: var(--font-editorial-serif, Georgia, serif); font-size: 13px; font-weight: 500; }
+.compareTable thead th button { padding: 3px 9px; border: 1px solid var(--border-subtle); border-radius: 999px; background: transparent; color: var(--voyage-forest); font: inherit; font-size: 9px; cursor: pointer; }
+.compareTable tbody th { width: 130px; color: var(--text-secondary); font-weight: 500; white-space: nowrap; }
+.compareTable td { color: var(--text-primary); font-variant-numeric: tabular-nums; }
+.compareActive { background: rgba(244, 91, 22, .05); }
+
+.summaryNote { margin: 0 2px 2px; color: var(--text-secondary); font-size: 9px; line-height: 1.45; }
+.summaryNote:empty { display: none; }
+.summarySave:disabled { opacity: .85; cursor: default; }
+.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+:global(:root[data-theme="dark"]) .planTabActive { background: rgba(214, 198, 165, .08); border-color: rgba(214, 198, 165, .3); }
+:global(:root[data-theme="dark"]) .compareSection { background: rgba(20, 30, 46, .8); }
+
+@media (max-width: 900px) {
+  .planTabList { display: flex; overflow-x: auto; gap: 6px; padding-bottom: 3px; }
+  .planTab, .planTabActive { flex: 0 0 200px; border-color: var(--border-subtle); }
+  .planTabRemove { opacity: 1; }
+}

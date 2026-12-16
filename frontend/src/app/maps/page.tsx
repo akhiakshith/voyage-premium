@@ -3,7 +3,7 @@
 import type { Metadata } from "next";
 import "leaflet/dist/leaflet.css";
 import AppShell from "@/components/layout/AppShell";
-import MapsPage from "./MapsPage";
+import MapsRouteContent from "./MapsRouteContent";
 
 export const metadata: Metadata = {
   title: "Maps | VOYAGE",
@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 export default function MapsRoute() {
   return (
     <AppShell>
-      <MapsPage />
+      <MapsRouteContent />
     </AppShell>
   );
 }

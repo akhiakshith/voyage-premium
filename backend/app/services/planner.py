@@ -165,6 +165,11 @@ def sanitise_activity(activity: Any) -> dict | None:
     if not title and not description:
         return None
     time_text = _text(activity.get("time"), 60)
+    try:
+        lat, lng = float(activity.get("lat")), float(activity.get("lng"))
+        has_coords = -90 <= lat <= 90 and -180 <= lng <= 180 and not (lat == 0 and lng == 0)
+    except (TypeError, ValueError):
+        has_coords = False
     return {
         "period": _period(activity.get("period"), time_text),
         "time": time_text,
@@ -173,6 +178,8 @@ def sanitise_activity(activity: Any) -> dict | None:
         "duration": _text(activity.get("duration"), 80),
         "estimatedCost": _text(activity.get("estimatedCost"), 120),
         "localTip": _text(activity.get("localTip"), 600),
+        "lat": round(lat, 6) if has_coords else None,
+        "lng": round(lng, 6) if has_coords else None,
     }
 
 

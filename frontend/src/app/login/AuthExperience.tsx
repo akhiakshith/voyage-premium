@@ -1,12 +1,29 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import styles from "./auth.module.css";
 
 type Mode = "signin" | "signup" | "forgot" | "reset";
+
+/** Turn Supabase and network errors into something a traveller can act on. */
+function friendlyAuthError(error: unknown, fallback = "Something went wrong. Please try again."): string {
+  const message = error instanceof Error ? error.message : "";
+  const lower = message.toLowerCase();
+  if (!message) return fallback;
+  if (lower.includes("failed to fetch") || lower.includes("network")) {
+    return "We couldn't reach the sign-in service. Check your connection and try again.";
+  }
+  if (lower.includes("invalid login credentials")) return "That email and password don't match an account. Check them, or reset your password.";
+  if (lower.includes("email not confirmed")) return "Please confirm your email first. Open the link we sent you, then sign in.";
+  if (lower.includes("user already registered")) return "An account with this email already exists. Sign in instead, or reset your password.";
+  if (lower.includes("password should be")) return "Choose a stronger password: at least 8 characters.";
+  if (lower.includes("rate limit") || lower.includes("too many")) return "Too many attempts. Please wait a minute and try again.";
+  if (lower.includes("provider is not enabled")) return "Google sign-in isn't switched on for this project yet. Use email for now.";
+  return message;
+}
 
 export default function AuthExperience({
   modal = false,
@@ -36,14 +53,37 @@ export default function AuthExperience({
     setShowPassword(false);
   }
 
+  // Where to land after signing in. From the modal: stay on the current page
+  // (e.g. a plan being saved). From /login: a safe ?next= path, else Home.
+  function returnPath(): string {
+    if (modal) return window.location.pathname + window.location.search;
+    const next = new URLSearchParams(window.location.search).get("next") ?? "/";
+    return next.startsWith("/") && !next.startsWith("//") ? next : "/";
+  }
+
   function finishAuthentication() {
     if (modal) {
       onClose?.();
+      router.refresh();
+      return;
     }
-
-    router.replace("/");
+    router.replace(returnPath());
     router.refresh();
   }
+
+  useEffect(() => {
+    if (!modal) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onClose?.();
+    };
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [modal, onClose]);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -79,7 +119,7 @@ export default function AuthExperience({
         router.refresh();
       } else if (mode === "signup") {
         const redirectTo = new URL("/auth/callback", window.location.origin);
-        redirectTo.searchParams.set("next", "/");
+        redirectTo.searchParams.set("next", returnPath());
 
         const { data, error } = await supabase.auth.signUp({
           email: email.trim(),
@@ -110,11 +150,7 @@ export default function AuthExperience({
         finishAuthentication();
       }
     } catch (error) {
-      setFeedback(
-        error instanceof Error
-          ? error.message
-          : "Something went wrong. Please try again."
-      );
+      setFeedback(friendlyAuthError(error));
     } finally {
       setLoading(false);
     }
@@ -129,7 +165,7 @@ export default function AuthExperience({
     try {
       const supabase = createClient();
       const redirectTo = new URL("/auth/callback", window.location.origin);
-      redirectTo.searchParams.set("next", "/");
+      redirectTo.searchParams.set("next", returnPath());
 
       const { data, error } = await supabase.auth.signInWithOAuth({
         provider: "google",
@@ -146,11 +182,7 @@ export default function AuthExperience({
         throw new Error("Google sign-in could not be started.");
       }
     } catch (error) {
-      setFeedback(
-        error instanceof Error
-          ? error.message
-          : "Google sign-in failed. Please try again."
-      );
+      setFeedback(friendlyAuthError(error, "Google sign-in could not be started. Please try again."));
       setLoading(false);
     }
   }
@@ -376,14 +408,6 @@ export default function AuthExperience({
                   >
                     <span className={styles.googleMark}>G</span>
                     Google
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setFeedback("Apple sign-in is not configured yet.")}
-                    disabled={loading}
-                  >
-                    <span className={styles.appleMark}>●</span>
-                    Apple
                   </button>
                 </div>
               </>

@@ -1,3 +1,12 @@
+# VOYAGE — AI pill, plan tabs, plan-aware pages, sign-in fixes (16 Dec 2026)
+
+- **AI box:** replaced the dock with a small floating pill ("Plan with VOYAGE AI ⌘K"). It grows into a prompt box on hover, focus, tap or ⌘K/Ctrl+K and shrinks back when the pointer leaves (unless you are typing). Kept inside the centre column on laptops; pages reserve less space for it.
+- **Plan tabs:** every finished plan is kept on this device and listed under "Your plans" in the left panel. Switch between plans, remove them, or open "Compare plans" for a side-by-side table (length, travellers, your budget, AI estimate, fits budget, activity costs, cities). A new prompt opens a new tab; "Refine" updates the current one. Returning to /plan restores the plan you were on.
+- **Save:** "Save to Trips" sits at the top of the right panel. Signed out, it opens the sign-in modal on the same page and finishes saving after sign-in.
+- **Plan-aware pages:** from a plan, Stays shows one booking search per base (nights, dates and party filled in, Booking.com and Google Hotels); Explore lists every place in the plan by day with Google Maps links; Maps shows the plan's stops as day-coloured pins with a day filter. Planner now returns approximate coordinates for each activity.
+- **Sign in / sign up:** signing in from the modal keeps you on the current page (it always jumped to Home). Escape closes the modal; errors are written for people ("We couldn't reach the sign-in service…"); the non-working Apple button is removed. Google and email-confirmation links return to the page you started from.
+- Fixes: budget field stayed red after filling it; a party size or budget stated in a new prompt now overrides the previous plan's values; the Plan page map was missing Leaflet's stylesheet.
+
 # VOYAGE — P0: Plan page you can show people (16 Dec 2026)
 
 - Itinerary activities are styled (time and duration chips, group cost, local-tip callout). The 9 classes the page used were never defined, so activities showed as raw text.

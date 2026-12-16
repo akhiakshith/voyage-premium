@@ -235,3 +235,10 @@ def test_unknown_timing_forbids_invented_flights(monkeypatch):
     stream({"prompt": "Plan a 2-day trip to Kyoto"})
     assert "do not invent a flight" in calls[1]
     assert "digits only" in calls[2]
+
+
+def test_activity_coordinates_are_kept_only_when_valid():
+    assert sanitise_activity({"title": "Kinkaku-ji", "lat": 35.0394, "lng": "135.7292"})["lat"] == 35.0394
+    assert sanitise_activity({"title": "Free time", "lat": None, "lng": None})["lat"] is None
+    assert sanitise_activity({"title": "Nowhere", "lat": 0, "lng": 0})["lng"] is None
+    assert sanitise_activity({"title": "Bad", "lat": 123, "lng": 10})["lat"] is None

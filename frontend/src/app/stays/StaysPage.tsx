@@ -8,6 +8,7 @@ import { listSavedItems, removeSavedItem, saveSavedItem } from "@/lib/supabase/d
 import { useSearchParams } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
+import { StaysForPlan } from "@/components/plan/PlanContext";
 import styles from "./stays.module.css";
 
 type Stay = {
@@ -261,6 +262,7 @@ function StaysContent({ initialSearch }: { initialSearch: string }) {
       {/* Main discovery area */}
 
       <div className={styles.mainContent}>
+        <StaysForPlan />
         <section className={styles.hero}>
           <div className={styles.heroImage} />
           <div className={styles.heroShade} />

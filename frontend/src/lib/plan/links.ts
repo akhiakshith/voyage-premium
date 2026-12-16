@@ -1,0 +1,72 @@
+// Outbound search links built from a plan. These open real availability on
+// established sites; VOYAGE does not claim prices or availability itself.
+
+type StaySearch = {
+  place: string;
+  checkin?: string; // YYYY-MM-DD
+  checkout?: string;
+  adults: number;
+};
+
+const ISO = /^\d{4}-\d{2}-\d{2}$/;
+
+export function bookingSearchUrl({ place, checkin, checkout, adults }: StaySearch): string {
+  const url = new URL("https://www.booking.com/searchresults.html");
+  url.searchParams.set("ss", place);
+  url.searchParams.set("group_adults", String(Math.max(1, adults)));
+  url.searchParams.set("no_rooms", String(Math.max(1, Math.ceil(adults / 2))));
+  if (checkin && checkout && ISO.test(checkin) && ISO.test(checkout)) {
+    url.searchParams.set("checkin", checkin);
+    url.searchParams.set("checkout", checkout);
+  }
+  return url.toString();
+}
+
+export function googleHotelsUrl(place: string): string {
+  return `https://www.google.com/travel/hotels?q=${encodeURIComponent(`hotels in ${place}`)}`;
+}
+
+export function googleMapsSearchUrl(query: string): string {
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
+}
+
+/** Add days to a YYYY-MM-DD date (UTC), returning YYYY-MM-DD, or "" if invalid. */
+export function addDays(date: string, days: number): string {
+  if (!ISO.test(date)) return "";
+  const value = new Date(`${date}T00:00:00Z`);
+  value.setUTCDate(value.getUTCDate() + days);
+  return value.toISOString().slice(0, 10);
+}
+
+/**
+ * Group consecutive itinerary days by where the traveller sleeps, so Stays can
+ * offer one search per base: e.g. nights 1–2 in Gion, night 3 near Kyoto Station.
+ */
+export function stayBases(
+  days: { stay: string; location: string }[],
+  startDate: string,
+): { area: string; location: string; nights: number; checkin: string; checkout: string; dayNumbers: number[] }[] {
+  const bases: { area: string; location: string; nights: number; checkin: string; checkout: string; dayNumbers: number[] }[] = [];
+  // The last day is departure: no night is needed for it unless it is a 1-day trip.
+  const nightsDays = days.length > 1 ? days.slice(0, -1) : days;
+  nightsDays.forEach((day, index) => {
+    const area = (day.stay || day.location || "").split(/[.;]/)[0].trim().slice(0, 120) || day.location;
+    const previous = bases[bases.length - 1];
+    const sameBase = previous && previous.area.toLowerCase() === area.toLowerCase();
+    if (sameBase) {
+      previous.nights += 1;
+      previous.dayNumbers.push(index + 1);
+      previous.checkout = addDays(startDate, index + 1);
+    } else {
+      bases.push({
+        area,
+        location: day.location,
+        nights: 1,
+        checkin: addDays(startDate, index),
+        checkout: addDays(startDate, index + 1),
+        dayNumbers: [index + 1],
+      });
+    }
+  });
+  return bases;
+}
