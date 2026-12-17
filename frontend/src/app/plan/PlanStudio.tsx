@@ -4,6 +4,7 @@
 
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import Link from "next/link";
+import ExportActions from "@/components/plan/ExportActions";
 import styles from "./plan.module.css";
 import { saveTrip } from "@/lib/supabase/data";
 import { budgetFromText, daysLabel, durationFromText, escapeHtml, hasNamedDestination, inclusiveDays, isValidCoordinate, travellersFromText } from "@/lib/plan/intent";
@@ -161,6 +162,7 @@ export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
   const plansRaw = useSyncExternalStore(onPlansChanged, plansSnapshot, () => "[]");
   const plans = useMemo(() => parsePlans(plansRaw), [plansRaw]);
   const [activePlanId, setActivePlanIdState] = useState<string | null>(null);
+  const activeTripId = plans.find((p) => p.id === activePlanId)?.tripId ?? null;
   const [compareOpen, setCompareOpen] = useState(false);
   // Editing an existing plan: which days are being rewritten, and any error.
   const [refining, setRefining] = useState<number[] | "routing" | null>(null);
@@ -895,7 +897,7 @@ export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
     setSavingTrip(true); setSaveNotice(""); setError("");
     try {
       const travellerCount = Number.parseInt(travellers, 10);
-      await saveTrip({
+      const savedTrip = await saveTrip({
         title: trip.title, destination: trip.destination, duration: trip.duration,
         travellers: Math.min(50, Math.max(1, travellerCount)), budget: trip.estimatedBudget,
         currency: trip.currency, status: "planned", start_date: startDate || null, end_date: endDate || null,
@@ -904,7 +906,7 @@ export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
       setHasSavedTrip(true);
       setSaveNotice("Saved to My Trips in your account.");
       const local = getPlan(planIdRef.current);
-      if (local) upsertPlan({ ...local, savedToAccount: true });
+      if (local) upsertPlan({ ...local, savedToAccount: true, tripId: savedTrip.id });
     } catch (err) {
       const message = err instanceof Error ? err.message : "";
       if (/sign in/i.test(message)) {
@@ -1625,6 +1627,17 @@ export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
                     <Link href={`/stays?plan=${activePlanId}`}>Stays for this plan <span>↗</span></Link>
                     <Link href={`/explore?plan=${activePlanId}`}>Places in this plan <span>↗</span></Link>
                     <Link href={`/maps?plan=${activePlanId}`}>Map of this plan <span>↗</span></Link>
+                    <div className={styles.exportBox}>
+                      <ExportActions
+                        plan={{ title: trip.title, destination: trip.destination, dailyItinerary: trip.dailyItinerary }}
+                        startDate={startDate}
+                        printHref={`/print?plan=${encodeURIComponent(activePlanId)}`}
+                        shareTripId={activeTripId}
+                        shareHint={activeTripId ? undefined : "Save to Trips to get a link you can share."}
+                        compact
+                      />
+                      {activeTripId && <p className={styles.summaryNote}>The link shows the version saved in Trips.</p>}
+                    </div>
                   </>
                 )}
               </>

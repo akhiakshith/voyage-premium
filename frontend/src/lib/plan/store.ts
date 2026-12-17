@@ -60,6 +60,8 @@ export type SavedPlan = {
   inputs: PlanInputs;
   messages: { role: "user" | "assistant"; content: string }[];
   savedToAccount?: boolean;
+  /** The account trip this plan was saved as, once saved (used for share links). */
+  tripId?: string;
 };
 
 const KEY = "voyage-plans-v1";

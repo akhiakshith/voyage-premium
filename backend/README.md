@@ -16,7 +16,7 @@ Keep local credentials in the repository-root `.env` file. `.env.example` docume
 
 Supabase Postgres remains the database. The canonical schema history is the ordered SQL migration set in `../supabase/migrations/`; it is deliberately not duplicated as Alembic migrations because the project still uses Supabase Auth, Storage, Postgres functions and RLS. Apply migrations with the Supabase CLI or SQL editor, in filename order, to a local/staging project first.
 
-The migration set currently defines trips, profiles, saved items, wallet document metadata and private Storage bucket, notifications, trip dates, trip collaboration/invitations, support requests, and the corrected invitation-acceptance digest function. Keep migrations forward-only after they have been applied. Add a new numbered SQL migration for every later schema/policy change; never edit an already-applied migration to repair production.
+The migration set currently defines trips, profiles, saved items, wallet document metadata and private Storage bucket, notifications, trip dates, trip collaboration/invitations, support requests, the corrected invitation-acceptance digest function, the editor-update fix, and read-only trip share links (`202612170001`). Keep migrations forward-only after they have been applied. Add a new numbered SQL migration for every later schema/policy change; never edit an already-applied migration to repair production.
 
 Run database security assertions against a local Supabase stack:
 

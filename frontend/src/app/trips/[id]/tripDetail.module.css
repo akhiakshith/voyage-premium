@@ -27,3 +27,4 @@
   .layout { grid-template-columns: 1fr; }
   .side { position: static; }
 }
+.card ul li { font-size: 11px; line-height: 1.6; }

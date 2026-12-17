@@ -45,3 +45,20 @@ export function apiJson(method: string, body?: unknown): RequestInit {
     ...(body === undefined ? {} : { body: JSON.stringify(body) }),
   };
 }
+
+/** Request to a public endpoint: no sign-in, no Authorization header. */
+export async function publicRequest<T>(path: string): Promise<T> {
+  const base = process.env.NEXT_PUBLIC_VOYAGE_API_URL?.replace(/\/$/, "");
+  const url = base ? `${base}/api/v1${path}` : `/api/v1${path}`;
+  let response: Response;
+  try {
+    response = await fetch(url, { cache: "no-store" });
+  } catch {
+    throw new Error("VOYAGE could not reach its API. Please try again.");
+  }
+  const payload = await response.json().catch(() => ({} as ApiError));
+  if (!response.ok) {
+    throw new Error((payload as ApiError).detail || "The request could not be completed.");
+  }
+  return payload as T;
+}

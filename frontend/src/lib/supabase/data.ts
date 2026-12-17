@@ -1,5 +1,5 @@
 import { createClient } from "@/lib/supabase/client";
-import { apiJson, apiRequest } from "@/lib/api";
+import { apiJson, apiRequest, publicRequest } from "@/lib/api";
 
 export async function authenticatedSupabase() {
   const supabase = createClient();
@@ -101,4 +101,32 @@ export async function saveSavedItem(input: {
     subtitle: string | null; metadata: Record<string, unknown>; created_at: string;
   } }>("/saved-items", apiJson("POST", input));
   return result.item;
+}
+
+// ---- Share links -------------------------------------------------------------
+
+export type TripShare = { shareToken: string | null; sharedAt: string | null };
+
+export async function getTripShare(id: string) {
+  return apiRequest<TripShare>(`/trips/${encodeURIComponent(id)}/share`);
+}
+
+export async function createTripShare(id: string) {
+  return apiRequest<TripShare>(`/trips/${encodeURIComponent(id)}/share`, { method: "POST" });
+}
+
+export async function stopTripShare(id: string) {
+  await apiRequest<void>(`/trips/${encodeURIComponent(id)}/share`, { method: "DELETE" });
+}
+
+export type SharedTrip = {
+  title: string; destination: string; duration: string | null; travellers: number;
+  budget: string | null; currency: string | null; start_date: string | null; end_date: string | null;
+  shared_at: string | null; itinerary: Record<string, unknown>;
+};
+
+/** Public: anyone with the link can read a shared trip, signed in or not. */
+export async function getSharedTrip(token: string) {
+  const result = await publicRequest<{ trip: SharedTrip }>(`/shared/${encodeURIComponent(token)}`);
+  return result.trip;
 }

@@ -17,6 +17,7 @@ await db.exec(`
   create role anon nologin;
   create schema auth; create schema extensions; create schema storage;
   grant usage on schema public, auth, extensions to authenticated;
+  grant usage on schema public to anon;
   create table auth.users (id uuid primary key, email text, raw_user_meta_data jsonb default '{}');
   create function auth.uid() returns uuid language sql stable as
     $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
@@ -53,6 +54,11 @@ await db.exec(`insert into auth.users (id, email) values
 async function as(user, email, sql) {
   await db.exec(`set role authenticated; select set_config('request.jwt.claim.sub', '${user}', false);
                  select set_config('request.jwt.claim.email', '${email}', false);`);
+  try { return await db.query(sql); } finally { await db.exec("reset role;"); }
+}
+
+async function asAnon(sql) {
+  await db.exec("set role anon; select set_config('request.jwt.claim.sub', '', false);");
   try { return await db.query(sql); } finally { await db.exec("reset role;"); }
 }
 
@@ -93,5 +99,32 @@ check("editor cannot delete trip", strangerDel.rows.length === 0);
 
 const replay = await as(stranger, "s@x.com", `select public.accept_trip_invitation('${token}') as id`).then(() => true).catch(() => false);
 check("invitation cannot be accepted by another email", replay === false);
+
+// Share links
+const shareToken = "Ab3_dE5-fG7hJ9kL1mN2pQ";
+const ownerShare = await as(owner, "owner@x.com",
+  `update public.trips set share_token='${shareToken}', shared_at=now() where id='${tripId}' returning id`);
+check("owner can create a share link", ownerShare.rows.length === 1);
+
+const editorShare = await as(editor, "editor@x.com",
+  `update public.trips set share_token=null where id='${tripId}' returning id`).then(() => true).catch(() => false);
+check("editor cannot stop or change sharing", editorShare === false);
+
+const anonRead = await asAnon(`select title from public.get_shared_trip('${shareToken}')`);
+check("anyone with the link can read the shared trip", anonRead.rows.length === 1 && anonRead.rows[0].title === "Kyoto (edited)");
+
+const anonWrong = await asAnon(`select title from public.get_shared_trip('${"Z".repeat(22)}')`);
+check("a wrong token returns nothing", anonWrong.rows.length === 0);
+
+const anonTable = await asAnon(`select id from public.trips`).then((r) => r.rows.length).catch(() => 0);
+check("anonymous users cannot read the trips table", anonTable === 0);
+
+const badToken = await as(owner, "owner@x.com",
+  `update public.trips set share_token='short' where id='${tripId}' returning id`).then(() => true).catch(() => false);
+check("share tokens must be long and random-looking", badToken === false);
+
+await as(owner, "owner@x.com", `update public.trips set share_token=null, shared_at=null where id='${tripId}'`);
+const afterStop = await asAnon(`select title from public.get_shared_trip('${shareToken}')`);
+check("stopping sharing kills the link", afterStop.rows.length === 0);
 
 process.exit(results.every(([, ok]) => ok) ? 0 : 2);

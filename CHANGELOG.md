@@ -18,6 +18,15 @@
 
 # VOYAGE — technical audit fixes (16 Dec 2026)
 
+## Share, PDF and calendar export
+
+- **Share link:** trip owners can create a read-only link from a saved trip (Trips page) or from the planner once the plan is saved. Anyone with the link sees the plan at `/share/<token>` without signing in; "Stop sharing" kills the link at once. Editors and viewers can't create or stop links.
+- **Database:** migration `202612170001_trip_share_links.sql` adds `share_token`/`shared_at`, an owner-only trigger, and a `get_shared_trip()` function. The trips table stays private. **Apply this migration in Supabase before using share links**; until then the API answers with a clear "apply the migration" message.
+- **API:** `GET/POST/DELETE /api/v1/trips/{id}/share` (owner only) and public `GET /api/v1/shared/{token}`, which returns only the plan (no prompt, chat or account details).
+- **Save as PDF:** new `/print` page with every day open, budget, tips and logistics, laid out for A4; opens the print dialog automatically.
+- **Add to calendar:** downloads an `.ics` file with one all-day event per day and one event per activity (times local to the destination); asks for a start date when the plan has none.
+- Tests: 7 new database checks, 7 API tests, 4 calendar tests; browser-tested end to end with a mocked API.
+
 ## Planner evaluation
 
 - `backend/evals/`: 30 realistic trip requests (India and abroad, solo to families, INR/USD/EUR/GBP/CHF/KRW/ZAR, arrival and departure times, multi-city, diet and access needs) run through the real streaming planner.

@@ -1,0 +1,21 @@
+.box { display: grid; gap: 8px; }
+.row { display: flex; flex-wrap: wrap; gap: 7px; }
+.button, .primary {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 36px; padding: 0 14px;
+  border: 1px solid var(--border-subtle, #ddd3c4); border-radius: 999px; background: transparent;
+  color: var(--voyage-forest, #092d29); font: inherit; font-size: 11px; text-decoration: none; cursor: pointer;
+}
+.button:hover { border-color: var(--voyage-copper, #f45b16); }
+.primary { border-color: var(--voyage-forest, #092d29); background: var(--voyage-forest, #092d29); color: #fffdfa; }
+.primary:disabled, .button:disabled { opacity: .55; cursor: default; }
+.dateAsk { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; }
+.dateAsk label, .linkLabel { display: grid; gap: 4px; font-size: 10px; color: var(--text-secondary, #5b6b67); }
+.dateAsk input, .linkLabel input {
+  min-height: 34px; padding: 0 10px; border: 1px solid var(--border-subtle, #ddd3c4); border-radius: 10px;
+  background: #fffdfa; color: var(--voyage-forest, #092d29); font: inherit; font-size: 12px;
+}
+.linkLabel input { width: 100%; box-sizing: border-box; }
+.share { display: grid; gap: 8px; padding-top: 8px; border-top: 1px solid var(--border-subtle, #ddd3c4); }
+.note { margin: 0; color: var(--text-secondary, #5b6b67); font-size: 10px; line-height: 1.5; }
+.error { margin: 0; color: #a3360a; font-size: 11px; line-height: 1.5; }
+.compact .button, .compact .primary { flex: 1; }

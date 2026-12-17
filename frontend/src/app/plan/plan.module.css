@@ -1243,3 +1243,5 @@
 
 .continueReady:hover { background: #d94c0f; }
 .continueReady:disabled { opacity: 0.6; cursor: default; }
+
+.exportBox { display: grid; gap: 6px; margin-top: 6px; padding-top: 10px; border-top: 1px solid var(--border-subtle); }

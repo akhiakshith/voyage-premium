@@ -4,6 +4,7 @@ import json
 import logging
 import os
 import re
+import secrets
 import time
 from datetime import datetime, timezone
 from typing import Any
@@ -343,6 +344,114 @@ def delete_trip(trip_id: str, auth=Depends(current_user)):
         raise
     except Exception:
         raise HTTPException(500, "Your trip could not be deleted.")
+
+
+# ---------------------------------------------------------------- share links
+
+SHARE_TOKEN_RE = re.compile(r"^[A-Za-z0-9_-]{22,64}$")
+SHARED_ITINERARY_KEYS = ("overview", "cities", "dailyItinerary", "practicalNotes")
+
+
+def sharing_error(exc: Exception, action: str) -> HTTPException:
+    text = str(exc)
+    if "share_token" in text or "get_shared_trip" in text or "PGRST202" in text:
+        return HTTPException(503, "Sharing is not set up on this server yet: apply the 202612170001 database migration.")
+    return HTTPException(500, f"The share link could not be {action}.")
+
+
+def owned_trip_share(db: Client, trip_id: str, user_id: str) -> dict:
+    result = db.table("trips").select("id,user_id,share_token,shared_at").eq("id", trip_id).maybe_single().execute()
+    row = result.data if result else None
+    if not row:
+        raise HTTPException(404, "Trip not found.")
+    if row["user_id"] != user_id:
+        raise HTTPException(403, "Only the owner of a trip can share it.")
+    return row
+
+
+def share_payload(row: dict) -> dict:
+    return {"shareToken": row.get("share_token"), "sharedAt": row.get("shared_at")}
+
+
+@app.get("/api/v1/trips/{trip_id}/share")
+def get_trip_share(trip_id: str, auth=Depends(current_user)):
+    user, db = auth
+    trip_id = valid_uuid(trip_id)
+    try:
+        return share_payload(owned_trip_share(db, trip_id, user["id"]))
+    except HTTPException:
+        raise
+    except Exception as exc:
+        raise sharing_error(exc, "loaded")
+
+
+@app.post("/api/v1/trips/{trip_id}/share")
+def create_trip_share(trip_id: str, auth=Depends(current_user)):
+    user, db = auth
+    trip_id = valid_uuid(trip_id)
+    try:
+        row = owned_trip_share(db, trip_id, user["id"])
+        if row.get("share_token"):
+            return share_payload(row)
+        values = {"share_token": secrets.token_urlsafe(16), "shared_at": datetime.now(timezone.utc).isoformat()}
+        result = db.table("trips").update(values).eq("id", trip_id).select("share_token,shared_at").maybe_single().execute()
+        if not result or not result.data:
+            raise HTTPException(404, "Trip not found.")
+        return share_payload(result.data)
+    except HTTPException:
+        raise
+    except Exception as exc:
+        raise sharing_error(exc, "created")
+
+
+@app.delete("/api/v1/trips/{trip_id}/share", status_code=204)
+def delete_trip_share(trip_id: str, auth=Depends(current_user)):
+    user, db = auth
+    trip_id = valid_uuid(trip_id)
+    try:
+        row = owned_trip_share(db, trip_id, user["id"])
+        if row.get("share_token"):
+            db.table("trips").update({"share_token": None, "shared_at": None}).eq("id", trip_id).execute()
+            invalidate(f"shared:{row['share_token']}")
+        return Response(status_code=204)
+    except HTTPException:
+        raise
+    except Exception as exc:
+        raise sharing_error(exc, "removed")
+
+
+@app.get("/api/v1/shared/{token}")
+def get_shared_trip(token: str):
+    """Public, read-only view of one shared trip. No account details, no prompt."""
+    if not SHARE_TOKEN_RE.match(token):
+        raise HTTPException(404, "This share link is not valid.")
+    key = f"shared:{token}"
+    hit = cached(key)
+    if hit is not None:
+        return hit
+    try:
+        result = create_client(SUPABASE_URL, SUPABASE_KEY).rpc("get_shared_trip", {"p_token": token}).execute()
+    except Exception as exc:
+        raise sharing_error(exc, "loaded")
+    rows = result.data or []
+    if not rows:
+        raise HTTPException(404, "This trip is no longer shared, or the link is wrong.")
+    row = rows[0]
+    itinerary = row.get("itinerary") or {}
+    payload = {"trip": {
+        "title": row.get("title"),
+        "destination": row.get("destination"),
+        "duration": row.get("duration"),
+        "travellers": row.get("travellers"),
+        "budget": row.get("budget"),
+        "currency": row.get("currency"),
+        "start_date": row.get("start_date"),
+        "end_date": row.get("end_date"),
+        "shared_at": row.get("shared_at"),
+        "itinerary": {k: itinerary.get(k) for k in SHARED_ITINERARY_KEYS if k in itinerary},
+    }}
+    cache_set(key, payload)
+    return payload
 
 def optional_planner_auth(authorization: str | None) -> None:
     """When PLANNER_REQUIRE_AUTH=true, only signed-in users may spend AI quota."""
