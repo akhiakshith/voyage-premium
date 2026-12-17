@@ -175,7 +175,7 @@ def get_profile(auth=Depends(current_user)):
         return hit
     try:
         result = db.table("profiles").select(PROFILE_SELECT).eq("id", user["id"]).maybe_single().execute()
-        payload = {"profile": result.data}
+        payload = {"profile": result.data if result else None}
         cache_set(key, payload)
         return payload
     except Exception:
@@ -234,7 +234,7 @@ def delete_saved_item(item_id: str, auth=Depends(current_user)):
     item_id = valid_uuid(item_id)
     try:
         result = db.table("saved_items").delete().eq("id", item_id).select("id").maybe_single().execute()
-        if not result.data:
+        if not result or not result.data:
             raise HTTPException(404, "Saved item not found.")
         invalidate(f"user:{user['id']}:saved-items")
         return Response(status_code=204)
@@ -296,9 +296,16 @@ def get_trip(trip_id: str, auth=Depends(current_user)):
         return hit
     try:
         result = db.table("trips").select(TRIP_SELECT).eq("id", trip_id).maybe_single().execute()
-        if not result.data:
+        if not result or not result.data:
             raise HTTPException(404, "Trip not found.")
-        payload = {"trip": result.data}
+        trip = result.data
+        role = "owner"
+        if trip.get("user_id") != user["id"]:
+            membership = db.table("trip_members").select("role").eq("trip_id", trip_id).eq(
+                "user_id", user["id"]
+            ).maybe_single().execute()
+            role = (membership.data or {}).get("role", "viewer") if membership else "viewer"
+        payload = {"trip": {**trip, "access_role": role}}
         cache_set(key, payload)
         return payload
     except HTTPException:
@@ -321,7 +328,7 @@ def update_trip(trip_id: str, payload: TripPatch, auth=Depends(current_user)):
         raise HTTPException(400, "The itinerary is too large to save.")
     try:
         result = db.table("trips").update(values).eq("id", trip_id).select(TRIP_SELECT).maybe_single().execute()
-        if not result.data:
+        if not result or not result.data:
             raise HTTPException(404, "Trip not found.")
         invalidate(f"user:{user['id']}:trips:list", f"user:{user['id']}:trips:{trip_id}")
         return {"trip": result.data}
@@ -336,7 +343,7 @@ def delete_trip(trip_id: str, auth=Depends(current_user)):
     trip_id = valid_uuid(trip_id)
     try:
         result = db.table("trips").delete().eq("id", trip_id).select("id").maybe_single().execute()
-        if not result.data:
+        if not result or not result.data:
             raise HTTPException(404, "Trip not found.")
         invalidate(f"user:{user['id']}:trips:list", f"user:{user['id']}:trips:{trip_id}")
         return Response(status_code=204)

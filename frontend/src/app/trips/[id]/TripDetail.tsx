@@ -47,6 +47,8 @@ export default function TripDetail() {
   const currency = trip.currency || "INR";
   const dates = trip.start_date ? `${trip.start_date}${trip.end_date ? ` → ${trip.end_date}` : ""}` : "Dates not set";
   const localId = `trip-${trip.id}`;
+  // Older API versions didn't send the role for a single trip; treat that as view-only.
+  const role = trip.access_role ?? "viewer";
 
   function openInPlanner() {
     if (!trip) return;
@@ -83,13 +85,13 @@ export default function TripDetail() {
       <header className={styles.header}>
         <div>
           <Link href="/trips" className={styles.back}>← Your trips</Link>
-          <span className={styles.eyebrow}>{trip.status.toUpperCase()}{trip.access_role !== "owner" ? ` · SHARED WITH YOU (${trip.access_role.toUpperCase()})` : ""}</span>
+          <span className={styles.eyebrow}>{(trip.status || "planned").toUpperCase()}{role !== "owner" ? ` · SHARED WITH YOU (${role.toUpperCase()})` : ""}</span>
           <h1>{trip.title}</h1>
           <p>{trip.destination} · {plural(days.length, "day")} · {plural(trip.travellers, "traveller")} · {dates}</p>
           {itinerary.overview && <p className={styles.overview}>{itinerary.overview}</p>}
         </div>
         <div className={styles.actions}>
-          {trip.access_role !== "viewer" && (
+          {role !== "viewer" && (
             <button type="button" className={styles.primary} onClick={() => { openInPlanner(); router.push("/plan"); }}>Open in planner</button>
           )}
           <button type="button" className={styles.action} onClick={() => { const pid = openInPlanner(); router.push(`/stays?plan=${pid}`); }}>Stays ↗</button>
@@ -111,8 +113,8 @@ export default function TripDetail() {
                 plan={{ title: trip.title, destination: trip.destination, dailyItinerary: days }}
                 startDate={trip.start_date}
                 printHref={`/print?trip=${encodeURIComponent(trip.id)}`}
-                shareTripId={trip.access_role === "owner" ? trip.id : null}
-                shareHint={trip.access_role === "owner" ? undefined : "Only the owner can create a share link."}
+                shareTripId={role === "owner" ? trip.id : null}
+                shareHint={role === "owner" ? undefined : "Only the owner can create a share link."}
                 compact
               />
             </div>

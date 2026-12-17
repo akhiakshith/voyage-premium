@@ -50,3 +50,9 @@ blender/flight-opening/Untitled.blend
 
 # Temporary migration backups
 .voyage-backup-*/
+
+# End-to-end test output and local test state
+frontend/test-results/
+frontend/playwright-report/
+frontend/blob-report/
+frontend/e2e/.state/

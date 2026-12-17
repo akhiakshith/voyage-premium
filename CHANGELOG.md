@@ -18,6 +18,12 @@
 
 # VOYAGE — technical audit fixes (16 Dec 2026)
 
+## End-to-end tests, and two bugs they found
+
+- **`npm run test:e2e`** (frontend): 20 browser checks against your real Supabase: every page loads, sign-in/out, wrong password, optional sign-up, and the full journey (plan, regenerate a day, save, trip page, calendar, PDF, share link, stranger view, second account locked out, stop sharing, delete). Test users and trips are cleaned up automatically. See `frontend/e2e/README.md`.
+- **Fixed: saved trip pages crashed.** `GET /api/v1/trips/{id}` didn't return `access_role`, and the trip page read it. The API now returns the caller's role, and the page treats a missing role as view-only.
+- **Fixed: missing trips returned 500 instead of 404.** supabase-py returns `None` (not an empty response) when a single-row query finds nothing; every such lookup now handles that. Opening a deleted trip, a wrong id, or someone else's trip now says "not found".
+
 ## Share, PDF and calendar export
 
 - **Share link:** trip owners can create a read-only link from a saved trip (Trips page) or from the planner once the plan is saved. Anyone with the link sees the plan at `/share/<token>` without signing in; "Stop sharing" kills the link at once. Editors and viewers can't create or stop links.

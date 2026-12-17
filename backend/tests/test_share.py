@@ -26,6 +26,10 @@ class FakeQuery:
         self.op, self.values = "update", values
         return self
 
+    def delete(self):
+        self.op = "delete"
+        return self
+
     def eq(self, column, value):
         self.filters[column] = value
         return self
@@ -37,6 +41,8 @@ class FakeQuery:
         row = self.store.get(self.filters.get("id"))
         if self.op == "update" and row is not None:
             row.update(self.values)
+        if self.op == "delete" and row is not None:
+            self.store.pop(row["id"])
         return SimpleNamespace(data=dict(row) if row else None)
 
 
@@ -141,3 +147,55 @@ def test_missing_migration_gives_a_clear_message(store, monkeypatch):
     response = TestClient(main.app).get(f"/api/v1/shared/{TOKEN}")
     assert response.status_code == 503
     assert "202612170001" in response.json()["detail"]
+
+
+class MemberQuery(FakeQuery):
+    """trip_members lookups for a non-owner."""
+    def __init__(self, members, *a, **kw):
+        super().__init__({}, *a, **kw)
+        self.members = members
+
+    def execute(self):
+        rows = [m for m in self.members if m["trip_id"] == self.filters.get("trip_id") and m["user_id"] == self.filters.get("user_id")]
+        return SimpleNamespace(data=rows[0] if rows else None)
+
+
+class RoleDB(FakeDB):
+    def __init__(self, store, members):
+        super().__init__(store)
+        self.members = members
+
+    def table(self, name):
+        return MemberQuery(self.members) if name == "trip_members" else FakeQuery(self.store)
+
+
+def test_single_trip_includes_the_callers_role(store):
+    invalidate(f"user:{OWNER}:trips:{TRIP}")
+    invalidate(f"user:{EDITOR}:trips:{TRIP}")
+    members = [{"trip_id": TRIP, "user_id": EDITOR, "role": "editor"}]
+    main.app.dependency_overrides[main.current_user] = lambda: ({"id": OWNER, "email": "o@x.z"}, RoleDB(store, members))
+    assert TestClient(main.app).get(f"/api/v1/trips/{TRIP}").json()["trip"]["access_role"] == "owner"
+    main.app.dependency_overrides[main.current_user] = lambda: ({"id": EDITOR, "email": "e@x.z"}, RoleDB(store, members))
+    assert TestClient(main.app).get(f"/api/v1/trips/{TRIP}").json()["trip"]["access_role"] == "editor"
+
+
+class NoneQuery(FakeQuery):
+    """Like supabase-py: maybe_single() with no matching row returns None, not a response."""
+    def execute(self):
+        result = super().execute()
+        return None if result.data is None else result
+
+
+class NoneDB(FakeDB):
+    def table(self, name):
+        return NoneQuery(self.store)
+
+
+def test_missing_trip_is_404_not_500(store):
+    main.app.dependency_overrides[main.current_user] = lambda: ({"id": OWNER, "email": "o@x.z"}, NoneDB(store))
+    client = TestClient(main.app)
+    missing = "cccccccc-cccc-cccc-cccc-cccccccccccc"
+    assert client.get(f"/api/v1/trips/{missing}").status_code == 404
+    assert client.patch(f"/api/v1/trips/{missing}", json={"title": "x"}).status_code == 404
+    assert client.delete(f"/api/v1/trips/{missing}").status_code == 404
+    assert client.post(f"/api/v1/trips/{missing}/share").status_code == 404

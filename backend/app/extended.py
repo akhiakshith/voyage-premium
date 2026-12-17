@@ -85,7 +85,7 @@ def mark_notification(notification_id: str, payload: NotificationRead, auth=Depe
         result = db.table("notifications").update({"read_at": read_at}).eq(
             "id", notification_id
         ).select("id,read_at").maybe_single().execute()
-        if not result.data:
+        if not result or not result.data:
             raise HTTPException(404, "Notification not found.")
         return {"notification": result.data}
     except HTTPException:
@@ -157,7 +157,7 @@ def document_download_url(document_id: str, auth=Depends(current_user)):
         row = db.table("travel_documents").select("object_path").eq(
             "id", document_id
         ).maybe_single().execute()
-        if not row.data:
+        if not row or not row.data:
             raise HTTPException(404, "Document not found.")
         signed = db.storage.from_("travel-documents").create_signed_url(row.data["object_path"], 300)
         return {"download": signed}
@@ -175,7 +175,7 @@ def delete_document(document_id: str, auth=Depends(current_user)):
         row = db.table("travel_documents").select("object_path").eq(
             "id", document_id
         ).maybe_single().execute()
-        if not row.data:
+        if not row or not row.data:
             raise HTTPException(404, "Document not found.")
         db.storage.from_("travel-documents").remove([row.data["object_path"]])
         db.table("travel_documents").delete().eq("id", document_id).execute()
@@ -238,7 +238,7 @@ def revoke_trip_invitation(trip_id: str, invitation_id: str, auth=Depends(curren
         result = db.table("trip_invitations").delete().eq(
             "id", invitation_id
         ).eq("trip_id", trip_id).select("id").maybe_single().execute()
-        if not result.data:
+        if not result or not result.data:
             raise HTTPException(404, "Invitation not found.")
         from fastapi import Response
         return Response(status_code=204)
