@@ -1,5 +1,9 @@
 # VOYAGE — AI pill, plan tabs, plan-aware pages, sign-in fixes (16 Dec 2026)
 
+## Getting there: flight, train and bus links
+- Each destination page has a "Getting there" card: pick where you start (10 Indian cities), a date and the number of travellers, then open Skyscanner, Google Flights, Rome2Rio (trains, buses, flights) or, for places in India, Indian Railways (IRCTC) with the route filled in. Skyscanner needs an airport code, so it only shows for places where one is set.
+- These are hand-offs to those sites. VOYAGE does not show prices or availability itself; an in-app results screen needs a flights/hotels data provider and its API keys.
+
 ## Working links on every picture, plus more of India
 - **Destination pages:** every place now has its own page at `/explore/<name>` with a short write-up, three things worth seeing, and buttons to plan a trip there, find stays, or open it in Google Maps. Related places are listed below.
 - **Pictures that were not links now are:** Explore cards open the destination page; Home's "Explore Journey" button and Escapes images open it too (they used to point to an Explore address that ignored the place, so they went nowhere useful); Stays photos open that stay on Google Maps in a new tab; names in Saved open the destination; the search bar's Kyoto, Bali and Amalfi results open the pages.

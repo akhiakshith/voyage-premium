@@ -25,3 +25,15 @@ test("stay bases group consecutive nights and skip the departure night", () => {
   assert.deepEqual([bases[1].area, bases[1].nights, bases[1].checkin], ["Hotel near Osaka Namba", 1, "2027-01-07"]);
   assert.equal(addDays("bad", 1), "");
 });
+
+test("skyscanner flight link uses lower-case codes, yymmdd and party size", async () => {
+  const { skyscannerFlightsUrl, googleFlightsUrl, rome2rioUrl } = await import("./links.ts");
+  const url = new URL(skyscannerFlightsUrl({ from: "DEL", to: "JAI", date: "2027-01-05", adults: 3 }));
+  assert.equal(url.hostname, "www.skyscanner.co.in");
+  assert.equal(url.pathname, "/transport/flights/del/jai/270105/");
+  assert.equal(url.searchParams.get("adultsv2"), "3");
+  assert.equal(new URL(skyscannerFlightsUrl({ from: "DEL", to: "JAI", date: "soon", adults: 0 })).pathname, "/transport/flights/del/jai/");
+  assert.equal(new URL(skyscannerFlightsUrl({ from: "DEL", to: "JAI", adults: 0 })).searchParams.get("adultsv2"), "1");
+  assert.match(googleFlightsUrl({ from: "Delhi", to: "Jaipur, India", date: "2027-01-05" }), /q=Flights%20to%20Jaipur%2C%20India%20from%20Delhi%20on%202027-01-05$/);
+  assert.equal(rome2rioUrl("Delhi", "Jaipur, India"), "https://www.rome2rio.com/map/Delhi/Jaipur%2C%20India");
+});

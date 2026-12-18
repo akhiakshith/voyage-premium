@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import AppShell from "@/components/layout/AppShell";
 import { destinations, findDestinationBySlug, planPromptFor } from "@/lib/catalogue";
 import { bookingSearchUrl, googleHotelsUrl, googleMapsSearchUrl } from "@/lib/plan/links";
+import TravelLinks from "./TravelLinks";
 import styles from "./destination.module.css";
 
 type Params = { params: Promise<{ slug: string }> };
@@ -70,6 +71,8 @@ async function DestinationContent({ params }: Params) {
               <div className={styles.tags}>{item.tags.map((tag) => <span key={tag}>{tag}</span>)}</div>
             </aside>
           </div>
+
+          <TravelLinks name={item.name} country={item.country} airport={item.airport} />
 
           {related.length > 0 && (
             <section>

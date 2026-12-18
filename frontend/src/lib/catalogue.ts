@@ -12,6 +12,8 @@ export type Destination = {
   highlights: string[];
   image: string | null;
   tags: string[];
+  /** Nearest major airport (IATA), used to build flight searches. Omitted when unsure. */
+  airport?: string;
 };
 
 export const KAMIKOCHI_IMAGE = "/images/kamikochi-hero.webp";
@@ -28,6 +30,7 @@ export const destinations: Destination[] = [
     highlights: ["Positano and Amalfi town", "Ferries between the villages", "The Path of the Gods walk"],
     image: "https://images.unsplash.com/photo-1533587851505-d119e13fa0d7?auto=format&fit=crop&w=1000&q=85",
     tags: ["Beaches", "City Escapes"],
+    airport: "NAP",
   },
   {
     id: 2,
@@ -40,6 +43,7 @@ export const destinations: Destination[] = [
     highlights: ["Fushimi Inari's red gates", "Arashiyama bamboo grove", "Gion and Higashiyama streets"],
     image: "https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=1000&q=85",
     tags: ["Culture & Heritage", "Nature & Wildlife"],
+    airport: "KIX",
   },
   {
     id: 3,
@@ -52,6 +56,7 @@ export const destinations: Destination[] = [
     highlights: ["Lagoon snorkelling", "Mount Otemanu views", "Overwater resort stays"],
     image: "https://images.unsplash.com/photo-1500375592092-40eb2168fd21?auto=format&fit=crop&w=1000&q=85",
     tags: ["Beaches", "Wellness Retreats"],
+    airport: "BOB",
   },
   {
     id: 4,
@@ -64,6 +69,7 @@ export const destinations: Destination[] = [
     highlights: ["Oia and Fira", "Caldera boat trips", "Black and red sand beaches"],
     image: "https://images.unsplash.com/photo-1613395877344-13d4a8e0d49e?auto=format&fit=crop&w=1000&q=85",
     tags: ["Beaches", "City Escapes"],
+    airport: "JTR",
   },
   {
     id: 5,
@@ -76,6 +82,7 @@ export const destinations: Destination[] = [
     highlights: ["Scenic mountain railways", "Walking trails above the valleys", "Lakes and old towns"],
     image: "https://images.unsplash.com/photo-1531366936337-7c912a4589a7?auto=format&fit=crop&w=1000&q=85",
     tags: ["Mountains", "Adventure", "Hidden Gems"],
+    airport: "ZRH",
   },
   {
     id: 6,
@@ -88,6 +95,7 @@ export const destinations: Destination[] = [
     highlights: ["Ubud's rice terraces", "Temples such as Tanah Lot", "Surf beaches in the south"],
     image: "https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=1000&q=85",
     tags: ["Beaches", "Wellness Retreats", "Nature & Wildlife"],
+    airport: "DPS",
   },
   {
     id: 7,
@@ -100,6 +108,7 @@ export const destinations: Destination[] = [
     highlights: ["Taisho Pond", "Kappa Bridge", "Riverside walks beneath the peaks"],
     image: KAMIKOCHI_IMAGE,
     tags: ["Mountains", "Nature & Wildlife", "Hidden Gems"],
+    airport: "TYO",
   },
   {
     id: 8,
@@ -112,6 +121,7 @@ export const destinations: Destination[] = [
     highlights: ["Alfama's lanes", "Tram 28 and the viewpoints", "Pastéis de nata in Belém"],
     image: null,
     tags: ["City Escapes", "Food Trails"],
+    airport: "LIS",
   },
   {
     id: 9,
@@ -124,6 +134,7 @@ export const destinations: Destination[] = [
     highlights: ["Amber Fort", "City Palace and Hawa Mahal", "Bazaars for textiles and jewellery"],
     image: null,
     tags: ["Culture & Heritage", "City Escapes"],
+    airport: "JAI",
   },
   {
     id: 10,
@@ -136,6 +147,7 @@ export const destinations: Destination[] = [
     highlights: ["Houseboat stay near Alleppey", "Village canoe rides", "Kerala meals on banana leaf"],
     image: null,
     tags: ["Nature & Wildlife", "Wellness Retreats"],
+    airport: "COK",
   },
   {
     id: 11,
@@ -148,6 +160,7 @@ export const destinations: Destination[] = [
     highlights: ["Leh and its monasteries", "Pangong Lake", "High passes by road"],
     image: null,
     tags: ["Mountains", "Adventure"],
+    airport: "IXL",
   },
   {
     id: 12,
@@ -160,6 +173,7 @@ export const destinations: Destination[] = [
     highlights: ["Fontainhas in Panaji", "Palolem and the quieter south", "Goan seafood and cafés"],
     image: null,
     tags: ["Beaches", "Food Trails"],
+    airport: "GOI",
   },
   {
     id: 13,
@@ -172,6 +186,7 @@ export const destinations: Destination[] = [
     highlights: ["Yoga and meditation classes", "Ganga aarti at sunset", "Rafting on the Ganges"],
     image: null,
     tags: ["Wellness Retreats", "Adventure"],
+    airport: "DED",
   },
   {
     id: 14,
@@ -184,6 +199,7 @@ export const destinations: Destination[] = [
     highlights: ["City Palace", "Lake Pichola boat ride", "Old-city lanes and rooftops"],
     image: null,
     tags: ["Culture & Heritage", "City Escapes"],
+    airport: "UDR",
   },
   {
     id: 15,
@@ -208,6 +224,7 @@ export const destinations: Destination[] = [
     highlights: ["Sunrise boat ride past the ghats", "Evening Ganga aarti", "Walking the old lanes"],
     image: null,
     tags: ["Culture & Heritage"],
+    airport: "VNS",
   },
   {
     id: 17,
@@ -220,6 +237,7 @@ export const destinations: Destination[] = [
     highlights: ["Tea plantation walks", "Eravikulam National Park", "Misty viewpoints"],
     image: null,
     tags: ["Nature & Wildlife", "Mountains"],
+    airport: "COK",
   },
   {
     id: 18,
@@ -232,6 +250,7 @@ export const destinations: Destination[] = [
     highlights: ["Radhanagar Beach", "Snorkelling and scuba diving", "Cellular Jail in Port Blair"],
     image: null,
     tags: ["Beaches", "Adventure"],
+    airport: "IXZ",
   },
   {
     id: 19,
@@ -244,6 +263,7 @@ export const destinations: Destination[] = [
     highlights: ["Tiger Hill sunrise", "Tea garden visits", "Darjeeling Himalayan Railway"],
     image: null,
     tags: ["Mountains", "Nature & Wildlife"],
+    airport: "IXB",
   },
   {
     id: 20,
@@ -256,6 +276,7 @@ export const destinations: Destination[] = [
     highlights: ["Double-decker root bridge near Nongriat", "Dawki and the clear Umngot river", "Shillong and Cherrapunji"],
     image: null,
     tags: ["Nature & Wildlife", "Hidden Gems", "Adventure"],
+    airport: "GAU",
   },
   {
     id: 21,
@@ -280,6 +301,7 @@ export const destinations: Destination[] = [
     highlights: ["The French Quarter", "Seafront promenade", "Auroville nearby"],
     image: null,
     tags: ["City Escapes", "Food Trails"],
+    airport: "MAA",
   },
   {
     id: 23,
@@ -304,6 +326,7 @@ export const destinations: Destination[] = [
     highlights: ["Golden Temple and its free kitchen", "Wagah border ceremony", "Kulchas and lassi in the old city"],
     image: null,
     tags: ["Culture & Heritage", "Food Trails"],
+    airport: "ATQ",
   },
   {
     id: 25,
@@ -316,6 +339,7 @@ export const destinations: Destination[] = [
     highlights: ["Grand Palace and Wat Pho", "Chao Phraya river boats", "Street food in Yaowarat"],
     image: null,
     tags: ["City Escapes", "Food Trails"],
+    airport: "BKK",
   },
   {
     id: 26,
@@ -328,6 +352,7 @@ export const destinations: Destination[] = [
     highlights: ["Old Quarter street food", "Hoan Kiem Lake", "Day trips to Ninh Binh"],
     image: null,
     tags: ["Food Trails", "Culture & Heritage"],
+    airport: "HAN",
   },
   {
     id: 27,
@@ -340,6 +365,7 @@ export const destinations: Destination[] = [
     highlights: ["Overnight cruises", "Kayaking among the karsts", "Floating villages"],
     image: null,
     tags: ["Nature & Wildlife", "Adventure"],
+    airport: "HAN",
   },
   {
     id: 28,
@@ -352,6 +378,7 @@ export const destinations: Destination[] = [
     highlights: ["Jemaa el-Fnaa square", "Souks and riad stays", "Day trip to the Atlas"],
     image: null,
     tags: ["Culture & Heritage", "City Escapes"],
+    airport: "RAK",
   },
   {
     id: 29,
@@ -364,6 +391,7 @@ export const destinations: Destination[] = [
     highlights: ["Table Mountain", "Boulders Beach penguins", "Cape Winelands"],
     image: null,
     tags: ["Adventure", "Nature & Wildlife"],
+    airport: "CPT",
   },
   {
     id: 30,
@@ -376,6 +404,7 @@ export const destinations: Destination[] = [
     highlights: ["Skógafoss and Seljalandsfoss", "Jökulsárlón glacier lagoon", "Black sand at Reynisfjara"],
     image: null,
     tags: ["Adventure", "Nature & Wildlife"],
+    airport: "KEF",
   },
   {
     id: 31,
@@ -388,6 +417,7 @@ export const destinations: Destination[] = [
     highlights: ["Tre Cime di Lavaredo", "Seceda ridge", "Lago di Braies"],
     image: null,
     tags: ["Mountains", "Adventure"],
+    airport: "VCE",
   },
   {
     id: 32,
@@ -400,6 +430,7 @@ export const destinations: Destination[] = [
     highlights: ["Sagrada Família", "Park Güell", "Tapas in El Born"],
     image: null,
     tags: ["City Escapes", "Food Trails"],
+    airport: "BCN",
   },
   {
     id: 33,
@@ -412,6 +443,7 @@ export const destinations: Destination[] = [
     highlights: ["Hagia Sophia and the Blue Mosque", "Grand Bazaar", "Bosphorus ferry"],
     image: null,
     tags: ["Culture & Heritage", "Food Trails"],
+    airport: "IST",
   },
   {
     id: 34,
@@ -424,6 +456,7 @@ export const destinations: Destination[] = [
     highlights: ["House-reef snorkelling", "Resort or local-island stays", "Seaplane transfers"],
     image: null,
     tags: ["Beaches", "Wellness Retreats"],
+    airport: "MLE",
   },
   {
     id: 35,

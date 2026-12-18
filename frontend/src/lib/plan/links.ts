@@ -70,3 +70,45 @@ export function stayBases(
   });
   return bases;
 }
+
+// ---- Getting there: flights, trains and buses -------------------------------
+// These open the provider's own search with your route filled in. VOYAGE does
+// not show prices or availability itself.
+
+export const ORIGINS = [
+  { name: "Delhi", code: "DEL" },
+  { name: "Mumbai", code: "BOM" },
+  { name: "Bengaluru", code: "BLR" },
+  { name: "Chennai", code: "MAA" },
+  { name: "Hyderabad", code: "HYD" },
+  { name: "Kolkata", code: "CCU" },
+  { name: "Pune", code: "PNQ" },
+  { name: "Ahmedabad", code: "AMD" },
+  { name: "Kochi", code: "COK" },
+  { name: "Goa", code: "GOI" },
+] as const;
+
+/** Skyscanner dates are yymmdd in the path. Returns "" for anything that is not YYYY-MM-DD. */
+function skyscannerDate(date?: string): string {
+  return date && ISO.test(date) ? date.slice(2).replace(/-/g, "") : "";
+}
+
+export function skyscannerFlightsUrl(opts: { from: string; to: string; date?: string; adults: number }): string {
+  const from = opts.from.trim().toLowerCase();
+  const to = opts.to.trim().toLowerCase();
+  const day = skyscannerDate(opts.date);
+  const url = new URL(`https://www.skyscanner.co.in/transport/flights/${encodeURIComponent(from)}/${encodeURIComponent(to)}/${day ? `${day}/` : ""}`);
+  url.searchParams.set("adultsv2", String(Math.max(1, opts.adults)));
+  return url.toString();
+}
+
+export function googleFlightsUrl(opts: { from: string; to: string; date?: string }): string {
+  const when = opts.date && ISO.test(opts.date) ? ` on ${opts.date}` : "";
+  return `https://www.google.com/travel/flights?q=${encodeURIComponent(`Flights to ${opts.to} from ${opts.from}${when}`)}`;
+}
+
+export function rome2rioUrl(from: string, to: string): string {
+  return `https://www.rome2rio.com/map/${encodeURIComponent(from)}/${encodeURIComponent(to)}`;
+}
+
+export const IRCTC_TRAIN_SEARCH_URL = "https://www.irctc.co.in/nget/train-search";
