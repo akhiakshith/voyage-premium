@@ -8,79 +8,7 @@ import { listSavedItems, removeSavedItem, saveSavedItem } from "@/lib/supabase/d
 import { useRouter, useSearchParams } from "next/navigation";
 import styles from "./explore.module.css";
 import { PlacesForPlan } from "@/components/plan/PlanContext";
-
-type Destination = {
-  id: number;
-  name: string;
-  country: string;
-  category: string;
-  description: string;
-  image: string;
-  tags: string[];
-};
-
-const destinations: Destination[] = [
-  {
-    id: 1,
-    name: "Amalfi Coast",
-    country: "Italy",
-    category: "Coastlines",
-    description: "Colourful villages above the Mediterranean",
-    image:
-      "https://images.unsplash.com/photo-1533587851505-d119e13fa0d7?auto=format&fit=crop&w=1000&q=85",
-    tags: ["Beaches", "City Escapes"],
-  },
-  {
-    id: 2,
-    name: "Kyoto",
-    country: "Japan",
-    category: "Culture",
-    description: "Ancient temples and quiet streets",
-    image:
-      "https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=1000&q=85",
-    tags: ["Culture & Heritage", "Nature & Wildlife"],
-  },
-  {
-    id: 3,
-    name: "Bora Bora",
-    country: "French Polynesia",
-    category: "Islands",
-    description: "Turquoise lagoons and overwater stays",
-    image:
-      "https://images.unsplash.com/photo-1500375592092-40eb2168fd21?auto=format&fit=crop&w=1000&q=85",
-    tags: ["Beaches", "Wellness Retreats"],
-  },
-  {
-    id: 4,
-    name: "Santorini",
-    country: "Greece",
-    category: "Coastlines",
-    description: "Whitewashed villages above the Aegean",
-    image:
-      "https://images.unsplash.com/photo-1613395877344-13d4a8e0d49e?auto=format&fit=crop&w=1000&q=85",
-    tags: ["Beaches", "City Escapes"],
-  },
-  {
-    id: 5,
-    name: "Swiss Alps",
-    country: "Switzerland",
-    category: "Mountains",
-    description: "Alpine trails and extraordinary scenery",
-    image:
-      "https://images.unsplash.com/photo-1531366936337-7c912a4589a7?auto=format&fit=crop&w=1000&q=85",
-    tags: ["Mountains", "Adventure", "Hidden Gems"],
-  },
-  {
-    id: 6,
-    name: "Bali",
-    country: "Indonesia",
-    category: "Nature",
-    description: "Tropical landscapes and peaceful retreats",
-    image:
-      "https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=1000&q=85",
-    tags: ["Nature & Wildlife", "Wellness Retreats", "Hidden Gems"],
-  },
-];
+import { destinations } from "@/lib/catalogue";
 
 const categories = [
   { name: "Beaches", symbol: "♧" },
@@ -102,7 +30,7 @@ const sidebarItems = [
   { label: "Experiences", symbol: "✳" },
 ];
 
-const destinationsCatalog = ["Amalfi Coast", "Kyoto", "Bora Bora", "Santorini", "Swiss Alps", "Bali"];
+const destinationsCatalog = destinations.slice(0, 6).map((item) => item.name); // legacy numeric saved keys 1-6
 
 type SortMode = "Featured" | "A–Z" | "Saved first";
 
@@ -352,7 +280,9 @@ function ExploreContent({ initialSearch }: { initialSearch: string }) {
                   <div
                     className={styles.destinationImage}
                     style={{
-                      backgroundImage: `linear-gradient(180deg, transparent 35%, rgba(0,0,0,.68) 100%), url("${destination.image}")`,
+                      backgroundImage: destination.image
+                        ? `linear-gradient(180deg, transparent 35%, rgba(0,0,0,.68) 100%), url("${destination.image}")`
+                        : `linear-gradient(180deg, transparent 35%, rgba(0,0,0,.55) 100%), linear-gradient(135deg, hsl(${(destination.id * 47) % 360} 28% 30%), hsl(${(destination.id * 47 + 40) % 360} 32% 22%))`,
                     }}
                   >
                     <button
