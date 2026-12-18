@@ -1,5 +1,12 @@
 # VOYAGE — AI pill, plan tabs, plan-aware pages, sign-in fixes (16 Dec 2026)
 
+## ORBIT foundation (branch feature/voyage-orbit-v2)
+- New `backend/app/orbit/`: Groq / Z.AI provider layer with geography routing, sequential fallback, circuit breaker, cache, usage tracking; verification, quality scores, duplicate detection, feature engineering, explainable ranking; URL and prompt-injection safeguards.
+- `GET /api/orbit/health` (public) and `/api/orbit/status` (signed-in). The global rate limiter now also covers `/api/orbit/`.
+- Migration `202612180001_orbit_foundation.sql` (+ rollback) and a PGlite check wired into CI. Not applied to Supabase yet.
+- No discovery pipeline and no VOYAGE integration yet. See docs/orbit/.
+
+
 ## Home: journey panel shows your own plans
 - "Your journey at a glance" used to count the sample catalogue and show a fixed "03 Continents". It now counts the plans kept on this device: plans, distinct destinations, days planned.
 

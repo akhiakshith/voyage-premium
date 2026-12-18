@@ -74,3 +74,6 @@ Deploy the FastAPI service using the Docker blueprint in `backend/render.yaml`. 
 ## Current external integrations
 
 Live flight inventory, hotel availability, booking, payment processing, live weather and production navigation require their own provider integrations. VOYAGE must label estimates and sample/demo content clearly and must not imply a booking or live availability has been confirmed when it has not.
+
+## ORBIT (travel-intelligence layer, in development)
+See [docs/orbit](docs/orbit/README.md). Branch `feature/voyage-orbit-v2`. Foundation only: provider routing, verification, features, ranking, schema. No discovery pipeline or VOYAGE integration yet.
