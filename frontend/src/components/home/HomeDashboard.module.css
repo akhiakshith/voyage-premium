@@ -1670,3 +1670,88 @@
   color: var(--on-forest, #fff);
   border-color: var(--voyage-forest);
 }
+
+.askBar {
+  display: grid;
+  gap: 12px;
+  margin: 0 0 18px;
+  padding: 22px 24px;
+  border: 1px solid var(--border-subtle, #ddd5c6);
+  border-radius: 24px;
+  background: var(--surface-elevated, #fffdfa);
+}
+
+.askTitle {
+  margin: 0;
+  color: var(--voyage-forest);
+  font-family: var(--font-editorial-serif, Georgia, serif);
+  font-size: clamp(28px, 3.4vw, 40px);
+  font-weight: 400;
+  line-height: 1.1;
+}
+
+.askHint {
+  margin: 6px 0 0;
+  color: var(--text-secondary, #5b625d);
+  font-size: 14px;
+}
+
+.askForm {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.askForm input {
+  flex: 1;
+  min-width: 0;
+  min-height: 52px;
+  padding: 0 20px;
+  border: 1px solid var(--border-subtle, #ddd5c6);
+  border-radius: 999px;
+  background: var(--surface-primary, #f4efe6);
+  color: var(--voyage-forest);
+  font: inherit;
+  font-size: 15px;
+}
+
+.askForm input:focus-visible {
+  outline: 2px solid var(--voyage-copper, #f45b16);
+  outline-offset: 2px;
+}
+
+.askForm button {
+  min-height: 52px;
+  padding: 0 24px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--voyage-forest);
+  color: var(--on-forest, #fff);
+  font: inherit;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.askExamples {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.askExamples a {
+  padding: 6px 12px;
+  border: 1px solid var(--border-subtle, #ddd5c6);
+  border-radius: 999px;
+  color: var(--voyage-forest);
+  font-size: 12px;
+  text-decoration: none;
+}
+
+.askExamples a:hover {
+  border-color: var(--voyage-forest);
+}
+
+@media (max-width: 640px) {
+  .askForm { flex-direction: column; align-items: stretch; }
+  .askBar { padding: 18px 16px; }
+}

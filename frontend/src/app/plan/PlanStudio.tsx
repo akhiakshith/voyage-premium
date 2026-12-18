@@ -125,9 +125,27 @@ type MissingDetail = "travellers" | "budget";
 type RequiredDetails = { travellers: string; budget: string };
 type PendingRequest = { kind: "submit"; text: string } | { kind: "confirmed" };
 
+// One-tap starting points. Each names a place, a party and a budget so the
+// planner can run straight away instead of asking follow-up questions.
+const STARTER_PROMPTS = [
+  "3 days in Jaipur for 2 people under ₹20,000",
+  "3 days in Goa for 4 friends, ₹40,000 total",
+  "4 days in Udaipur for 2 people, romantic, under ₹30,000",
+  "4 days in Kerala for 4 people, family trip, ₹80,000",
+  "5 days in Kyoto for 2 people, first time, ₹3 lakh",
+];
+
+// Style chips are folded into the request as plain words the planner understands.
+const STYLE_GROUPS: { label: string; options: string[] }[] = [
+  { label: "Pace", options: ["relaxed pace", "packed days"] },
+  { label: "Travelling", options: ["solo", "as a couple", "with friends", "with family", "with parents"] },
+  { label: "Food", options: ["vegetarian food", "vegan food", "halal food"] },
+];
+
 export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
   const [prompt, setPrompt] = useState(initialPrompt);
   const [message, setMessage] = useState(initialPrompt);
+  const [styleChips, setStyleChips] = useState<string[]>([]);
   const [travellers, setTravellers] = useState("To confirm");
   const [budget, setBudget] = useState("To confirm");
   const [duration, setDuration] = useState("7 days");
@@ -698,7 +716,27 @@ export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
 
     const cleanText = message.trim();
     if (!cleanText || loading) return;
-    submitText(cleanText);
+    submitText(withStyle(cleanText));
+  }
+
+  /** Adds the chosen style chips to a request, once, as a short bracketed note. */
+  function withStyle(text: string) {
+    return styleChips.length && !/\([^)]*\)\s*$/.test(text) ? `${text} (${styleChips.join(", ")})` : text;
+  }
+
+  /** One choice per group: picking another option replaces it, picking the same one clears it. */
+  function toggleStyle(option: string, group: string[]) {
+    setStyleChips((current) => {
+      const rest = current.filter((item) => !group.includes(item));
+      return current.includes(option) ? rest : [...rest, option];
+    });
+  }
+
+  function runStarter(text: string) {
+    if (loading) return;
+    selectPlanId(null);
+    setMessage(text);
+    submitText(withStyle(text));
   }
 
   function submitText(cleanText: string) {
@@ -1049,6 +1087,29 @@ export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
               <button type="submit" disabled={!message.trim() || loading} aria-label="Discover destinations">{loading ? "…" : "→"}</button>
             </form>
           </section>
+
+          <div className={styles.quickStart} aria-label="Quick start">
+            <div className={styles.chipRow}>
+              <span className={styles.chipLabel}>Try</span>
+              {STARTER_PROMPTS.map((text) => (
+                <button type="button" key={text} className={styles.chip} onClick={() => runStarter(text)} disabled={loading}>{text}</button>
+              ))}
+            </div>
+            {STYLE_GROUPS.map((group) => (
+              <div className={styles.chipRow} key={group.label}>
+                <span className={styles.chipLabel}>{group.label}</span>
+                {group.options.map((option) => (
+                  <button
+                    type="button"
+                    key={option}
+                    className={`${styles.chip} ${styleChips.includes(option) ? styles.chipOn : ""}`}
+                    aria-pressed={styleChips.includes(option)}
+                    onClick={() => toggleStyle(option, group.options)}
+                  >{option}</button>
+                ))}
+              </div>
+            ))}
+          </div>
 
           {destinations.length > 0 && (
             <section className={styles.destinationSection} id="plan-destinations">

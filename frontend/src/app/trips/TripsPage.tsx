@@ -156,7 +156,9 @@ export default function TripsPage() {
             ))}</div> : signedOut && localPlans.length ? null : <div className={styles.emptyState}><h3>{active === "All Trips" ? "Your next journey starts here" : `No ${active.toLowerCase()} yet`}</h3><p>Generate an itinerary and save it to your account to see it here.</p><Link href="/plan">Start planning →</Link></div>}
         </div>
         <aside className={styles.rightRail}>
-          <section className={styles.overviewPanel}><h3>Travel Overview</h3><div className={styles.statsGrid}><div><strong>{trips.length}</strong><span>Saved trips</span></div><div><strong>{upcoming}</strong><span>Upcoming</span></div><div><strong>{completed}</strong><span>Completed</span></div></div></section>
+          {(trips.length > 0 || localPlans.length > 0) && (
+            <section className={styles.overviewPanel}><h3>Travel Overview</h3><div className={styles.statsGrid}><div><strong>{trips.length}</strong><span>Saved trips</span></div><div><strong>{upcoming}</strong><span>Upcoming</span></div><div><strong>{completed}</strong><span>Completed</span></div></div></section>
+          )}
           <Link href="/plan" className={styles.draftPanel}><span><strong>Ready for another journey?</strong><small>Your next trip can start with one idea.</small></span><span>↗</span></Link>
         </aside>
       </div>

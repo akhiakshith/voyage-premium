@@ -1,5 +1,11 @@
 # VOYAGE — AI pill, plan tabs, plan-aware pages, sign-in fixes (16 Dec 2026)
 
+## From the product review: planner chips, a front-door Home, copyable shared trips
+- **Planner:** one-tap starter plans under the prompt box (Jaipur, Goa, Udaipur, Kerala, Kyoto), and style chips for pace, who you travel with and food. Chips are added to your request as a short note, one choice per group.
+- **Home:** opens with a "Where to next?" box that starts the planner, plus three example plans. The always-Japan weather card is now a weekend-plan starter, the "not connected" Flights card now opens the getting-there options for the destination on show, and "The Global Atlas" is "Your trip map".
+- **Shared trips:** a visitor can press "Make this trip mine" to copy the itinerary into their own planner, no sign-in needed. Nothing is saved to any account.
+- **Trips:** the "Travel Overview" counters no longer show when you have no trips at all.
+
 ## Getting there: every mode of travel
 - Each destination page has a "Getting there" card: pick where you start (10 Indian cities, or type any city), a date and the number of travellers. Options are grouped by mode: air (Skyscanner, Google Flights), train (IRCTC for India, public transport on Google Maps, Rome2Rio), bus (redBus for India, Rome2Rio), road (Google Maps driving, hidden for island destinations), sea (Rome2Rio) and an all-modes Rome2Rio search. Skyscanner needs an airport code, so it only shows for places where one is set.
 - These are hand-offs to those sites. VOYAGE does not show prices or availability itself; an in-app results screen needs a flights/hotels data provider and its API keys.

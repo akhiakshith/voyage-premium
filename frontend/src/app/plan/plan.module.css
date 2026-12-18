@@ -1245,3 +1245,11 @@
 .continueReady:disabled { opacity: 0.6; cursor: default; }
 
 .exportBox { display: grid; gap: 6px; margin-top: 6px; padding-top: 10px; border-top: 1px solid var(--border-subtle); }
+
+.quickStart { display: grid; gap: 8px; margin: 12px 4px 4px; }
+.chipRow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.chipLabel { min-width: 62px; color: var(--text-muted, #6d746f); font-size: 10px; letter-spacing: .12em; text-transform: uppercase; }
+.chip { border: 1px solid var(--border-subtle, #ddd5c6); border-radius: 999px; background: var(--surface-elevated, #fffdfa); color: var(--voyage-forest); padding: 6px 11px; font: inherit; font-size: 11px; cursor: pointer; transition: border-color 150ms ease, background 150ms ease; }
+.chip:hover:not(:disabled) { border-color: var(--voyage-forest); }
+.chip:disabled { opacity: .5; cursor: default; }
+.chipOn { background: var(--voyage-forest); border-color: var(--voyage-forest); color: var(--on-forest, #fff); }

@@ -3,10 +3,11 @@
 
 "use client";
 
-import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore, type FormEvent } from "react";
 import { onPlansChanged, parsePlans, plansSnapshot } from "@/lib/plan/store";
 import { listSavedItems, removeSavedItem, saveSavedItem } from "@/lib/supabase/data";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { destinationPath, destinations as catalogue } from "@/lib/catalogue";
 import styles from "./HomeDashboard.module.css";
 
@@ -79,7 +80,20 @@ function destinationHref(name: string) {
   return destinationPath(name);
 }
 
+const ASK_EXAMPLES = [
+  "2 days in Goa for 4 friends, ₹30,000 total",
+  "3 days in Jaipur for 2 people under ₹20,000",
+  "4 days in Kerala for 4 people, family trip, ₹80,000",
+];
+
 export default function HomeDashboard() {
+  const router = useRouter();
+  const [ask, setAsk] = useState("");
+  function submitAsk(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const text = ask.trim();
+    router.push(text ? `/plan?q=${encodeURIComponent(text)}` : "/plan");
+  }
   const plansRaw = useSyncExternalStore(onPlansChanged, plansSnapshot, () => "[]");
   const journey = useMemo(() => {
     const plans = parsePlans(plansRaw);
@@ -129,6 +143,28 @@ export default function HomeDashboard() {
 
   return (
     <div className={styles.page}>
+      <section className={styles.askBar} aria-label="Plan a trip">
+        <div>
+          <h2 className={styles.askTitle}>Where to next?</h2>
+          <p className={styles.askHint}>Say it like you would to a friend. We plan the days, the map and the budget.</p>
+        </div>
+        <form className={styles.askForm} onSubmit={submitAsk}>
+          <input
+            value={ask}
+            onChange={(event) => setAsk(event.target.value)}
+            placeholder="3 days in Jaipur for 2 people under ₹20,000"
+            aria-label="Describe the trip you want to plan"
+            maxLength={300}
+          />
+          <button type="submit">Plan it →</button>
+        </form>
+        <div className={styles.askExamples}>
+          {ASK_EXAMPLES.map((text) => (
+            <Link key={text} href={`/plan?q=${encodeURIComponent(text)}`}>{text}</Link>
+          ))}
+        </div>
+      </section>
+
       <section className={styles.dashboardGrid}>
         <article
           className={styles.featured}
@@ -200,44 +236,44 @@ export default function HomeDashboard() {
         <div className={styles.rightColumn}>
           <div className={styles.topCards}>
             <Link
-              href="/explore"
+              href={`/plan?q=${encodeURIComponent("2 days in Goa for 2 people under ₹15,000")}`}
               className={styles.weatherCard}
             >
               <div className={styles.widgetHeading}>
-                <span className={styles.weatherIcon}>☁</span>
+                <span className={styles.weatherIcon}>✧</span>
                 <div>
-                  <h2>JAPAN</h2>
-                  <p>Seasonal inspiration · not a live forecast</p>
+                  <h2>WEEKEND ESCAPE</h2>
+                  <p>A quick plan to start from</p>
                 </div>
               </div>
               <div className={styles.weatherReading}>
-                <span>Seasons</span>
-                <small>Spring blossom to autumn colour</small>
+                <span>Goa</span>
+                <small>2 days · 2 people · under ₹15,000</small>
               </div>
               <div className={styles.weatherRange}>
-                Plan your trip by season
+                Plan it in a minute →
               </div>
             </Link>
 
-            <Link href="/trips" className={styles.flightsCard}>
+            <Link href={destinationPath(currentDestination.name)} className={styles.flightsCard}>
               <div className={styles.widgetTitle}>
                 <span>✈</span>
-                <h2>FLIGHTS</h2>
+                <h2>GETTING THERE</h2>
               </div>
-              <p className={styles.widgetHint}>Flight search and live fares are not connected yet.</p>
+              <p className={styles.widgetHint}>Air, train, bus and road options with your route filled in.</p>
               <div className={styles.flightRoute}>
-                <span>Plan your route</span>
+                <span>{currentDestination.name}</span>
               </div>
               <div className={styles.flightCaption}>
-                View your saved journeys ↗
+                See how to get there ↗
               </div>
             </Link>
           </div>
 
           <Link href="/maps" className={styles.atlasCard}>
             <div className={styles.atlasHeading}>
-              <h2>THE GLOBAL ATLAS</h2>
-              <p>EXPLORE · SAVE · PLAN · TRAVEL</p>
+              <h2>YOUR TRIP MAP</h2>
+              <p>EVERY STOP OF EVERY PLAN</p>
             </div>
             <div className={styles.atlasGraphic} aria-hidden="true">
               <span className={styles.atlasArcOne} />
@@ -250,8 +286,8 @@ export default function HomeDashboard() {
             <div className={styles.atlasDestination}>
               <span className={styles.atlasDestinationIcon}>⌖</span>
               <span>
-                <strong>Explore the world</strong>
-                <small>Discover places on your map</small>
+                <strong>See your plans on a map</strong>
+                <small>Day-coloured pins for each stop</small>
               </span>
               <span className={styles.atlasArrow}>›</span>
             </div>

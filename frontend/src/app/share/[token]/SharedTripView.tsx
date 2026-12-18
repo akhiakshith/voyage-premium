@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
+import { setActivePlanId, upsertPlan, type PlanTrip } from "@/lib/plan/store";
 import { getSharedTrip } from "@/lib/supabase/data";
 import { plural } from "@/lib/plan/format";
 import { viewFromTrip, type PlanView } from "@/lib/plan/view";
@@ -12,6 +13,7 @@ import styles from "../../trips/[id]/tripDetail.module.css";
 
 /** Read-only view of a trip someone shared by link. No sign-in needed. */
 export default function SharedTripView() {
+  const router = useRouter();
   const params = useParams<{ token: string }>();
   const token = params?.token ?? "";
   const [view, setView] = useState<PlanView | null>(null);
@@ -35,6 +37,48 @@ export default function SharedTripView() {
   }
   if (!view) return <p className={styles.notice} role="status">Loading the shared trip…</p>;
 
+  /** Copies the shared itinerary into the visitor's own planner. Nothing is saved to any account. */
+  function makeItMine() {
+    if (!view) return;
+    const id = `copy-${token.slice(0, 10)}-${Date.now().toString(36)}`;
+    const now = new Date().toISOString();
+    const days = view.days as unknown as PlanTrip["dailyItinerary"];
+    const duration = plural(days.length, "day");
+    upsertPlan({
+      id,
+      createdAt: now,
+      updatedAt: now,
+      trip: {
+        title: view.title,
+        destination: view.destination,
+        overview: view.overview,
+        duration,
+        estimatedBudget: view.budget ?? "",
+        currency: view.currency,
+        cities: [],
+        dailyItinerary: days,
+        practicalNotes: view.notes,
+      },
+      inputs: {
+        prompt: `Copy of a shared trip: ${view.title}`,
+        travellers: plural(view.travellers ?? 2, "traveller"),
+        budget: view.budget ?? "To confirm",
+        currency: view.currency,
+        duration,
+        startDate: view.startDate ?? "",
+        endDate: view.endDate ?? "",
+        arrivalTime: "Not sure",
+        departureTime: "Not sure",
+        departureCity: "",
+        ageGroup: "Not specified",
+        ageGroups: "",
+      },
+      messages: [],
+    });
+    setActivePlanId(id);
+    router.push("/plan");
+  }
+
   const dates = view.startDate ? `${view.startDate}${view.endDate ? ` → ${view.endDate}` : ""}` : "Dates not set";
   return (
     <div className={styles.page}>
@@ -46,7 +90,8 @@ export default function SharedTripView() {
           {view.overview && <p className={styles.overview}>{view.overview}</p>}
         </div>
         <div className={styles.actions}>
-          <Link className={styles.primary} href="/plan">Plan your own with VOYAGE</Link>
+          <button type="button" className={styles.primary} onClick={makeItMine}>Make this trip mine</button>
+          <Link className={styles.action} href="/plan">Plan your own from scratch</Link>
         </div>
       </header>
       <div className={styles.layout}>
