@@ -112,3 +112,21 @@ export function rome2rioUrl(from: string, to: string): string {
 }
 
 export const IRCTC_TRAIN_SEARCH_URL = "https://www.irctc.co.in/nget/train-search";
+
+export type TravelMode = "driving" | "transit" | "walking" | "bicycling";
+
+/** Google Maps directions between two places for one mode of travel. */
+export function googleMapsDirectionsUrl(origin: string, destination: string, mode: TravelMode): string {
+  const url = new URL("https://www.google.com/maps/dir/");
+  url.searchParams.set("api", "1");
+  url.searchParams.set("origin", origin);
+  url.searchParams.set("destination", destination);
+  url.searchParams.set("travelmode", mode);
+  return url.toString();
+}
+
+/** redBus route page for Indian bus travel, e.g. /bus-tickets/delhi-to-jaipur. */
+export function redbusUrl(from: string, to: string): string {
+  const slug = (value: string) => value.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+  return `https://www.redbus.in/bus-tickets/${slug(from)}-to-${slug(to)}`;
+}

@@ -1,7 +1,7 @@
 # VOYAGE — AI pill, plan tabs, plan-aware pages, sign-in fixes (16 Dec 2026)
 
-## Getting there: flight, train and bus links
-- Each destination page has a "Getting there" card: pick where you start (10 Indian cities), a date and the number of travellers, then open Skyscanner, Google Flights, Rome2Rio (trains, buses, flights) or, for places in India, Indian Railways (IRCTC) with the route filled in. Skyscanner needs an airport code, so it only shows for places where one is set.
+## Getting there: every mode of travel
+- Each destination page has a "Getting there" card: pick where you start (10 Indian cities, or type any city), a date and the number of travellers. Options are grouped by mode: air (Skyscanner, Google Flights), train (IRCTC for India, public transport on Google Maps, Rome2Rio), bus (redBus for India, Rome2Rio), road (Google Maps driving, hidden for island destinations), sea (Rome2Rio) and an all-modes Rome2Rio search. Skyscanner needs an airport code, so it only shows for places where one is set.
 - These are hand-offs to those sites. VOYAGE does not show prices or availability itself; an in-app results screen needs a flights/hotels data provider and its API keys.
 
 ## Working links on every picture, plus more of India

@@ -72,7 +72,7 @@ async function DestinationContent({ params }: Params) {
             </aside>
           </div>
 
-          <TravelLinks name={item.name} country={item.country} airport={item.airport} />
+          <TravelLinks place={place} name={item.name} country={item.country} airport={item.airport} island={item.category === "Islands" || ["Maldives", "French Polynesia"].includes(item.country)} />
 
           {related.length > 0 && (
             <section>

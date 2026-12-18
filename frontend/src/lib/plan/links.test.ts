@@ -37,3 +37,14 @@ test("skyscanner flight link uses lower-case codes, yymmdd and party size", asyn
   assert.match(googleFlightsUrl({ from: "Delhi", to: "Jaipur, India", date: "2027-01-05" }), /q=Flights%20to%20Jaipur%2C%20India%20from%20Delhi%20on%202027-01-05$/);
   assert.equal(rome2rioUrl("Delhi", "Jaipur, India"), "https://www.rome2rio.com/map/Delhi/Jaipur%2C%20India");
 });
+
+test("directions and bus links build from place names", async () => {
+  const { googleMapsDirectionsUrl, redbusUrl } = await import("./links.ts");
+  const url = new URL(googleMapsDirectionsUrl("New Delhi", "Jaipur, India", "transit"));
+  assert.equal(url.searchParams.get("origin"), "New Delhi");
+  assert.equal(url.searchParams.get("destination"), "Jaipur, India");
+  assert.equal(url.searchParams.get("travelmode"), "transit");
+  assert.equal(url.searchParams.get("api"), "1");
+  assert.equal(redbusUrl("New Delhi", "Jaipur"), "https://www.redbus.in/bus-tickets/new-delhi-to-jaipur");
+  assert.equal(redbusUrl(" Pondicherry ", "Kerala Backwaters"), "https://www.redbus.in/bus-tickets/pondicherry-to-kerala-backwaters");
+});
