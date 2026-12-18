@@ -4,6 +4,7 @@
 - Explore's destination list now lives in one file (`frontend/src/lib/catalogue.ts`) and grows from 6 to 24 hand-picked places, including 7 in India. They are editorial picks with a short description and interest tags: no prices, ratings or availability.
 - Places without a photo show a coloured card instead of a broken image. Add a photo only when you hold the rights to it.
 - Saving a destination, search and the interest filters work for all 24. Earlier saved items still resolve.
+- **Explore cards:** the arrow on each destination used to just re-filter the list to the same place. It now opens the planner with "Plan a 5-day trip to <place>" filled in; nothing is generated until you press go.
 - Home's hero carousel and the Stays sample listings are unchanged (Stays is still labelled as illustrative).
 
 ## QA pass: layout and dark-mode fixes

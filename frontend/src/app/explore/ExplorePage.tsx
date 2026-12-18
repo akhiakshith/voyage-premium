@@ -310,11 +310,9 @@ function ExploreContent({ initialSearch }: { initialSearch: string }) {
                     <button
                       type="button"
                       className={styles.destinationArrow}
-                      aria-label={`Explore ${destination.name}`}
-                      onClick={() => {
-                        setQuery(destination.name);
-                        setActiveCategory("All Destinations");
-                      }}
+                      aria-label={`Plan a trip to ${destination.name}`}
+                      title={`Plan a trip to ${destination.name}`}
+                      onClick={() => router.push(`/plan?q=${encodeURIComponent(`Plan a 5-day trip to ${destination.name}, ${destination.country}`)}`)}
                     >
                       →
                     </button>
