@@ -52,18 +52,15 @@
 }
 
 .sidebar {
-  /* Fixed to the viewport; the grid's first column remains reserved. */
-  position: fixed;
+  /* Sticky inside its own grid column: it follows the scroll but never covers the page title. */
+  position: sticky;
   z-index: 30;
   top: calc(var(--voyage-header-height, 76px) + 18px);
-  bottom: 18px;
-  left: max(20px, 3.8vw);
-  width: 210px;
   grid-column: 1;
   grid-row: 1 / span 5;
   align-self: start;
   display: flex;
-  max-height: none;
+  max-height: calc(100vh - var(--voyage-header-height, 76px) - 36px);
   flex-direction: column;
   gap: 8px;
   padding: 20px 13px;

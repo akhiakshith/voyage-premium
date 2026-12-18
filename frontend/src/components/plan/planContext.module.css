@@ -14,7 +14,7 @@
 .cardMeta { color: var(--text-secondary, #64716b); font-size: 9px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
 .actions { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 8px; }
 .primary, .secondary { display: inline-flex; align-items: center; min-height: 34px; padding: 0 13px; border-radius: 999px; font-size: 11px; text-decoration: none; }
-.primary { background: var(--voyage-forest, #092d29); color: #fffdfa; }
+.primary { background: var(--voyage-forest, #092d29); color: var(--on-forest, #fff); }
 .secondary { border: 1px solid var(--border-subtle, rgba(9,45,41,.12)); color: var(--voyage-forest, #092d29); }
 .primary:hover { background: #164a43; }
 .secondary:hover { border-color: var(--voyage-copper, #f45b16); }
@@ -31,7 +31,7 @@
 
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .chip, .chipActive { display: inline-flex; align-items: center; gap: 6px; min-height: 30px; padding: 0 11px; border: 1px solid var(--border-subtle, rgba(9,45,41,.12)); border-radius: 999px; background: transparent; color: var(--text-primary, #092d29); font: inherit; font-size: 11px; cursor: pointer; }
-.chipActive { border-color: var(--voyage-forest, #092d29); background: var(--voyage-forest, #092d29); color: #fffdfa; }
+.chipActive { border-color: var(--voyage-forest, #092d29); background: var(--voyage-forest, #092d29); color: var(--on-forest, #fff); }
 .chip i, .chipActive i, .stopList i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; }
 .map { height: min(56vh, 480px); border-radius: 16px; overflow: hidden; border: 1px solid var(--border-subtle, rgba(9,45,41,.12)); }
 .stopList { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; counter-reset: stop; }

@@ -82,7 +82,7 @@
 .sidebarLink > span,
 .sidebarActive > span { width: 22px; color: var(--voyage-copper); font-size: 18px; text-align: center; }
 .sidebarLink:hover { background: var(--surface-secondary); transform: translateX(2px); }
-.sidebarActive { background: var(--voyage-forest); color: #fffdfa; }
+.sidebarActive { background: var(--voyage-forest); color: var(--on-forest, #fff); }
 .sidebarActive > span { color: #f8b48d; }
 .sidebarFootnote { display: flex; align-items: flex-start; gap: 9px; margin-top: auto; padding: 13px 9px 0; border-top: 1px solid var(--border-subtle); }
 .sidebarFootnote > span { color: var(--voyage-copper); font-size: 19px; }
@@ -143,7 +143,7 @@
   cursor: pointer;
   transition: transform 170ms ease, border-color 170ms ease, background 170ms ease;
 }
-.newTripButton { border-color: var(--voyage-forest); background: var(--voyage-forest); color: #fffdfa; }
+.newTripButton { border-color: var(--voyage-forest); background: var(--voyage-forest); color: var(--on-forest, #fff); }
 .newTripButton:hover,
 .outlineButton:hover,
 .copyButton:hover { transform: translateY(-1px); border-color: var(--voyage-copper); }
@@ -163,7 +163,7 @@
 .heroPrompt input { width: 100%; min-width: 0; flex: 1; border: 0; outline: 0; background: transparent; color: var(--text-primary); font-family: var(--font-editorial-serif, Georgia, serif); font-size: 12px; font-style: italic; }
 .heroPrompt input::placeholder { color: #7b8179; }
 .heroPrompt button,
-.refineForm button { display: grid; width: 42px; height: 42px; flex: 0 0 42px; place-items: center; border: 0; border-radius: 50%; background: var(--voyage-forest); color: #fff; font-size: 21px; cursor: pointer; }
+.refineForm button { display: grid; width: 42px; height: 42px; flex: 0 0 42px; place-items: center; border: 0; border-radius: 50%; background: var(--voyage-forest); color: var(--on-forest, #fff); font-size: 21px; cursor: pointer; }
 .heroPrompt button:disabled,
 .refineForm button:disabled { opacity: .45; cursor: not-allowed; }
 
@@ -172,7 +172,7 @@
 .quickToolActive { display: inline-flex; min-width: 0; min-height: 42px; align-items: center; justify-content: center; gap: 7px; padding: 0 10px; border: 1px solid var(--border-subtle); border-radius: 999px; background: rgba(255,253,250,.55); color: var(--text-primary); font: inherit; font-size: 10px; white-space: nowrap; cursor: pointer; transition: background 170ms ease, border-color 170ms ease, transform 170ms ease; }
 .quickTool:hover,
 .quickToolActive:hover { transform: translateY(-1px); border-color: var(--voyage-copper); }
-.quickToolActive { border-color: var(--voyage-forest); background: var(--voyage-forest); color: #fffdfa; }
+.quickToolActive { border-color: var(--voyage-forest); background: var(--voyage-forest); color: var(--on-forest, #fff); }
 .quickTool > span,
 .quickToolActive > span { font-size: 16px; }
 
@@ -290,7 +290,7 @@
 .summaryActions { display: grid; gap: 7px; }
 .summaryActions button,
 .summaryActions a { display: flex; min-height: 38px; align-items: center; justify-content: space-between; gap: 10px; padding: 0 11px; border: 1px solid var(--border-subtle); border-radius: 999px; background: transparent; color: var(--text-primary); font: inherit; font-size: 10px; text-decoration: none; cursor: pointer; }
-.summaryActions button:first-child { border-color: var(--voyage-forest); background: var(--voyage-forest); color: #fffdfa; }
+.summaryActions button:first-child { border-color: var(--voyage-forest); background: var(--voyage-forest); color: var(--on-forest, #fff); }
 .summaryActions span { font-size: 15px; }
 
 @keyframes plannerPulse { from { opacity: .55; transform: scale(.94); } to { opacity: 1; transform: scale(1.06); } }
@@ -783,7 +783,7 @@
   border: 1px solid var(--voyage-forest);
   border-radius: 999px;
   background: var(--voyage-forest);
-  color: #fffdfa;
+  color: var(--on-forest, #fff);
   font: inherit;
   font-size: 11px;
   cursor: pointer;
@@ -1112,7 +1112,7 @@
 .experienceCard p { margin: 0; color: var(--text-secondary); font-size: 10.5px; line-height: 1.6; }
 .experienceMeta { display: flex; flex-wrap: wrap; gap: 6px; }
 .experienceMeta span { display: inline-flex; align-items: center; min-height: 20px; padding: 0 8px; border-radius: 999px; background: var(--surface-secondary); color: var(--text-primary); font-size: 9px; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.experienceMeta span:first-child { background: var(--voyage-forest); color: #fffdfa; }
+.experienceMeta span:first-child { background: var(--voyage-forest); color: var(--on-forest, #fff); }
 .experienceFooter { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; color: var(--text-secondary); font-size: 9px; }
 .experienceFooter strong { color: var(--text-primary); font-size: 9.5px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .localTip { display: grid; gap: 3px; margin-top: 2px; padding: 8px 10px; border-left: 2px solid var(--voyage-copper); border-radius: 0 9px 9px 0; background: rgba(244, 91, 22, .06); }
@@ -1167,7 +1167,7 @@
 .planTabRemove:hover { color: var(--voyage-copper); }
 .compareToggle,
 .compareToggleActive { min-height: 34px; border: 1px dashed var(--border-strong); border-radius: 999px; background: transparent; color: var(--voyage-forest); font: inherit; font-size: 10px; cursor: pointer; }
-.compareToggleActive { border-style: solid; border-color: var(--voyage-forest); background: var(--voyage-forest); color: #fffdfa; }
+.compareToggleActive { border-style: solid; border-color: var(--voyage-forest); background: var(--voyage-forest); color: var(--on-forest, #fff); }
 
 .compareSection { min-width: 0; padding: 18px; border: 1px solid var(--border-subtle); border-radius: 19px; background: rgba(255, 253, 250, .86); }
 .compareScroll { overflow-x: auto; margin-top: 10px; }
@@ -1201,7 +1201,7 @@
 .dayEdit input { flex: 1; min-width: 0; min-height: 34px; padding: 0 12px; border: 1px solid var(--border-subtle); border-radius: 999px; background: var(--surface-primary); color: var(--text-primary); font: inherit; font-size: 10.5px; outline: 0; }
 .dayEdit input:focus { border-color: rgba(244, 91, 22, .45); }
 .dayEdit button { flex: 0 0 auto; min-height: 34px; padding: 0 13px; border: 1px solid var(--voyage-forest); border-radius: 999px; background: transparent; color: var(--voyage-forest); font: inherit; font-size: 10px; cursor: pointer; }
-.dayEdit button:hover:not(:disabled) { background: var(--voyage-forest); color: #fffdfa; }
+.dayEdit button:hover:not(:disabled) { background: var(--voyage-forest); color: var(--on-forest, #fff); }
 .dayEdit button:disabled, .dayEdit input:disabled { opacity: .55; cursor: default; }
 .refineError { margin: 0; padding: 9px 12px; border: 1px solid rgba(185, 74, 66, .35); border-radius: 12px; color: var(--text-primary); font-size: 10.5px; }
 .refineStatus { margin: 0; color: var(--text-secondary); font-size: 10px; }

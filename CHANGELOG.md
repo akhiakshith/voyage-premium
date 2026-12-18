@@ -1,5 +1,11 @@
 # VOYAGE — AI pill, plan tabs, plan-aware pages, sign-in fixes (16 Dec 2026)
 
+## QA pass: layout and dark-mode fixes
+- **Settings:** the left menu was pinned over the page title and subtitle. It now scrolls with the page (sticky) and the heading is fully visible.
+- **My Account button:** the label sat at the top of the pill when you were signed in. It is now centred.
+- **Dark mode:** buttons with a forest-green background turn tan in dark mode, but their text stayed white and was hard to read (Save to Trips, Compare, export, sign-in and others). A new `--on-forest` colour fixes this in 31 places.
+- Checked in a browser: profile save survives a reload, support form, saving a destination, wallet upload. Invitation acceptance runs inside Postgres and was not exercised in the browser here.
+
 ## Home: journey panel shows your own plans
 - "Your journey at a glance" used to count the sample catalogue and show a fixed "03 Continents". It now counts the plans kept on this device: plans, distinct destinations, days planned.
 

@@ -6,7 +6,7 @@
   color: var(--voyage-forest, #092d29); font: inherit; font-size: 11px; text-decoration: none; cursor: pointer;
 }
 .button:hover { border-color: var(--voyage-copper, #f45b16); }
-.primary { border-color: var(--voyage-forest, #092d29); background: var(--voyage-forest, #092d29); color: #fffdfa; }
+.primary { border-color: var(--voyage-forest, #092d29); background: var(--voyage-forest, #092d29); color: var(--on-forest, #fff); }
 .primary:disabled, .button:disabled { opacity: .55; cursor: default; }
 .dateAsk { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; }
 .dateAsk label, .linkLabel { display: grid; gap: 4px; font-size: 10px; color: var(--text-secondary, #5b6b67); }

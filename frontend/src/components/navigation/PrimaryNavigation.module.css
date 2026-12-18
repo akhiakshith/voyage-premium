@@ -525,7 +525,7 @@
     border: 0;
     border-radius: 50%;
     background: var(--voyage-forest);
-    color: white;
+    color: var(--on-forest, #fff);
   }
   .suggestion { min-height: 3.8rem; }
   .suggestionCopy strong { font-size: .82rem; }
@@ -648,7 +648,7 @@
 .drawerLinkActive {
   border-color: rgba(9,45,41,.1);
   background: var(--voyage-forest, #092d29);
-  color: #fffdfa;
+  color: var(--on-forest, #fff);
 }
 .drawerLinkActive:hover { background: var(--voyage-forest, #092d29); }
 .drawerLinkIcon {
@@ -737,7 +737,7 @@
     background: var(--surface-primary);
   }
   .mobileSearchForm input { width: 100%; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--text-primary); font: inherit; font-size: .9rem; }
-  .mobileSearchForm button { width: 2rem; height: 2rem; display: grid; place-items: center; border: 0; border-radius: 50%; background: var(--voyage-forest); color: white; }
+  .mobileSearchForm button { width: 2rem; height: 2rem; display: grid; place-items: center; border: 0; border-radius: 50%; background: var(--voyage-forest); color: var(--on-forest, #fff); }
 }
 @media (max-width: 380px) {
   .headerInner { width: calc(100% - 1rem); grid-template-columns: 38px minmax(0,1fr) auto; gap: .4rem; }
@@ -751,12 +751,17 @@
 }
 /* VOYAGE authentication entry point */
 .authTrigger {
+  /* Also used on the signed-in <a> (My Account): centre the label and drop the link underline. */
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
   min-height: 36px;
   padding: 0 17px;
   border: 1px solid var(--voyage-forest, #092d29);
   border-radius: 999px;
   background: var(--voyage-forest, #092d29);
-  color: #fff;
+  color: var(--on-forest, #fff);
   font: inherit;
   font-size: 11px;
   font-weight: 600;
@@ -781,7 +786,7 @@
   border: 0;
   border-radius: 12px;
   background: var(--voyage-forest, #092d29);
-  color: #fff;
+  color: var(--on-forest, #fff);
   font: inherit;
   font-size: 12px;
   font-weight: 600;

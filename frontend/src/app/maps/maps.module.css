@@ -92,12 +92,12 @@
 
 .sideNavActive {
   background: var(--voyage-forest, var(--map-ink));
-  color: #fffdfa;
+  color: var(--on-forest, #fff);
 }
 
 .sideNavActive:hover {
   background: var(--voyage-forest, var(--map-ink));
-  color: #fffdfa;
+  color: var(--on-forest, #fff);
 }
 
 .sidebarNote {
@@ -878,7 +878,7 @@
   border: 0;
   border-radius: 999px;
   background: var(--voyage-forest, var(--map-ink));
-  color: white;
+  color: var(--on-forest, #fff);
   font-size: 10px;
 }
 
@@ -952,7 +952,7 @@
   border: 0;
   border-radius: 9px;
   background: var(--voyage-forest, var(--map-ink));
-  color: #fffdfa;
+  color: var(--on-forest, #fff);
   cursor: pointer;
   transition: background 160ms ease, transform 160ms ease;
 }

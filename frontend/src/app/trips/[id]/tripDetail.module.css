@@ -8,7 +8,7 @@
 .eyebrow { display: block; color: var(--voyage-copper); font-size: 9px; font-weight: 700; letter-spacing: .16em; }
 .actions { display: flex; flex-wrap: wrap; gap: 7px; }
 .primary, .action { display: inline-flex; align-items: center; min-height: 38px; padding: 0 15px; border: 1px solid var(--border-subtle); border-radius: 999px; background: transparent; color: var(--voyage-forest); font: inherit; font-size: 11px; text-decoration: none; cursor: pointer; }
-.primary { border-color: var(--voyage-forest); background: var(--voyage-forest); color: #fffdfa; }
+.primary { border-color: var(--voyage-forest); background: var(--voyage-forest); color: var(--on-forest, #fff); }
 .action:hover { border-color: var(--voyage-copper); }
 .layout { display: grid; grid-template-columns: minmax(0, 1fr) 280px; align-items: start; gap: 18px; }
 .days { display: grid; gap: 9px; }

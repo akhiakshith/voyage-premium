@@ -80,7 +80,7 @@
 
 .sideItemActive {
   background: var(--voyage-forest, #092d29);
-  color: #fffaf2;
+  color: var(--on-forest, #fff);
 }
 
 .sideItemActive:hover {
@@ -334,7 +334,7 @@
   border: 0;
   border-radius: 999px;
   background: var(--voyage-forest, #092d29);
-  color: white;
+  color: var(--on-forest, #fff);
   font: inherit;
   font-size: 12px;
   cursor: pointer;
@@ -447,7 +447,7 @@
 
 .sortControls .sortActive {
   background: var(--voyage-forest, #092d29);
-  color: #fffaf2;
+  color: var(--on-forest, #fff);
 }
 
 .destinationGrid {
@@ -679,7 +679,7 @@
   border: 0;
   border-radius: 50%;
   background: var(--voyage-forest, #092d29);
-  color: #fffaf2;
+  color: var(--on-forest, #fff);
   font-size: 19px;
   cursor: pointer;
 }

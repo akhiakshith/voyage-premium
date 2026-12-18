@@ -58,7 +58,7 @@
 }
 .sideNavItem svg { width: 20px; height: 20px; flex: none; }
 .sideNavItem:hover { background: rgba(9,45,41,.07); transform: translateX(2px); }
-.sideActive, .sideActive:hover { background: var(--voyage-forest, #092d29); color: #fffdf8; }
+.sideActive, .sideActive:hover { background: var(--voyage-forest, #092d29); color: var(--on-forest, #fff); }
 
 .contentGrid {
   display: grid;
@@ -78,7 +78,7 @@
 .createButton {
   display: inline-flex; align-items: center; justify-content: center; gap: 9px;
   min-height: 48px; padding: 0 22px; border-radius: 999px;
-  background: var(--voyage-forest, #092d29); color: #fffdf8; text-decoration: none;
+  background: var(--voyage-forest, #092d29); color: var(--on-forest, #fff); text-decoration: none;
   font: 600 13px var(--font-satoshi, Arial, sans-serif); white-space: nowrap;
   transition: transform .2s ease, background .2s ease;
 }
@@ -104,7 +104,7 @@
 .filterTabs { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
 .filterTabs button { border: 1px solid transparent; border-radius: 999px; background: rgba(255,253,248,.52); color: var(--trip-ink); padding: 11px 15px; font: 13px var(--font-editorial-serif, Georgia, serif); cursor: pointer; white-space: nowrap; }
 .filterTabs button:hover { border-color: var(--trip-line); }
-.filterTabs .filterActive { background: var(--voyage-forest, #092d29); color: #fffdf8; }
+.filterTabs .filterActive { background: var(--voyage-forest, #092d29); color: var(--on-forest, #fff); }
 .viewControls { display: flex; align-items: center; gap: 5px; flex: none; }
 .viewControls label { display: flex; align-items: center; gap: 5px; color: var(--trip-muted); font: 11px var(--font-satoshi, Arial, sans-serif); white-space: nowrap; }
 .viewControls select { max-width: 92px; border: 0; outline: 0; background: transparent; color: var(--trip-ink); font: 12px var(--font-satoshi, Arial, sans-serif); cursor: pointer; }
