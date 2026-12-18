@@ -3,6 +3,7 @@
 
 "use client";
 
+import { googleMapsSearchUrl } from "@/lib/plan/links";
 import { useEffect, useMemo, useState } from "react";
 import { listSavedItems, removeSavedItem, saveSavedItem } from "@/lib/supabase/data";
 import { useSearchParams } from "next/navigation";
@@ -426,10 +427,10 @@ function StaysContent({ initialSearch }: { initialSearch: string }) {
                     />
                     <a
                       className={styles.cardLink}
-                      href={`https://www.google.com/travel/hotels/${encodeURIComponent(`${stay.name} ${stay.location}`)}`}
+                      href={googleMapsSearchUrl(`${stay.name}, ${stay.location}`)}
                       target="_blank"
                       rel="noopener noreferrer"
-                      aria-label={`Search ${stay.name} on Google Hotels (opens in a new tab)`}
+                      aria-label={`Find ${stay.name} on Google Maps (opens in a new tab)`}
                     />
 
                     <button

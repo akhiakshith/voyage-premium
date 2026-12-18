@@ -2,8 +2,9 @@
 
 ## Working links on every picture, plus more of India
 - **Destination pages:** every place now has its own page at `/explore/<name>` with a short write-up, three things worth seeing, and buttons to plan a trip there, find stays, or open it in Google Maps. Related places are listed below.
-- **Pictures that were not links now are:** Explore cards open the destination page; Home's "Explore Journey" button and Escapes images open it too (they used to point to an Explore address that ignored the place, so they went nowhere useful); Stays photos open a Google Hotels search for that stay in a new tab; names in Saved open the destination; the search bar's Kyoto, Bali and Amalfi results open the pages.
+- **Pictures that were not links now are:** Explore cards open the destination page; Home's "Explore Journey" button and Escapes images open it too (they used to point to an Explore address that ignored the place, so they went nowhere useful); Stays photos open that stay on Google Maps in a new tab; names in Saved open the destination; the search bar's Kyoto, Bali and Amalfi results open the pages.
 - **India:** the catalogue is now 35 places, 16 of them in India (added Hampi, Varanasi, Munnar, Andaman Islands, Darjeeling, Meghalaya, Coorg, Pondicherry, Spiti Valley, Amritsar plus the earlier six). Explore has an "India" filter in the left menu, Home has a "Closer to home" row of Indian places, and the search bar finds Jaipur, Kerala, Ladakh and Goa.
+- Destination pages also link to hotel searches on Booking.com and Google Hotels, using the same link builders as the planner.
 - Write-ups are general editorial notes, not live information. Places without a photo still show a coloured card.
 
 ## Explore: shared catalogue of 24 destinations

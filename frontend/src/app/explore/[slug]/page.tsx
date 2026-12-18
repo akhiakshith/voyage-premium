@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import AppShell from "@/components/layout/AppShell";
 import { destinations, findDestinationBySlug, planPromptFor } from "@/lib/catalogue";
+import { bookingSearchUrl, googleHotelsUrl, googleMapsSearchUrl } from "@/lib/plan/links";
 import styles from "./destination.module.css";
 
 type Params = { params: Promise<{ slug: string }> };
@@ -63,7 +64,9 @@ async function DestinationContent({ params }: Params) {
               <h2>Next steps</h2>
               <Link className={styles.primary} href={`/plan?q=${encodeURIComponent(planPromptFor(item))}`}>Plan a trip here →</Link>
               <Link className={styles.secondary} href={`/stays?search=${encodeURIComponent(item.name)}`}>Find stays</Link>
-              <a className={styles.secondary} href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place)}`} target="_blank" rel="noopener noreferrer">Open in Google Maps ↗</a>
+              <a className={styles.secondary} href={bookingSearchUrl({ place, checkin: "", checkout: "", adults: 2 })} target="_blank" rel="noopener noreferrer">Hotels on Booking.com ↗</a>
+              <a className={styles.secondary} href={googleHotelsUrl(place)} target="_blank" rel="noopener noreferrer">Hotels on Google ↗</a>
+              <a className={styles.secondary} href={googleMapsSearchUrl(place)} target="_blank" rel="noopener noreferrer">Open in Google Maps ↗</a>
               <div className={styles.tags}>{item.tags.map((tag) => <span key={tag}>{tag}</span>)}</div>
             </aside>
           </div>
