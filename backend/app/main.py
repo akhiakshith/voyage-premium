@@ -90,7 +90,7 @@ def current_user(authorization: str | None = Header(default=None)) -> tuple[dict
 @app.middleware("http")
 async def security_and_rate_limit(request: Request, call_next):
     request_id = request.headers.get("x-request-id", "")
-    if request.url.path.startswith("/api/v1/") and request.method != "OPTIONS":
+    if request.url.path.startswith(("/api/v1/", "/api/orbit/")) and request.method != "OPTIONS":
         key = client_key(request)
         allowed, retry_after = api_limiter.hit(key)
         if allowed and request.url.path in PLANNER_PATHS:
@@ -723,3 +723,7 @@ def root():
 from app.extended import router as extended_router  # noqa: E402
 
 app.include_router(extended_router)
+
+from app.orbit.api import router as orbit_router  # noqa: E402
+
+app.include_router(orbit_router)
