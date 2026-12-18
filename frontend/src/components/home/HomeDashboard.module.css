@@ -1755,3 +1755,17 @@
   .askForm { flex-direction: column; align-items: stretch; }
   .askBar { padding: 18px 16px; }
 }
+
+.askLink {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  min-height: 42px;
+  padding: 0 20px;
+  border-radius: 999px;
+  background: var(--voyage-forest);
+  color: var(--on-forest, #fff);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}

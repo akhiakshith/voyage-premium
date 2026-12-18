@@ -3,11 +3,10 @@
 
 "use client";
 
-import { useCallback, useEffect, useMemo, useState, useSyncExternalStore, type FormEvent } from "react";
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { onPlansChanged, parsePlans, plansSnapshot } from "@/lib/plan/store";
 import { listSavedItems, removeSavedItem, saveSavedItem } from "@/lib/supabase/data";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { destinationPath, destinations as catalogue } from "@/lib/catalogue";
 import styles from "./HomeDashboard.module.css";
 
@@ -87,13 +86,6 @@ const ASK_EXAMPLES = [
 ];
 
 export default function HomeDashboard() {
-  const router = useRouter();
-  const [ask, setAsk] = useState("");
-  function submitAsk(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const text = ask.trim();
-    router.push(text ? `/plan?q=${encodeURIComponent(text)}` : "/plan");
-  }
   const plansRaw = useSyncExternalStore(onPlansChanged, plansSnapshot, () => "[]");
   const journey = useMemo(() => {
     const plans = parsePlans(plansRaw);
@@ -146,18 +138,9 @@ export default function HomeDashboard() {
       <section className={styles.askBar} aria-label="Plan a trip">
         <div>
           <h2 className={styles.askTitle}>Where to next?</h2>
-          <p className={styles.askHint}>Say it like you would to a friend. We plan the days, the map and the budget.</p>
+          <p className={styles.askHint}>Tell the planner in your own words. It builds the days, the map and the budget.</p>
         </div>
-        <form className={styles.askForm} onSubmit={submitAsk}>
-          <input
-            value={ask}
-            onChange={(event) => setAsk(event.target.value)}
-            placeholder="3 days in Jaipur for 2 people under ₹20,000"
-            aria-label="Describe the trip you want to plan"
-            maxLength={300}
-          />
-          <button type="submit">Plan it →</button>
-        </form>
+        <Link href="/plan" className={styles.askLink}>Open the planner →</Link>
         <div className={styles.askExamples}>
           {ASK_EXAMPLES.map((text) => (
             <Link key={text} href={`/plan?q=${encodeURIComponent(text)}`}>{text}</Link>

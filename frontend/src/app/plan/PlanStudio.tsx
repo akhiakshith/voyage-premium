@@ -104,15 +104,6 @@ const cityImages: Record<string, string> = {
   osaka: "https://images.unsplash.com/photo-1590559899731-a382839e5549?auto=format&fit=crop&w=1000&q=85",
 };
 
-// Sidebar = sections of this page. Labels say exactly where each one goes.
-const plannerNavigation = [
-  { label: "Describe your trip", icon: "✧", target: "plan-prompt" },
-  { label: "Trip details", icon: "✎", target: "plan-budget" },
-  { label: "Itinerary", icon: "▤", target: "plan-itinerary" },
-  { label: "Good to know", icon: "◇", target: "plan-essentials" },
-  { label: "Conversation", icon: "☰", target: "plan-conversation" },
-] as const;
-
 // Quick tools: two jumps within the page, three links to real pages.
 const quickTools: ReadonlyArray<{ label: string; icon: string; target?: string; href?: string }> = [
   { label: "Itinerary", icon: "▤", target: "plan-itinerary" },
@@ -174,7 +165,7 @@ export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
   const [plannerProgress, setPlannerProgress] = useState("Preparing your trip overview…");
   const [plannerCompleted, setPlannerCompleted] = useState(0);
   const [plannerTotal, setPlannerTotal] = useState(0);
-  const [activeNavigation, setActiveNavigation] = useState("Describe your trip");
+  const [, setActiveNavigation] = useState("Describe your trip");
   const [arrivalTime, setArrivalTime] = useState("Not sure");
   const [departureTime, setDepartureTime] = useState("Not sure");
   const [missingDetails, setMissingDetails] = useState<MissingDetail[]>([]);
@@ -882,14 +873,6 @@ export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
     document.getElementById(target)?.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
-  function handleNavigation(label: string, target: string) {
-    setActiveNavigation(label);
-    scrollToSection(target);
-    if (label === "Describe your trip") {
-      window.setTimeout(() => promptInputRef.current?.focus(), 350);
-    }
-  }
-
   function handleQuickTool(label: string, target: string) {
     setActiveTool(label);
     scrollToSection(target);
@@ -1004,18 +987,91 @@ export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
             <p>Build, customise and perfect your next journey.</p>
           </div>
 
-          <nav className={styles.sidebarNavigation}>
-            {plannerNavigation.filter((item) => item.target !== "plan-conversation" || messages.length > 0).map((item) => (
-              <button
-                type="button"
-                key={item.label}
-                className={activeNavigation === item.label ? styles.sidebarActive : styles.sidebarLink}
-                onClick={() => handleNavigation(item.label, item.target)}
-              >
-                <span>{item.icon}</span>{item.label}
-              </button>
+          <div className={styles.chatPane} id="plan-prompt">
+            <div className={styles.chatScroll}>
+              {messages.length === 0 ? (
+                <>
+                  <div className={styles.assistantMessage}>
+                    <small>VOYAGE AI</small>Where would you like to go? Tell me in your own words: how many days, who is coming and roughly what you want to spend. I will build the plan next to this chat, and you can change it by chatting.
+                  </div>
+                  <div className={styles.quickStart} aria-label="Quick start">
+            <div className={styles.chipRow}>
+              <span className={styles.chipLabel}>Try</span>
+              {STARTER_PROMPTS.map((text) => (
+                <button type="button" key={text} className={styles.chip} onClick={() => runStarter(text)} disabled={loading}>{text}</button>
+              ))}
+            </div>
+            {STYLE_GROUPS.map((group) => (
+              <div className={styles.chipRow} key={group.label}>
+                <span className={styles.chipLabel}>{group.label}</span>
+                {group.options.map((option) => (
+                  <button
+                    type="button"
+                    key={option}
+                    className={`${styles.chip} ${styleChips.includes(option) ? styles.chipOn : ""}`}
+                    aria-pressed={styleChips.includes(option)}
+                    onClick={() => toggleStyle(option, group.options)}
+                  >{option}</button>
+                ))}
+              </div>
             ))}
-          </nav>
+                  </div>
+                </>
+              ) : (
+            <section className={styles.chatConversation} id="plan-conversation" aria-label="Planning conversation">
+              {messages.map((item, index) => (
+                <div key={index} className={item.role === "user" ? styles.userMessage : styles.assistantMessage}>
+                  <small>{item.role === "user" ? "YOU" : "VOYAGE AI"}</small>{item.content}
+                </div>
+              ))}
+              {refineError && <p className={styles.refineError} role="alert">{refineError}</p>}
+              <form
+                className={styles.refineForm}
+                onSubmit={(event) => {
+                  if (trip && !loading) {
+                    event.preventDefault();
+                    void refinePlan(message);
+                  } else {
+                    handleSubmit(event, true);
+                  }
+                }}
+              >
+                <span>✧</span>
+                <input
+                  value={message}
+                  onChange={(event) => setMessage(event.target.value)}
+                  placeholder={trip ? "Change something: “make Day 2 slower”, “cheaper stays”…" : "Refine your journey…"}
+                  aria-label="Refine your trip"
+                  disabled={loading || refining !== null}
+                />
+                <button type="submit" disabled={!message.trim() || loading || refining !== null}>{loading || refining ? "…" : "→"}</button>
+              </form>
+              {refining && (
+                <p className={styles.refineStatus} role="status">
+                  {refining === "routing" ? "Working out which days to change…" : `Rewriting ${refining.map((n) => `Day ${n}`).join(", ")}…`}
+                </p>
+              )}
+            </section>
+              )}
+            </div>
+            {trip && !loading && (
+              <button type="button" className={styles.jumpToPlan} onClick={() => scrollToSection("plan-overview")}>See your itinerary ↓</button>
+            )}
+            {messages.length === 0 && (
+            <form className={styles.chatPrompt} onSubmit={handleSubmit}>
+              <span className={styles.promptSpark}>✧</span>
+              <input
+                ref={promptInputRef}
+                value={message}
+                onChange={(event) => setMessage(event.target.value)}
+                placeholder="Describe your trip…"
+                aria-label="Describe the trip you want to plan"
+                disabled={loading}
+              />
+              <button type="submit" disabled={!message.trim() || loading} aria-label="Discover destinations">{loading ? "…" : "→"}</button>
+            </form>
+            )}
+          </div>
 
           <section className={styles.planTabs} aria-label="Your plans">
             <div className={styles.planTabsHeader}>
@@ -1072,50 +1128,7 @@ export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
             <button type="button" className={styles.newTripButton} onClick={handleNewTrip}>＋ New trip</button>
           </header>
 
-          <section className={styles.hero} id="plan-prompt">
-            <div className={styles.heroImage} />
-            <div className={styles.heroOverlay} />
-            <div className={styles.heroCopy}>
-              <span>YOUR PERSONAL TRAVEL COMPANION</span>
-              <h3>Turn an idea<br /><em>into a journey.</em></h3>
-              <p>Tell VOYAGE what matters to you. Compare destinations before choosing your journey.</p>
-            </div>
-            <form className={styles.heroPrompt} onSubmit={handleSubmit}>
-              <span className={styles.promptSpark}>✧</span>
-              <input
-                ref={promptInputRef}
-                value={message}
-                onChange={(event) => setMessage(event.target.value)}
-                placeholder="Plan a 7-day Japan trip for 5 people under ₹10 lakh…"
-                aria-label="Describe the trip you want to plan"
-                disabled={loading}
-              />
-              <button type="submit" disabled={!message.trim() || loading} aria-label="Discover destinations">{loading ? "…" : "→"}</button>
-            </form>
-          </section>
 
-          <div className={styles.quickStart} aria-label="Quick start">
-            <div className={styles.chipRow}>
-              <span className={styles.chipLabel}>Try</span>
-              {STARTER_PROMPTS.map((text) => (
-                <button type="button" key={text} className={styles.chip} onClick={() => runStarter(text)} disabled={loading}>{text}</button>
-              ))}
-            </div>
-            {STYLE_GROUPS.map((group) => (
-              <div className={styles.chipRow} key={group.label}>
-                <span className={styles.chipLabel}>{group.label}</span>
-                {group.options.map((option) => (
-                  <button
-                    type="button"
-                    key={option}
-                    className={`${styles.chip} ${styleChips.includes(option) ? styles.chipOn : ""}`}
-                    aria-pressed={styleChips.includes(option)}
-                    onClick={() => toggleStyle(option, group.options)}
-                  >{option}</button>
-                ))}
-              </div>
-            ))}
-          </div>
 
           {destinations.length > 0 && (
             <section className={styles.destinationSection} id="plan-destinations">
@@ -1201,6 +1214,19 @@ export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
               activeId={activePlanId}
               onOpen={(plan) => { loadPlan(plan); setCompareOpen(false); window.setTimeout(() => scrollToSection("plan-overview"), 60); }}
             />
+          )}
+
+          {!trip && !loading && destinations.length === 0 && messages.length === 0 && (
+            <section className={styles.emptyPlan} aria-label="Your itinerary will appear here">
+              <span className={styles.sectionEyebrow}>YOUR ITINERARY</span>
+              <h3>It builds here as you chat<span>.</span></h3>
+              <p>Start in the chat with a sentence, or tap one of the ideas. You will see each day, the map and the budget fill in, and you can keep changing it by typing, like &ldquo;make Day 2 slower&rdquo; or &ldquo;cheaper stays&rdquo;.</p>
+              <ol>
+                <li>Say where, for how long and roughly what you can spend.</li>
+                <li>Pick a destination if I show a few options.</li>
+                <li>Read the days, then ask for any change.</li>
+              </ol>
+            </section>
           )}
 
           <section className={styles.planCard} id="plan-overview">
@@ -1584,44 +1610,6 @@ export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
               </Link>
             </div>
           </section>
-
-          {messages.length > 0 && (
-            <section className={styles.conversation} id="plan-conversation" aria-label="Planning conversation">
-              <span className={styles.sectionEyebrow}>YOUR CONVERSATION</span>
-              {messages.map((item, index) => (
-                <div key={index} className={item.role === "user" ? styles.userMessage : styles.assistantMessage}>
-                  <small>{item.role === "user" ? "YOU" : "VOYAGE AI"}</small>{item.content}
-                </div>
-              ))}
-              {refineError && <p className={styles.refineError} role="alert">{refineError}</p>}
-              <form
-                className={styles.refineForm}
-                onSubmit={(event) => {
-                  if (trip && !loading) {
-                    event.preventDefault();
-                    void refinePlan(message);
-                  } else {
-                    handleSubmit(event, true);
-                  }
-                }}
-              >
-                <span>✧</span>
-                <input
-                  value={message}
-                  onChange={(event) => setMessage(event.target.value)}
-                  placeholder={trip ? "Change something: “make Day 2 slower”, “cheaper stays”…" : "Refine your journey…"}
-                  aria-label="Refine your trip"
-                  disabled={loading || refining !== null}
-                />
-                <button type="submit" disabled={!message.trim() || loading || refining !== null}>{loading || refining ? "…" : "→"}</button>
-              </form>
-              {refining && (
-                <p className={styles.refineStatus} role="status">
-                  {refining === "routing" ? "Working out which days to change…" : `Rewriting ${refining.map((n) => `Day ${n}`).join(", ")}…`}
-                </p>
-              )}
-            </section>
-          )}
         </div>
 
         <aside className={styles.summaryRail}>
