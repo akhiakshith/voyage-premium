@@ -1,5 +1,8 @@
 # VOYAGE — AI pill, plan tabs, plan-aware pages, sign-in fixes (16 Dec 2026)
 
+## Unreleased (planner photos)
+- Plan: trip photos now come from the curated catalogue; unknown cities get a plain gradient instead of a Kyoto photo.
+
 ## Unreleased (planner errors)
 - Plan: errors now show at the top of the itinerary area instead of far down the page.
 - Plan: friendlier message when the planner service is unavailable (503).

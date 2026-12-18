@@ -18,6 +18,7 @@ import {
 } from "@/lib/plan/store";
 import { createClient } from "@/lib/supabase/client";
 import type { Map as LeafletMap } from "leaflet";
+import { findDestinationByName } from "@/lib/catalogue";
 
 // The stream is aborted only if nothing arrives for this long (each day is one
 // model call). A fixed total deadline used to cut long trips off part-way.
@@ -103,6 +104,20 @@ const cityImages: Record<string, string> = {
   tokyo: "https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?auto=format&fit=crop&w=1000&q=85",
   osaka: "https://images.unsplash.com/photo-1590559899731-a382839e5549?auto=format&fit=crop&w=1000&q=85",
 };
+
+const FALLBACK_GRADIENT = "linear-gradient(135deg,#244c43,#b79a77)";
+
+/** Photo for a city: the planner's own list, then the curated catalogue, else a plain gradient (never a wrong place). */
+function cityPhoto(name: string | undefined): string | null {
+  if (!name) return null;
+  const key = name.toLowerCase();
+  return cityImages[key] || findDestinationByName(name)?.image || null;
+}
+function cityBackground(name: string | undefined): string {
+  const photo = cityPhoto(name);
+  return photo ? `url("${photo}")` : FALLBACK_GRADIENT;
+}
+
 
 // Quick tools: two jumps within the page, three links to real pages.
 const quickTools: ReadonlyArray<{ label: string; icon: string; target?: string; href?: string }> = [
@@ -1255,7 +1270,7 @@ export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
 
             {trip ? (
               <div className={styles.tripOverviewRow}>
-                <div className={styles.tripThumb} style={{ backgroundImage: `url("${cityImages[trip.cities[0]?.name.toLowerCase()] || "https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=500&q=80"}")` }} />
+                <div className={styles.tripThumb} style={{ backgroundImage: cityBackground(trip.cities[0]?.name) }} />
                 <div className={styles.tripOverviewCopy}>
                   <strong>{trip.title}</strong>
                   <span>{trip.destination}</span>
@@ -1471,7 +1486,7 @@ export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
               <>
                 <div className={styles.cityGrid}>
                   {trip.cities.map((city) => {
-                    const image = cityImages[city.name.toLowerCase()];
+                    const image = cityPhoto(city.name);
                     return (
                       <article className={styles.cityCard} key={city.name}>
                         <div className={styles.cityImage} style={{ backgroundImage: image ? `url("${image}")` : "linear-gradient(135deg,#244c43,#b79a77)" }}>
@@ -1620,7 +1635,7 @@ export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
             {trip ? (
               <>
                 <div className={styles.summaryImageStrip}>
-                  {trip.cities.slice(0, 3).map((city) => <span key={city.name} style={{ backgroundImage: `url("${cityImages[city.name.toLowerCase()] || "https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=400&q=75"}")` }} />)}
+                  {trip.cities.slice(0, 3).map((city) => <span key={city.name} style={{ backgroundImage: cityBackground(city.name) }} />)}
                 </div>
                 <h3>{trip.title}</h3>
                 <p className={styles.summaryDestination}>{trip.destination}</p>
