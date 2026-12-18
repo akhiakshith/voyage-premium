@@ -1,5 +1,9 @@
 # VOYAGE — AI pill, plan tabs, plan-aware pages, sign-in fixes (16 Dec 2026)
 
+## Home: journey panel shows your own plans
+- "Your journey at a glance" used to count the sample catalogue and show a fixed "03 Continents". It now counts the plans kept on this device: plans, distinct destinations, days planned.
+
+
 - **AI box:** replaced the dock with a small floating pill ("Plan with VOYAGE AI ⌘K"). It grows into a prompt box on hover, focus, tap or ⌘K/Ctrl+K and shrinks back when the pointer leaves (unless you are typing). Kept inside the centre column on laptops; pages reserve less space for it.
 - **Plan tabs:** every finished plan is kept on this device and listed under "Your plans" in the left panel. Switch between plans, remove them, or open "Compare plans" for a side-by-side table (length, travellers, your budget, AI estimate, fits budget, activity costs, cities). A new prompt opens a new tab; "Refine" updates the current one. Returning to /plan restores the plan you were on.
 - **Save:** "Save to Trips" sits at the top of the right panel. Signed out, it opens the sign-in modal on the same page and finishes saving after sign-in.

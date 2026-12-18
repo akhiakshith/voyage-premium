@@ -3,7 +3,8 @@
 
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { onPlansChanged, parsePlans, plansSnapshot } from "@/lib/plan/store";
 import { listSavedItems, removeSavedItem, saveSavedItem } from "@/lib/supabase/data";
 import Link from "next/link";
 import styles from "./HomeDashboard.module.css";
@@ -78,6 +79,15 @@ function destinationHref(name: string) {
 }
 
 export default function HomeDashboard() {
+  const plansRaw = useSyncExternalStore(onPlansChanged, plansSnapshot, () => "[]");
+  const journey = useMemo(() => {
+    const plans = parsePlans(plansRaw);
+    const places = new Set(
+      plans.map((plan) => (plan.trip?.destination ?? "").trim().toLowerCase()).filter(Boolean),
+    );
+    const days = plans.reduce((sum, plan) => sum + (plan.trip?.dailyItinerary?.length ?? 0), 0);
+    return { plans: plans.length, destinations: places.size, days };
+  }, [plansRaw]);
   const [activeSlide, setActiveSlide] = useState(0);
   const [paused, setPaused] = useState(false);
   const [savedEscapes, setSavedEscapes] = useState<string[]>([]);
@@ -307,24 +317,27 @@ export default function HomeDashboard() {
           </p>
           <div className={styles.statsGrid}>
             <div className={styles.stat}>
-              <span>{String(destinations.length).padStart(2, "0")}</span>
+              <span>{String(journey.plans).padStart(2, "0")}</span>
+              <strong>Plans</strong>
+            </div>
+            <div className={styles.stat}>
+              <span>{String(journey.destinations).padStart(2, "0")}</span>
               <strong>Destinations</strong>
             </div>
             <div className={styles.stat}>
-              <span>{String(new Set(destinations.map((d) => d.country)).size).padStart(2, "0")}</span>
-              <strong>Countries</strong>
-            </div>
-            <div className={styles.stat}>
-              <span>03</span>
-              <strong>Continents</strong>
+              <span>{String(journey.days).padStart(2, "0")}</span>
+              <strong>Days planned</strong>
             </div>
           </div>
           <div className={styles.travelGoal}>
             <div>
-              <strong>⌁ &nbsp; Travel Goal</strong>
-              <span>Your personal travel journey starts here.</span>
+              <strong>⌁ &nbsp; Your plans</strong>
+              <span>
+                {journey.plans
+                  ? "Counted from the plans kept on this device."
+                  : "Plan your first trip and it shows up here."}
+              </span>
             </div>
-            <span className={styles.goalValue}>Coming soon</span>
           </div>
           <Link href="/trips" className={styles.goalLink}>
             View your journeys →
