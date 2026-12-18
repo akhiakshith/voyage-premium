@@ -1,5 +1,8 @@
 # VOYAGE — AI pill, plan tabs, plan-aware pages, sign-in fixes (16 Dec 2026)
 
+## Unreleased (slow start hint)
+- Plan: after 8 seconds of waiting, a note explains the planner service may be waking up.
+
 ## Unreleased (planner photos)
 - Plan: trip photos now come from the curated catalogue; unknown cities get a plain gradient instead of a Kyoto photo.
 

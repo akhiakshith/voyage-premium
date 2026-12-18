@@ -105,6 +105,17 @@ const cityImages: Record<string, string> = {
   osaka: "https://images.unsplash.com/photo-1590559899731-a382839e5549?auto=format&fit=crop&w=1000&q=85",
 };
 
+/** Shown only if the first answer is slow, e.g. the free-tier planner service is waking up. */
+function SlowStartHint() {
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    const timer = window.setTimeout(() => setSlow(true), 8000);
+    return () => window.clearTimeout(timer);
+  }, []);
+  if (!slow) return null;
+  return <p>The planner is waking up after a quiet spell. The first trip can take up to a minute.</p>;
+}
+
 const FALLBACK_GRADIENT = "linear-gradient(135deg,#244c43,#b79a77)";
 
 /** Photo for a city: the planner's own list, then the curated catalogue, else a plain gradient (never a wrong place). */
@@ -1452,6 +1463,7 @@ export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
                       ? `${plannerCompleted} of ${plannerTotal} days completed. Your itinerary is being assembled as each day is ready.`
                       : "Creating your trip overview and checking the details you shared."}
                   </p>
+                  {plannerTotal === 0 && <SlowStartHint />}
                   {plannerTotal > 0 && (
                     <div
                       role="progressbar"
