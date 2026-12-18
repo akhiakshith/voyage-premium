@@ -45,6 +45,8 @@ SUPABASE_KEY = os.getenv("SUPABASE_ANON_KEY") or os.getenv("NEXT_PUBLIC_SUPABASE
 FRONTEND_URLS = [v.strip() for v in os.getenv("FRONTEND_URL", "http://localhost:3000").split(",") if v.strip()]
 RATE_LIMIT = int(os.getenv("RATE_LIMIT_PER_MINUTE", "100"))
 PLANNER_RATE_LIMIT = int(os.getenv("PLANNER_RATE_LIMIT_PER_HOUR", "30"))
+# Second safety net on the AI key: trips and edits per signed-in user per day (0 turns it off).
+PLANNER_DAILY_LIMIT_PER_USER = int(os.getenv("PLANNER_DAILY_LIMIT_PER_USER", "40"))
 PLANNER_STREAM_BUDGET_SECONDS = float(os.getenv("PLANNER_STREAM_BUDGET_SECONDS", "280"))
 EXPOSE_DOCS = os.getenv("EXPOSE_API_DOCS", "false").lower() in {"1", "true", "yes"}
 
@@ -66,6 +68,7 @@ app.add_middleware(
 # Per-instance limiters. Use Redis-backed buckets if the service is scaled out.
 api_limiter = SlidingWindowLimiter(RATE_LIMIT, 60)
 planner_limiter = SlidingWindowLimiter(PLANNER_RATE_LIMIT, 3600)
+planner_user_limiter = SlidingWindowLimiter(max(PLANNER_DAILY_LIMIT_PER_USER, 1), 86400)
 PLANNER_PATHS = {"/api/v1/plan", "/api/v1/plan/stream", "/api/v1/plan/refine"}
 
 def db_for_token(token: str) -> Client:
@@ -461,10 +464,30 @@ def get_shared_trip(token: str):
     return payload
 
 def optional_planner_auth(authorization: str | None) -> None:
-    """When PLANNER_REQUIRE_AUTH=true, only signed-in users may spend AI quota."""
-    if os.getenv("PLANNER_REQUIRE_AUTH", "").lower() not in {"1", "true", "yes"}:
+    """Sign-in rules and the per-user daily allowance for AI planning.
+
+    - PLANNER_REQUIRE_AUTH=true: only signed-in users may spend AI quota.
+    - Otherwise a valid token is optional; an invalid one is treated as anonymous.
+    - A signed-in user is capped at PLANNER_DAILY_LIMIT_PER_USER requests a day, so one
+      account cannot drain the AI key from many addresses.
+    """
+    required = os.getenv("PLANNER_REQUIRE_AUTH", "").lower() in {"1", "true", "yes"}
+    if not required and not (authorization or "").strip():
         return
-    current_user(authorization)
+    try:
+        user, _ = current_user(authorization)
+    except HTTPException:
+        if required:
+            raise
+        return
+    if PLANNER_DAILY_LIMIT_PER_USER > 0:
+        allowed, retry_after = planner_user_limiter.hit(str(user["id"]))
+        if not allowed:
+            raise HTTPException(
+                429,
+                "You have reached today's planning limit. Please try again tomorrow.",
+                headers={"Retry-After": str(retry_after or 3600)},
+            )
 
 
 @app.post("/api/v1/plan")

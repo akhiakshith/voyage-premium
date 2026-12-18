@@ -25,6 +25,9 @@ services:
         value: "true"
       - key: PLANNER_RATE_LIMIT_PER_HOUR
         value: "30"
+      # Trips and edits one signed-in user can run per day (0 turns the cap off).
+      - key: PLANNER_DAILY_LIMIT_PER_USER
+        value: "40"
       # Set to "true" to restrict AI planning to signed-in users.
       - key: PLANNER_REQUIRE_AUTH
         value: "false"

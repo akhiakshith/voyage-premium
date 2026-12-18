@@ -1,5 +1,8 @@
 # VOYAGE — AI pill, plan tabs, plan-aware pages, sign-in fixes (16 Dec 2026)
 
+## Unreleased (per-user AI limit)
+- Backend: signed-in users are capped at PLANNER_DAILY_LIMIT_PER_USER (default 40) planner requests a day, on top of the per-visitor hourly limit. 0 turns it off. 5 new tests.
+
 ## Unreleased (planning guide)
 - Destination pages: a strip with best months, ideal stay and a rough daily budget per person (hand-written guidance, labelled as such).
 - Explore: month and daily-budget filters, and best months and budget on each card.
