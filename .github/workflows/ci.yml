@@ -81,3 +81,7 @@ jobs:
           npm i --no-save --prefix /tmp/pglite @electric-sql/pglite
           cp supabase/tests/rls_collaboration.check.mjs /tmp/pglite/check.mjs
           node /tmp/pglite/check.mjs supabase/migrations
+      - name: ORBIT schema, RLS and rollback (PGlite)
+        run: |
+          cp supabase/tests/orbit_rls.check.mjs /tmp/pglite/orbit.mjs
+          node /tmp/pglite/orbit.mjs supabase/migrations "$PWD/supabase/rollbacks/202612180001_orbit_foundation.down.sql"
