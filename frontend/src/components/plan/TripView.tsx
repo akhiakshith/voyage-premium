@@ -1,12 +1,13 @@
 "use client";
 
+import { dayLoad } from "@/lib/plan/load";
 import { useState } from "react";
 import { computeBudget } from "@/lib/plan/budget";
 import { formatMoney } from "@/lib/plan/format";
 import planStyles from "@/app/plan/plan.module.css";
 import styles from "@/app/trips/[id]/tripDetail.module.css";
 
-export type ViewActivity = { period?: string; time?: string; title?: string; description?: string; duration?: string; estimatedCost?: string; localTip?: string };
+export type ViewActivity = { period?: string; time?: string; title?: string; description?: string; duration?: string; estimatedCost?: string; localTip?: string; why?: string };
 export type ViewDay = { day?: string; location?: string; title?: string; activities?: (string | ViewActivity)[]; transport?: string; stay?: string; stayCost?: string; transportCost?: string };
 
 /** Day-by-day itinerary, one day open at a time. Used by saved and shared trips. */
@@ -24,6 +25,7 @@ export function TripDays({ days, currency }: { days: ViewDay[]; currency: string
           </button>
           {open === index && (
             <div className={planStyles.dayDetails}>
+              {dayLoad(day.activities ?? []).warning && <p className={planStyles.loadWarning} role="note">⚠ {dayLoad(day.activities ?? []).warning}</p>}
               <div className={planStyles.experienceCards}>
                 {(day.activities ?? []).map((a, i) => typeof a === "string" ? (
                   <article className={planStyles.experienceCard} key={i}><p>{a}</p></article>
@@ -32,6 +34,7 @@ export function TripDays({ days, currency }: { days: ViewDay[]; currency: string
                     <div className={planStyles.experienceMeta}>{a.time && <span>{a.time}</span>}{a.duration && <span>{a.duration}</span>}</div>
                     <h5>{a.title}</h5>
                     <p>{a.description}</p>
+                    {a.why && <p className={planStyles.whyLine}><b>Why this:</b> {a.why}</p>}
                     <div className={planStyles.experienceFooter}><span>Est. cost for the group</span><strong>{formatMoney(a.estimatedCost, currency) || "Not estimated"}</strong></div>
                     {a.localTip && <div className={planStyles.localTip}><strong>Local tip</strong><span>{a.localTip}</span></div>}
                   </article>

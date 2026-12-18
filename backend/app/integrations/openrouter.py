@@ -50,6 +50,7 @@ def _schemas(mode: str) -> dict:
             "duration": {"type": "STRING"},
             "estimatedCost": {"type": "STRING"},
             "localTip": {"type": "STRING"},
+            "why": {"type": "STRING"},
         },
         "required": ["period", "time", "title", "description", "duration", "estimatedCost", "localTip"],
     }

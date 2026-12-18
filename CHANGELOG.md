@@ -1,5 +1,10 @@
 # VOYAGE — AI pill, plan tabs, plan-aware pages, sign-in fixes (16 Dec 2026)
 
+## Planner: "Why this" notes, a travel-load check, home city prefill
+- **Why this:** each activity now carries one short sentence on why it suits the traveller (asked of the AI, kept at 240 characters, optional so older plans still open). Shown in the planner and on trip pages.
+- **Travel-load check:** a day shows a note when stops are far apart (more than about 3 hours of travel between them, estimated from straight-line distance at 25 km/h) or has more than 6 activities. It is an estimate, not a route.
+- **Home city:** the city saved on your profile pre-fills "Starting city" in the planner and the origin on the Getting there card. You can still change it.
+
 ## From the product review: planner chips, a front-door Home, copyable shared trips
 - **Planner:** one-tap starter plans under the prompt box (Jaipur, Goa, Udaipur, Kerala, Kyoto), and style chips for pace, who you travel with and food. Chips are added to your request as a short note, one choice per group.
 - **Home:** opens with a "Where to next?" box that starts the planner, plus three example plans. The always-Japan weather card is now a weekend-plan starter, the "not connected" Flights card now opens the getting-there options for the destination on show, and "The Global Atlas" is "Your trip map".

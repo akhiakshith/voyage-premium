@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useHomeCity } from "@/lib/homeCity";
 import {
   IRCTC_TRAIN_SEARCH_URL, ORIGINS, googleFlightsUrl, googleMapsDirectionsUrl, redbusUrl, rome2rioUrl, skyscannerFlightsUrl,
 } from "@/lib/plan/links";
@@ -11,8 +12,13 @@ type Props = { place: string; name: string; country: string; airport?: string; i
 const OTHER = "OTHER";
 
 export default function TravelLinks({ place, name, country, airport, island }: Props) {
-  const [origin, setOrigin] = useState<string>(ORIGINS[0].code);
-  const [custom, setCustom] = useState("");
+  // Start from the saved home city: a listed city is selected, any other is typed in.
+  const home = useHomeCity();
+  const homeMatch = ORIGINS.find((item) => item.name.toLowerCase() === home.toLowerCase());
+  const [pickedOrigin, setOrigin] = useState<string | null>(null);
+  const [typedCity, setCustom] = useState<string | null>(null);
+  const origin: string = pickedOrigin ?? (homeMatch ? homeMatch.code : home ? OTHER : ORIGINS[0].code);
+  const custom = typedCity ?? (homeMatch ? "" : home);
   const [date, setDate] = useState("");
   const [adults, setAdults] = useState(2);
   const preset = ORIGINS.find((item) => item.code === origin);

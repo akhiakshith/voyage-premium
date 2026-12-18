@@ -26,7 +26,7 @@ def day_payload(n, city, bad=False):
             "description": "Walk the old quarter.",
             "duration": "2 hours",
             "estimatedCost": "1500 INR",
-            "localTip": "Go early.",
+            "localTip": "Go early.", "why": "Early slots beat the heat and the crowds.",
             "lat": 35.0 + n * 0.01 + i * 0.004,
             "lng": 135.75 + i * 0.006,
         })

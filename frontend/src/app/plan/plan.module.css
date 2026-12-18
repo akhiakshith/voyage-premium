@@ -1253,3 +1253,7 @@
 .chip:hover:not(:disabled) { border-color: var(--voyage-forest); }
 .chip:disabled { opacity: .5; cursor: default; }
 .chipOn { background: var(--voyage-forest); border-color: var(--voyage-forest); color: var(--on-forest, #fff); }
+
+.whyLine { margin: 0; color: var(--text-secondary, #5b625d); font-size: 10px; font-style: italic; line-height: 1.5; }
+.whyLine b { color: var(--voyage-forest); font-style: normal; font-weight: 650; }
+.loadWarning { margin: 0 0 10px; padding: 8px 12px; border-left: 3px solid var(--voyage-copper, #f45b16); border-radius: 0 10px 10px 0; background: rgba(244, 91, 22, .08); color: var(--voyage-forest); font-size: 11px; line-height: 1.5; }

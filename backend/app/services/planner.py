@@ -127,8 +127,8 @@ def planner_prompt(data: PlannerRequest) -> str:
 REQUEST: {data.prompt}
 DURATION: {duration}; TRAVELLERS: {data.travellers}; TOTAL BUDGET: {data.budget} {data.currency}; DATES: {dates_label(data)}; AGE GROUP: {data.ageGroups or data.ageGroup}
 HISTORY: {history}"""
-    return f"""You are VOYAGE, an expert travel designer. Produce a detailed, realistic itinerary. Follow the latest request and history; respect budget, traveller count and exact duration; create exactly {duration} (one dailyItinerary entry per day); group nearby attractions; include realistic travel times, meal breaks, rest, local experiences, transport, stay neighbourhoods and practical notes. All costs are estimates, never claim bookings or live availability. Avoid vague activities and fabricated schedules. Return only JSON matching this shape:
-{{"title":"string","destination":"string","overview":"string","duration":"string","estimatedBudget":"string","currency":"string","cities":[{{"name":"string","days":"string","description":"string","highlights":["string"]}}],"dailyItinerary":[{{"day":"Day 1","location":"string","title":"string","activities":[{{"period":"morning|afternoon|evening|flexible","time":"string","title":"string","description":"string","duration":"string","estimatedCost":"string","localTip":"string"}}],"transport":"string","stay":"string"}}],"practicalNotes":["string"]}}
+    return f"""You are VOYAGE, an expert travel designer. Produce a detailed, realistic itinerary. Follow the latest request and history; respect budget, traveller count and exact duration; create exactly {duration} (one dailyItinerary entry per day); group nearby attractions; include realistic travel times, meal breaks, rest, local experiences, transport, stay neighbourhoods and practical notes. All costs are estimates, never claim bookings or live availability. Avoid vague activities and fabricated schedules. For every activity give "why": one short sentence (under 25 words) saying why it suits this traveller, this budget or this day, never a repeat of the description. Return only JSON matching this shape:
+{{"title":"string","destination":"string","overview":"string","duration":"string","estimatedBudget":"string","currency":"string","cities":[{{"name":"string","days":"string","description":"string","highlights":["string"]}}],"dailyItinerary":[{{"day":"Day 1","location":"string","title":"string","activities":[{{"period":"morning|afternoon|evening|flexible","time":"string","title":"string","description":"string","duration":"string","estimatedCost":"string","localTip":"string","why":"string"}}],"transport":"string","stay":"string"}}],"practicalNotes":["string"]}}
 TRIP DETAILS: {duration}; travellers={data.travellers}; budget={data.budget} {data.currency}; dates={dates_label(data)}; age={data.ageGroups or data.ageGroup}
 {timing_rules(data)}
 HISTORY: {history}
@@ -199,6 +199,7 @@ def sanitise_activity(activity: Any) -> dict | None:
         "duration": _text(activity.get("duration"), 80),
         "estimatedCost": _text(activity.get("estimatedCost"), 120),
         "localTip": _text(activity.get("localTip"), 600),
+        "why": _text(activity.get("why"), 240),
         "lat": round(lat, 6) if has_coords else None,
         "lng": round(lng, 6) if has_coords else None,
     }

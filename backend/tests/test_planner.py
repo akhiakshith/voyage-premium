@@ -299,3 +299,10 @@ def test_refine_with_explicit_day_buttons_and_bad_input(monkeypatch):
     assert vague.status_code == 422
     empty = client.post("/api/v1/plan/refine", json={"prompt": "Kyoto", "trip": {"destination": "x"}, "instruction": "Day 1 slower"})
     assert empty.status_code == 400
+
+
+def test_activity_keeps_a_short_why_line_and_tolerates_none():
+    kept = sanitise_activity({"title": "Amber Fort", "why": "  Early slots avoid the heat and crowds.  "})
+    assert kept["why"] == "Early slots avoid the heat and crowds."
+    assert sanitise_activity({"title": "Amber Fort"})["why"] == ""
+    assert len(sanitise_activity({"title": "x", "why": "y" * 900})["why"]) <= 240

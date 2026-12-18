@@ -519,7 +519,7 @@ def day_prompt(
 {{"dailyItinerary":[{{"day":"Day {day_number}","location":"string","title":"string",
 "activities":[{{"period":"morning|afternoon|evening|flexible","time":"string",
 "title":"string","description":"string","duration":"string",
-"estimatedCost":"string","localTip":"string","lat":0.0,"lng":0.0}}],
+"estimatedCost":"string","localTip":"string","why":"one short sentence on why this suits the traveller","lat":0.0,"lng":0.0}}],
 "transport":"string","stay":"string","stayCost":"string","transportCost":"string"}}]}}
 Create exactly ONE detailed itinerary day: Day {day_number} of {total_days}. This is the {position}; plan its pace accordingly.{change}
 DESTINATION: {trip['destination']}

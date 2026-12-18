@@ -10,6 +10,8 @@ export type PlanActivity = {
   duration: string;
   estimatedCost: string;
   localTip: string;
+  /** One short line on why this suits the traveller. Older plans do not have it. */
+  why?: string;
   lat?: number | null;
   lng?: number | null;
 };

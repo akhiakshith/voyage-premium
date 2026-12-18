@@ -2,6 +2,8 @@
 
 "use client";
 
+import { dayLoad } from "@/lib/plan/load";
+import { useHomeCity } from "@/lib/homeCity";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import Link from "next/link";
 import ExportActions from "@/components/plan/ExportActions";
@@ -36,6 +38,7 @@ type TripActivity = {
   duration: string;
   estimatedCost: string;
   localTip: string;
+  why?: string;
 };
 
 type Trip = {
@@ -153,7 +156,10 @@ export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
   const [ageGroup, setAgeGroup] = useState("Not specified");
-  const [departureCity, setDepartureCity] = useState("");
+  // Start from the home city saved in the profile unless the plan or the user has set one.
+  const [departureCityInput, setDepartureCity] = useState("");
+  const homeCity = useHomeCity();
+  const departureCity = departureCityInput || homeCity;
   const [ageGroups, setAgeGroups] = useState("");
   const [destinations, setDestinations] = useState<Destination[]>([]);
   const [selectedDestination, setSelectedDestination] = useState<number | null>(null);
@@ -1459,6 +1465,7 @@ export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
                       </button>
                       {expandedDay === index && (
                         <div className={styles.dayDetails}>
+                          {dayLoad(day.activities).warning && <p className={styles.loadWarning} role="note">⚠ {dayLoad(day.activities).warning}</p>}
                           <div className={styles.experienceTimeline}>
                             {PERIODS.map((period) => {
                               // Strings and unrecognised periods are shown once, under "Flexible time",
@@ -1489,6 +1496,7 @@ export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
                                             </div>
                                             <h5>{activity.title}</h5>
                                             <p>{activity.description}</p>
+                                            {activity.why && <p className={styles.whyLine}><b>Why this:</b> {activity.why}</p>}
                                             <div className={styles.experienceFooter}>
                                               <span>Est. cost for the group</span>
                                               <strong>{formatMoney(activity.estimatedCost, trip.currency || currency) || "Not estimated"}</strong>
