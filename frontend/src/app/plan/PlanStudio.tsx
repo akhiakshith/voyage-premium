@@ -541,7 +541,9 @@ export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
         (err.name === "TimeoutError" || err.name === "AbortError")
           ? "Planning took too long. Your completed sections are still available; please retry."
           : err instanceof Error
-            ? err.message
+            ? /not connected|503/i.test(err.message)
+              ? "The planner is unavailable right now. Please try again in a few minutes."
+              : err.message
             : "Something went wrong. Please try again."
       );
     } finally {
@@ -1216,6 +1218,18 @@ export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
             />
           )}
 
+          {error && (
+            <div className={styles.errorCard} role="alert">
+              <strong>We couldn’t complete your plan.</strong>
+              <p>{error}</p>
+              {retryKind && (
+                <button type="button" onClick={retryLastAction} disabled={loading}>
+                  {retryKind === "itinerary" ? "Retry itinerary" : "Try destination search again"}
+                </button>
+              )}
+            </div>
+          )}
+
           {!trip && !loading && destinations.length === 0 && messages.length === 0 && (
             <section className={styles.emptyPlan} aria-label="Your itinerary will appear here">
               <span className={styles.sectionEyebrow}>YOUR ITINERARY</span>
@@ -1449,18 +1463,6 @@ export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
                     </div>
                   )}
                 </div>
-              </div>
-            )}
-
-            {error && (
-              <div className={styles.errorCard} role="alert">
-                <strong>We couldn’t complete your plan.</strong>
-                <p>{error}</p>
-                {retryKind && (
-                  <button type="button" onClick={retryLastAction} disabled={loading}>
-                    {retryKind === "itinerary" ? "Retry itinerary" : "Try destination search again"}
-                  </button>
-                )}
               </div>
             )}
 

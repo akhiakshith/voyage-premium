@@ -1,5 +1,9 @@
 # VOYAGE — AI pill, plan tabs, plan-aware pages, sign-in fixes (16 Dec 2026)
 
+## Unreleased (planner errors)
+- Plan: errors now show at the top of the itinerary area instead of far down the page.
+- Plan: friendlier message when the planner service is unavailable (503).
+
 ## Plan page: chat on the left, itinerary beside it; Home box removed
 - **Plan:** the left panel is now the conversation. You describe the trip there, tap an idea, and later change the plan by typing ("make Day 2 slower"). The itinerary, trip details, budget and summary sit beside it. All existing features are kept (regenerate a day, fit to budget, save, share, compare, your plans list). The old left menu of jump links is gone.
 - **Plan, empty state:** before you start, the itinerary area explains what will appear instead of showing blank cards.
