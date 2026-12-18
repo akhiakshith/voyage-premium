@@ -79,12 +79,6 @@ function destinationHref(name: string) {
   return destinationPath(name);
 }
 
-const ASK_EXAMPLES = [
-  "2 days in Goa for 4 friends, ₹30,000 total",
-  "3 days in Jaipur for 2 people under ₹20,000",
-  "4 days in Kerala for 4 people, family trip, ₹80,000",
-];
-
 export default function HomeDashboard() {
   const plansRaw = useSyncExternalStore(onPlansChanged, plansSnapshot, () => "[]");
   const journey = useMemo(() => {
@@ -135,19 +129,6 @@ export default function HomeDashboard() {
 
   return (
     <div className={styles.page}>
-      <section className={styles.askBar} aria-label="Plan a trip">
-        <div>
-          <h2 className={styles.askTitle}>Where to next?</h2>
-          <p className={styles.askHint}>Tell the planner in your own words. It builds the days, the map and the budget.</p>
-        </div>
-        <Link href="/plan" className={styles.askLink}>Open the planner →</Link>
-        <div className={styles.askExamples}>
-          {ASK_EXAMPLES.map((text) => (
-            <Link key={text} href={`/plan?q=${encodeURIComponent(text)}`}>{text}</Link>
-          ))}
-        </div>
-      </section>
-
       <section className={styles.dashboardGrid}>
         <article
           className={styles.featured}

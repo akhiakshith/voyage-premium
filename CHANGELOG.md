@@ -4,7 +4,7 @@
 - **Plan:** the left panel is now the conversation. You describe the trip there, tap an idea, and later change the plan by typing ("make Day 2 slower"). The itinerary, trip details, budget and summary sit beside it. All existing features are kept (regenerate a day, fit to budget, save, share, compare, your plans list). The old left menu of jump links is gone.
 - **Plan, empty state:** before you start, the itinerary area explains what will appear instead of showing blank cards.
 - **Phone:** on small screens the chat comes first, then the itinerary, with a "See your itinerary" button after a plan is made. Checked at 390px wide: no sideways scrolling on Home, Plan, Explore, a destination page, Stays or Trips.
-- **Home:** the "Where to next?" text box is removed. The strip now has an "Open the planner" button and the three example links.
+- **Home:** the "Where to next?" section is removed completely. The Plan page and the "Plan with VOYAGE AI" button are the ways in.
 
 ## Planner: "Why this" notes, a travel-load check, home city prefill
 - **Why this:** each activity now carries one short sentence on why it suits the traveller (asked of the AI, kept at 240 characters, optional so older plans still open). Shown in the planner and on trip pages.
