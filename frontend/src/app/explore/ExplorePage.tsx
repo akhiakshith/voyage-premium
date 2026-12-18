@@ -10,6 +10,7 @@ import styles from "./explore.module.css";
 import { PlacesForPlan } from "@/components/plan/PlanContext";
 import Link from "next/link";
 import { destinations } from "@/lib/catalogue";
+import { destinationFacts, formatBudget, formatMonths, MONTH_LONG } from "@/lib/catalogueFacts";
 
 const categories = [
   { name: "Beaches", symbol: "♧" },
@@ -41,6 +42,8 @@ function ExploreContent({ initialSearch }: { initialSearch: string }) {
   const [query, setQuery] = useState(initialSearch);
   const [activeCategory, setActiveCategory] = useState("All Destinations");
   const [sortMode, setSortMode] = useState<SortMode>("Featured");
+  const [month, setMonth] = useState(0);
+  const [maxBudget, setMaxBudget] = useState(0);
   const [saved, setSaved] = useState<string[]>([]);
   const [savedRows, setSavedRows] = useState<{id:string;item_key:string}[]>([]);
   const [saveError, setSaveError] = useState("");
@@ -59,6 +62,9 @@ function ExploreContent({ initialSearch }: { initialSearch: string }) {
             destination.category === activeCategory
       );
     }
+
+    if (month) result = result.filter((destination) => destinationFacts[destination.slug]?.months.includes(month));
+    if (maxBudget) result = result.filter((destination) => (destinationFacts[destination.slug]?.budget[0] ?? Infinity) <= maxBudget);
 
     if (query.trim()) {
       const search = query.toLowerCase();
@@ -88,7 +94,7 @@ function ExploreContent({ initialSearch }: { initialSearch: string }) {
     }
 
     return result;
-  }, [activeCategory, query, sortMode, saved]);
+  }, [activeCategory, query, sortMode, saved, month, maxBudget]);
 
   const visibleDestinations = showAll
     ? filteredDestinations
@@ -275,6 +281,26 @@ function ExploreContent({ initialSearch }: { initialSearch: string }) {
             </div>
           </div>
 
+          <div className={styles.planFilters}>
+            <label>
+              <span>Going in</span>
+              <select value={month} onChange={(event) => { setMonth(Number(event.target.value)); setShowAll(true); }}>
+                <option value={0}>Any month</option>
+                {MONTH_LONG.map((name, index) => <option key={name} value={index + 1}>{name}</option>)}
+              </select>
+            </label>
+            <label>
+              <span>Daily budget per person</span>
+              <select value={maxBudget} onChange={(event) => { setMaxBudget(Number(event.target.value)); setShowAll(true); }}>
+                <option value={0}>Any budget</option>
+                <option value={5000}>Up to ₹5,000</option>
+                <option value={10000}>Up to ₹10,000</option>
+                <option value={20000}>Up to ₹20,000</option>
+              </select>
+            </label>
+            {(month > 0 || maxBudget > 0) && <button type="button" onClick={() => { setMonth(0); setMaxBudget(0); }}>Clear</button>}
+          </div>
+
           {saveError && <p className={styles.emptyState} role="alert">{saveError}</p>}
 
           {visibleDestinations.length > 0 ? (
@@ -314,6 +340,9 @@ function ExploreContent({ initialSearch }: { initialSearch: string }) {
                       <span>{destination.country.toUpperCase()} · {destination.category.toUpperCase()}</span>
                       <h3>{destination.name}</h3>
                       <p>{destination.description}</p>
+                      {destinationFacts[destination.slug] && (
+                        <p className={styles.cardFacts}>{formatMonths(destinationFacts[destination.slug].months)} · {formatBudget(destinationFacts[destination.slug].budget)}/day</p>
+                      )}
                     </div>
 
                     <button

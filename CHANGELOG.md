@@ -1,5 +1,10 @@
 # VOYAGE — AI pill, plan tabs, plan-aware pages, sign-in fixes (16 Dec 2026)
 
+## Unreleased (planning guide)
+- Destination pages: a strip with best months, ideal stay and a rough daily budget per person (hand-written guidance, labelled as such).
+- Explore: month and daily-budget filters, and best months and budget on each card.
+- Tests: facts cover every catalogue entry; two e2e tests for the strip and the filters.
+
 ## Unreleased (slow start hint)
 - Plan: after 8 seconds of waiting, a note explains the planner service may be waking up.
 

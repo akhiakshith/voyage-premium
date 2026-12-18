@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import AppShell from "@/components/layout/AppShell";
 import { destinations, findDestinationBySlug, planPromptFor } from "@/lib/catalogue";
+import { destinationFacts, formatBudget, formatMonths } from "@/lib/catalogueFacts";
 import { bookingSearchUrl, googleHotelsUrl, googleMapsSearchUrl } from "@/lib/plan/links";
 import TravelLinks from "./TravelLinks";
 import styles from "./destination.module.css";
@@ -41,6 +42,7 @@ async function DestinationContent({ params }: Params) {
     ? `linear-gradient(180deg, rgba(0,0,0,.12) 20%, rgba(0,0,0,.68) 100%), url("${item.image}")`
     : `linear-gradient(180deg, rgba(0,0,0,.05) 20%, rgba(0,0,0,.55) 100%), linear-gradient(135deg, hsl(${hue} 28% 30%), hsl(${(hue + 40) % 360} 32% 22%))`;
   const place = `${item.name}, ${item.country}`;
+  const facts = destinationFacts[item.slug];
 
   return (
     <AppShell>
@@ -51,6 +53,15 @@ async function DestinationContent({ params }: Params) {
             <h1>{item.name}</h1>
             <p>{item.description}</p>
           </section>
+
+          {facts && (
+            <section className={styles.facts} aria-label="Planning guide">
+              <div><span>Best months</span><strong>{formatMonths(facts.months)}</strong></div>
+              <div><span>Ideal stay</span><strong>{facts.days} days</strong></div>
+              <div><span>Daily budget</span><strong>{formatBudget(facts.budget)} <small>per person</small></strong></div>
+              <p>Rough hand-written guide, not live data. The budget is a mid-range day without flights.</p>
+            </section>
+          )}
 
           <div className={styles.grid}>
             <section className={styles.card}>
