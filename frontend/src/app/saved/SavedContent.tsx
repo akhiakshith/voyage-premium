@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { destinationPath } from "@/lib/catalogue";
 import AccountLayout from "@/components/account/AccountLayout";
 import styles from "@/components/account/account.module.css";
 import { listSavedItems, removeSavedItem } from "@/lib/supabase/data";
@@ -24,7 +25,7 @@ export default function SavedContent() {
       <div className={styles.panelHeader}><div><h2>Your collection</h2><p>Your saved items sync with your signed-in account.</p></div><Link className={styles.button} href="/explore">Explore places ↗</Link></div>
       {error&&<p className={styles.notice} role="alert">{error}</p>}
       <div className={styles.segmented}>{["All","Destination","Stay","Plan"].map(item=><button key={item} type="button" className={`${styles.segment} ${filter===item?styles.segmentActive:""}`} onClick={()=>setFilter(item)}>{item==="All"?"Everything":`${item}s`}</button>)}</div>
-      {loading?<p className={styles.notice} role="status">Loading your collection…</p>:visible.length?<div className={styles.threeCol} style={{marginTop:16}}>{visible.map(item=><article className={styles.destinationCard} key={item.id}><div className={styles.destinationImage} style={{background:typeof item.metadata?.image === "string" ? `linear-gradient(180deg,transparent,rgba(0,0,0,.12)),url("${item.metadata.image}") center/cover` : "linear-gradient(135deg,#d6b7a2,#516b60)"}}/><div className={styles.destinationBody}><strong>{item.title}</strong><small>{item.subtitle||item.item_key}</small><span className={styles.chip} style={{marginTop:10}}>{item.item_type}</span><button type="button" disabled={busy===item.id} onClick={()=>void remove(item.id)}>{busy===item.id?"Removing…":"Remove"}</button></div></article>)}</div>:<div className={styles.empty}><span className={styles.emptyIcon}>♡</span><h3>Nothing saved here yet</h3><p>Save destinations, stays or plans while exploring VOYAGE.</p></div>}
+      {loading?<p className={styles.notice} role="status">Loading your collection…</p>:visible.length?<div className={styles.threeCol} style={{marginTop:16}}>{visible.map(item=><article className={styles.destinationCard} key={item.id}><div className={styles.destinationImage} role={item.item_type==="destination"?"img":undefined} aria-label={item.title} style={{background:typeof item.metadata?.image === "string" ? `linear-gradient(180deg,transparent,rgba(0,0,0,.12)),url("${item.metadata.image}") center/cover` : "linear-gradient(135deg,#d6b7a2,#516b60)"}}/><div className={styles.destinationBody}><strong>{item.item_type==="destination"?<Link href={destinationPath(item.title)} style={{color:"inherit",textDecoration:"none"}}>{item.title}</Link>:item.title}</strong><small>{item.subtitle||item.item_key}</small><span className={styles.chip} style={{marginTop:10}}>{item.item_type}</span><button type="button" disabled={busy===item.id} onClick={()=>void remove(item.id)}>{busy===item.id?"Removing…":"Remove"}</button></div></article>)}</div>:<div className={styles.empty}><span className={styles.emptyIcon}>♡</span><h3>Nothing saved here yet</h3><p>Save destinations, stays or plans while exploring VOYAGE.</p></div>}
     </section></div>
   </AccountLayout>;
 }

@@ -1556,3 +1556,18 @@
     overflow-y: auto;
   }
 }
+
+.cardLink {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+.cardLink:focus-visible {
+  outline: 3px solid var(--voyage-copper, #f45b16);
+  outline-offset: -3px;
+}
+
+.cardImageWrap .saveButton {
+  z-index: 2;
+}

@@ -7,6 +7,7 @@ import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 
 import { onPlansChanged, parsePlans, plansSnapshot } from "@/lib/plan/store";
 import { listSavedItems, removeSavedItem, saveSavedItem } from "@/lib/supabase/data";
 import Link from "next/link";
+import { destinationPath, destinations as catalogue } from "@/lib/catalogue";
 import styles from "./HomeDashboard.module.css";
 
 const destinations = [
@@ -75,7 +76,7 @@ function imageFor(name: string) {
 }
 
 function destinationHref(name: string) {
-  return `/explore?destination=${encodeURIComponent(name)}`;
+  return destinationPath(name);
 }
 
 export default function HomeDashboard() {
@@ -271,6 +272,14 @@ export default function HomeDashboard() {
             <Link href="/explore" className={styles.viewAll}>
               View all <span>→</span>
             </Link>
+          </div>
+
+          <div className={styles.indiaRow}>
+            <span>Closer to home</span>
+            {catalogue.filter((item) => item.country === "India").slice(0, 8).map((item) => (
+              <Link key={item.slug} href={`/explore/${item.slug}`}>{item.name}</Link>
+            ))}
+            <Link href="/explore" className={styles.indiaAll}>All of India →</Link>
           </div>
 
           <div className={styles.escapeCards}>

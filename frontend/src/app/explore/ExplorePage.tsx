@@ -8,6 +8,7 @@ import { listSavedItems, removeSavedItem, saveSavedItem } from "@/lib/supabase/d
 import { useRouter, useSearchParams } from "next/navigation";
 import styles from "./explore.module.css";
 import { PlacesForPlan } from "@/components/plan/PlanContext";
+import Link from "next/link";
 import { destinations } from "@/lib/catalogue";
 
 const categories = [
@@ -23,6 +24,7 @@ const categories = [
 
 const sidebarItems = [
   { label: "All Destinations", symbol: "◎" },
+  { label: "India", symbol: "◈" },
   { label: "Trending Now", symbol: "⌁" },
   { label: "By Interest", symbol: "♡" },
   { label: "By Season", symbol: "▦" },
@@ -51,8 +53,10 @@ function ExploreContent({ initialSearch }: { initialSearch: string }) {
 
     if (activeCategory !== "All Destinations" && activeCategory !== "Trending Now") {
       result = result.filter((destination) =>
-        destination.tags.includes(activeCategory) ||
-        destination.category === activeCategory
+        activeCategory === "India"
+          ? destination.country === "India"
+          : destination.tags.includes(activeCategory) ||
+            destination.category === activeCategory
       );
     }
 
@@ -285,6 +289,11 @@ function ExploreContent({ initialSearch }: { initialSearch: string }) {
                         : `linear-gradient(180deg, transparent 35%, rgba(0,0,0,.55) 100%), linear-gradient(135deg, hsl(${(destination.id * 47) % 360} 28% 30%), hsl(${(destination.id * 47 + 40) % 360} 32% 22%))`,
                     }}
                   >
+                    <Link
+                      href={`/explore/${destination.slug}`}
+                      className={styles.cardLink}
+                      aria-label={`View ${destination.name}, ${destination.country}`}
+                    />
                     <button
                       type="button"
                       className={`${styles.saveButton} ${

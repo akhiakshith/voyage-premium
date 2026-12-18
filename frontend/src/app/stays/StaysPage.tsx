@@ -424,6 +424,13 @@ function StaysContent({ initialSearch }: { initialSearch: string }) {
                       sizes="(max-width: 900px) 100vw, 33vw"
                       className={styles.cardImage}
                     />
+                    <a
+                      className={styles.cardLink}
+                      href={`https://www.google.com/travel/hotels/${encodeURIComponent(`${stay.name} ${stay.location}`)}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`Search ${stay.name} on Google Hotels (opens in a new tab)`}
+                    />
 
                     <button
                       type="button"

@@ -1,0 +1,26 @@
+.page { max-width: 1080px; margin: 0 auto; padding: 28px 24px 72px; display: grid; gap: 22px; color: var(--voyage-forest); }
+.back { font-size: 14px; color: var(--voyage-forest); text-decoration: none; opacity: .8; width: fit-content; }
+.back:hover { opacity: 1; text-decoration: underline; }
+.hero { min-height: 320px; border-radius: 28px; background-size: cover; background-position: center; padding: 36px; display: flex; flex-direction: column; justify-content: flex-end; color: #fffdfa; }
+.hero h1 { font-family: var(--font-display, Georgia, serif); font-size: clamp(40px, 6vw, 68px); font-weight: 400; margin: 6px 0; line-height: 1.05; }
+.hero p { margin: 0; font-size: 18px; max-width: 560px; opacity: .92; }
+.eyebrow { font-size: 12px; letter-spacing: .16em; opacity: .85; }
+.grid { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(260px, 1fr); gap: 20px; align-items: start; }
+.card { background: var(--surface-elevated, #fffdfa); border: 1px solid var(--voyage-stone, #d4cec2); border-radius: 22px; padding: 26px; display: grid; gap: 12px; }
+.card h2, .relatedTitle { font-family: var(--font-display, Georgia, serif); font-weight: 400; font-size: 26px; margin: 0; }
+.card h3 { margin: 6px 0 0; font-size: 13px; letter-spacing: .12em; text-transform: uppercase; opacity: .7; }
+.card p { margin: 0; line-height: 1.6; }
+.card ul { margin: 0; padding-left: 20px; list-style: disc; display: grid; gap: 6px; line-height: 1.5; }
+.note { font-size: 13px; opacity: .7; }
+.primary, .secondary { display: inline-flex; align-items: center; justify-content: center; text-align: center; min-height: 46px; border-radius: 999px; padding: 0 20px; font-size: 15px; text-decoration: none; }
+.primary { background: var(--voyage-forest); color: var(--on-forest, #fff); }
+.secondary { border: 1px solid var(--voyage-forest); color: var(--voyage-forest); }
+.primary:hover, .secondary:hover { filter: brightness(1.08); }
+.tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.tags span { font-size: 12px; border: 1px solid var(--voyage-stone, #d4cec2); border-radius: 999px; padding: 4px 10px; }
+.relatedTitle { margin-bottom: 12px; }
+.related { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+.relatedCard { display: grid; gap: 4px; background: var(--surface-elevated, #fffdfa); border: 1px solid var(--voyage-stone, #d4cec2); border-radius: 18px; padding: 16px 18px; color: var(--voyage-forest); text-decoration: none; }
+.relatedCard:hover { border-color: var(--voyage-forest); }
+.relatedCard span { font-size: 13px; opacity: .7; }
+@media (max-width: 860px) { .grid { grid-template-columns: 1fr; } .hero { min-height: 260px; padding: 24px; } .page { padding: 18px 16px 56px; } }

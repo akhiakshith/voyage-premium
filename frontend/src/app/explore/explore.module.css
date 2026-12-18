@@ -1283,3 +1283,20 @@
   }
 }
 
+
+.cardLink {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+}
+
+.cardLink:focus-visible {
+  outline: 3px solid var(--voyage-copper, #f45b16);
+  outline-offset: -3px;
+}
+
+.saveButton,
+.destinationArrow {
+  z-index: 2;
+}

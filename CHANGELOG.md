@@ -1,5 +1,11 @@
 # VOYAGE — AI pill, plan tabs, plan-aware pages, sign-in fixes (16 Dec 2026)
 
+## Working links on every picture, plus more of India
+- **Destination pages:** every place now has its own page at `/explore/<name>` with a short write-up, three things worth seeing, and buttons to plan a trip there, find stays, or open it in Google Maps. Related places are listed below.
+- **Pictures that were not links now are:** Explore cards open the destination page; Home's "Explore Journey" button and Escapes images open it too (they used to point to an Explore address that ignored the place, so they went nowhere useful); Stays photos open a Google Hotels search for that stay in a new tab; names in Saved open the destination; the search bar's Kyoto, Bali and Amalfi results open the pages.
+- **India:** the catalogue is now 35 places, 16 of them in India (added Hampi, Varanasi, Munnar, Andaman Islands, Darjeeling, Meghalaya, Coorg, Pondicherry, Spiti Valley, Amritsar plus the earlier six). Explore has an "India" filter in the left menu, Home has a "Closer to home" row of Indian places, and the search bar finds Jaipur, Kerala, Ladakh and Goa.
+- Write-ups are general editorial notes, not live information. Places without a photo still show a coloured card.
+
 ## Explore: shared catalogue of 24 destinations
 - Explore's destination list now lives in one file (`frontend/src/lib/catalogue.ts`) and grows from 6 to 24 hand-picked places, including 7 in India. They are editorial picks with a short description and interest tags: no prices, ratings or availability.
 - Places without a photo show a coloured card instead of a broken image. Add a photo only when you hold the rights to it.
