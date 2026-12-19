@@ -1,5 +1,8 @@
 # VOYAGE — AI pill, plan tabs, plan-aware pages, sign-in fixes (16 Dec 2026)
 
+## Unreleased (keep-awake ping)
+- CI: a scheduled workflow pings the backend health endpoint every 10 minutes so Render's free plan rarely goes to sleep. It runs only once merged to main.
+
 ## Unreleased (per-user AI limit)
 - Backend: signed-in users are capped at PLANNER_DAILY_LIMIT_PER_USER (default 40) planner requests a day, on top of the per-visitor hourly limit. 0 turns it off. 5 new tests.
 
