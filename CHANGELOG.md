@@ -1,5 +1,8 @@
 # VOYAGE — AI pill, plan tabs, plan-aware pages, sign-in fixes (16 Dec 2026)
 
+## Unreleased (smoke check)
+- Tools: `python3 scripts/smoke.py` checks the backend is awake, eight pages load and the website reaches the planner, without using AI quota. Passed 10/10 against a local copy; not run against the live sites from here.
+
 ## Unreleased (keep-awake ping)
 - CI: a scheduled workflow pings the backend health endpoint every 10 minutes so Render's free plan rarely goes to sleep. It runs only once merged to main.
 
