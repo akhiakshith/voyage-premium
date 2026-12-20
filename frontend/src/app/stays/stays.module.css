@@ -1571,3 +1571,24 @@
 .cardImageWrap .saveButton {
   z-index: 2;
 }
+
+.verifiedLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin-top: 10px;
+  font-size: 0.82rem;
+}
+.verifiedLinks p {
+  flex-basis: 100%;
+  margin: 0;
+  line-height: 1.4;
+  opacity: 0.85;
+}
+.verifiedLinks a {
+  color: #f45b16;
+  font-weight: 600;
+  text-decoration: none;
+}
+.verifiedLinks a:hover { text-decoration: underline; }
+.verifiedLinks small { flex-basis: 100%; opacity: 0.6; }

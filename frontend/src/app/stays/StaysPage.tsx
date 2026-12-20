@@ -4,13 +4,14 @@
 "use client";
 
 import FolderPanel from "@/components/folders/FolderPanel";
-import { googleMapsSearchUrl } from "@/lib/plan/links";
+import { bookingSearchUrl, googleHotelsUrl, googleMapsSearchUrl } from "@/lib/plan/links";
 import { useEffect, useMemo, useState } from "react";
 import { listSavedItems, removeSavedItem, saveSavedItem } from "@/lib/supabase/data";
 import { useSearchParams } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
 import { StaysForPlan } from "@/components/plan/PlanContext";
+import { indiaStays } from "@/lib/stays/indiaStays";
 import styles from "./stays.module.css";
 
 type Stay = {
@@ -18,14 +19,16 @@ type Stay = {
   name: string;
   location: string;
   category: string;
-  price: number;
-  rating: number;
+  price: number | null;
+  rating: number | null;
   reviews: string;
   image: string;
   tag: string;
+  website?: string;
+  note?: string;
 };
 
-const stays: Stay[] = [
+const sampleStays: Stay[] = [
   {
     id: 1,
     name: "The Audo",
@@ -110,6 +113,22 @@ const categories = [
   { label: "Unique Stays", icon: "◇", value: "Unique Stays" },
 ];
 
+const verifiedStays: Stay[] = indiaStays.map((v) => ({
+  id: v.id,
+  name: v.name,
+  location: v.location,
+  category: v.category,
+  price: null,
+  rating: null,
+  reviews: "",
+  image: v.image,
+  tag: v.tag,
+  website: v.website,
+  note: v.note,
+}));
+
+const stays: Stay[] = [...sampleStays, ...verifiedStays];
+
 const formatPrice = (price: number) =>
   `₹${price.toLocaleString("en-IN")}`;
 
@@ -148,7 +167,7 @@ function StaysContent({ initialSearch }: { initialSearch: string }) {
         search.trim().toLowerCase(),
       );
 
-      const matchesBudget = stay.price <= maxBudget;
+      const matchesBudget = stay.price === null || stay.price <= maxBudget;
 
       const matchesLocation =
         !locationFilter ||
@@ -156,7 +175,7 @@ function StaysContent({ initialSearch }: { initialSearch: string }) {
 
       const matchesRating =
         selectedRating === "Any rating" ||
-        stay.rating >= Number(selectedRating);
+        (stay.rating !== null && stay.rating >= Number(selectedRating));
 
       return (
         matchesCategory &&
@@ -168,9 +187,9 @@ function StaysContent({ initialSearch }: { initialSearch: string }) {
     });
 
     if (sort === "Best Deals") {
-      result = [...result].sort((a, b) => a.price - b.price);
+      result = [...result].sort((a, b) => (a.price ?? Infinity) - (b.price ?? Infinity));
     } else if (sort === "Top Rated") {
-      result = [...result].sort((a, b) => b.rating - a.rating);
+      result = [...result].sort((a, b) => (b.rating ?? -1) - (a.rating ?? -1));
     } else if (sort === "Recently Added") {
       result = [...result].reverse();
     }
@@ -196,7 +215,7 @@ function StaysContent({ initialSearch }: { initialSearch: string }) {
         setSavedRows((rows) => rows.filter((row) => row.id !== existing.id));
         setSaved((rows) => rows.filter((item) => item !== id));
       } else {
-        const row = await saveSavedItem({ item_type: "stay", item_key: String(id), title: stay.name, subtitle: stay.location + " · " + stay.category, metadata: { image: stay.image, indicativePriceINR: stay.price } });
+        const row = await saveSavedItem({ item_type: "stay", item_key: String(id), title: stay.name, subtitle: stay.location + " · " + stay.category, metadata: { image: stay.image, indicativePriceINR: stay.price, officialWebsite: stay.website ?? null } });
         setSavedRows((rows) => [...rows, { id: row.id, item_key: row.item_key }]);
         setSaved((rows) => [...rows, id]);
       }
@@ -398,7 +417,7 @@ function StaysContent({ initialSearch }: { initialSearch: string }) {
             <span>{filteredStays.length} examples</span>
           </div>
 
-          <p>Illustrative listings and indicative INR nightly prices only. Availability, reviews and booking are not verified or connected.</p>
+          <p>Stays marked “Verified” are real properties checked against their own websites; we show no price or rating for them, so use the links for today’s rates. The other examples are illustrative, with indicative INR prices. Availability and booking are not connected here.</p>
 
           <div className={styles.sortTabs}>
             {["Featured", "Best Deals", "Top Rated", "Recently Added"].map(
@@ -464,12 +483,28 @@ function StaysContent({ initialSearch }: { initialSearch: string }) {
                     </div>
 
                     <div className={styles.cardBottom}>
-                      <p>
-                        <strong>{formatPrice(stay.price)}</strong>
-                        <span> / night · indicative</span>
-                      </p>
+                      {stay.price === null ? (
+                        <p>
+                          <strong>Verified</strong>
+                          <span> · check current price</span>
+                        </p>
+                      ) : (
+                        <p>
+                          <strong>{formatPrice(stay.price)}</strong>
+                          <span> / night · indicative</span>
+                        </p>
+                      )}
                       <span className={styles.cardTag}>{stay.tag}</span>
                     </div>
+                    {stay.website && (
+                      <div className={styles.verifiedLinks}>
+                        {stay.note && <p>{stay.note}</p>}
+                        <a href={stay.website} target="_blank" rel="noopener noreferrer">Official site ↗</a>
+                        <a href={bookingSearchUrl({ place: `${stay.name} ${stay.location}`, adults: 2 })} target="_blank" rel="noopener noreferrer">Booking.com ↗</a>
+                        <a href={googleHotelsUrl(`${stay.name} ${stay.location}`)} target="_blank" rel="noopener noreferrer">Google Hotels ↗</a>
+                        <small>Photo shows the area, not the property.</small>
+                      </div>
+                    )}
                   </div>
                 </article>
               ))}

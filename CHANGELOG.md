@@ -1,5 +1,8 @@
 # VOYAGE — AI pill, plan tabs, plan-aware pages, sign-in fixes (16 Dec 2026)
 
+## Unreleased (verified India stays)
+- Eight real India properties added to the Stays page (Jaisalmer, Ladakh, Meghalaya, Darjeeling, Coorg, Kochi, Pondicherry, Udaipur), each checked against the property's own website on 20 Dec 2026. They show no price or rating (those would be invented); cards say "check current price" and link to the official site, Booking.com and Google Hotels. Photos show the area, and the card says so. The original six example listings are unchanged.
+
 ## Unreleased (upload in the Plan chat)
 - "Add a ticket, booking or plan" in the Plan chat: photos, screenshots, PDFs and text/calendar/email files (up to 4 at a time, photos are shrunk in the browser). The AI reads them into a short list of fixed points (flights, hotels, events, dates), the traveller unticks anything wrong, and the confirmed items are put in the message box to build or change the plan around. Files are sent to the AI service to be read and are not stored; names, booking/ticket numbers, phone numbers, emails and payment details are excluded by instruction and scrubbed again on the server. New endpoint `POST /api/v1/plan/read-documents` (counts toward the planner limits). Needs an AI model that can read images; PDFs and text work with any model.
 
