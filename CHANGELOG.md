@@ -1,5 +1,8 @@
 # VOYAGE — AI pill, plan tabs, plan-aware pages, sign-in fixes (16 Dec 2026)
 
+## Unreleased (destination photos)
+- Photos for every destination in Explore, including all of the "Discover more destinations" places. Each was picked from Unsplash and checked on screen against the place it represents.
+
 ## Unreleased (folders)
 - Folders for plans and saved places, kept on the device (no sign-in). Panel at the bottom of the Explore and Stays side panels: create, rename and delete folders (deleting keeps the contents), move items with a Move menu. Destination pages have an "Add to my folders" button. Separate from the account Saved page.
 
