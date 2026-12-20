@@ -2,6 +2,7 @@
 
 "use client";
 
+import AttachDocs from "@/components/plan/AttachDocs";
 import { dayLoad } from "@/lib/plan/load";
 import { useHomeCity } from "@/lib/homeCity";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
@@ -1074,6 +1075,7 @@ export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
                 />
                 <button type="submit" disabled={!message.trim() || loading || refining !== null}>{loading || refining ? "…" : "→"}</button>
               </form>
+              <AttachDocs onUse={setMessage} disabled={loading || refining !== null} mode={trip ? "change" : "new"} />
               {refining && (
                 <p className={styles.refineStatus} role="status">
                   {refining === "routing" ? "Working out which days to change…" : `Rewriting ${refining.map((n) => `Day ${n}`).join(", ")}…`}
@@ -1099,6 +1101,7 @@ export default function PlanStudio({ initialPrompt }: PlanStudioProps) {
               <button type="submit" disabled={!message.trim() || loading} aria-label="Discover destinations">{loading ? "…" : "→"}</button>
             </form>
             )}
+            {messages.length === 0 && <AttachDocs onUse={setMessage} disabled={loading} />}
           </div>
 
           <section className={styles.planTabs} aria-label="Your plans">

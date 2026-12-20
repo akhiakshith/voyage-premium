@@ -107,7 +107,13 @@ async def generate_json(
     *,
     max_tokens: int = 12000,
     timeout_seconds: float = 75.0,
+    system: str | None = None,
+    user_content: list | None = None,
+    plugins: list | None = None,
 ) -> tuple[dict, str]:
+    """`user_content` replaces the text prompt with multimodal parts (images, files),
+    `system` replaces the default system line and `plugins` passes OpenRouter plugins
+    (for example the PDF reader). All three are optional; the planner does not use them."""
     api_key = os.getenv("OPENROUTER_API_KEY")
     if not api_key:
         raise HTTPException(
@@ -145,18 +151,21 @@ async def generate_json(
                 "messages": [
                     {
                         "role": "system",
-                        "content": (
+                        "content": system or (
                             "Return only valid JSON. Follow the exact "
                             "output structure in the user prompt. "
                             "Do not use markdown fences."
                         ),
                     },
-                    {"role": "user", "content": prompt},
+                    {"role": "user", "content": user_content if user_content is not None else prompt},
                 ],
                 "response_format": {"type": "json_object"},
                 "temperature": 0.5,
                 "max_tokens": max_tokens,
             }
+
+            if plugins:
+                request_payload["plugins"] = plugins
 
             response = None
 

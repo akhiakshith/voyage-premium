@@ -1,0 +1,19 @@
+.wrap { display: grid; gap: 8px; padding: 0 6px; }
+.file { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.attach { justify-self: start; padding: 5px 11px; border: 1px dashed var(--border-subtle); border-radius: 999px; background: transparent; color: var(--voyage-forest); font: inherit; font-size: 10.5px; cursor: pointer; transition: border-color 160ms ease; }
+.attach:hover:not(:disabled) { border-color: var(--voyage-copper); }
+.attach:disabled { opacity: 0.45; cursor: not-allowed; }
+.attach:focus-visible, .primary:focus-visible, .ghost:focus-visible { outline: 2px solid var(--voyage-copper); outline-offset: 2px; }
+.note { margin: 0; color: var(--text-secondary); font-size: 10px; line-height: 1.5; }
+.error { margin: 0; color: #b3261e; font-size: 10.5px; line-height: 1.5; }
+.panel { display: grid; gap: 10px; padding: 12px 14px; border: 1px solid var(--border-subtle); border-radius: 14px; background: var(--surface-primary); }
+.summary { margin: 0; font-size: 11.5px; font-weight: 600; color: var(--voyage-forest); line-height: 1.5; }
+.files, .items { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; font-size: 11px; }
+.items label { font-size: 11px; display: grid; grid-template-columns: auto 1fr; gap: 8px; align-items: start; cursor: pointer; line-height: 1.45; }
+.items input { margin-top: 2px; accent-color: var(--voyage-copper); }
+.actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.primary, .ghost { padding: 7px 14px; border-radius: 999px; font: inherit; font-size: 11px; cursor: pointer; }
+.primary { border: 0; background: var(--voyage-forest); color: var(--on-forest, #fff); }
+.primary:disabled { opacity: 0.45; cursor: not-allowed; }
+.ghost { border: 1px solid var(--border-subtle); background: transparent; color: var(--voyage-forest); }
+.ghost:hover { border-color: var(--voyage-copper); }

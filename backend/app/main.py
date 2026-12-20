@@ -20,7 +20,8 @@ from supabase import Client, create_client
 from app.core.cache import cache_set, cached, invalidate
 from app.core.ratelimit import SlidingWindowLimiter, client_key
 from app.integrations.openrouter import generate_json
-from app.schemas.planner import PlannerRequest, RefineRequest
+from app.schemas.planner import DocumentsRequest, PlannerRequest, RefineRequest
+from app.services.documents import read_documents
 from app.services.planner import (
     MAX_TRIP_DAYS,
     create_plan,
@@ -69,7 +70,7 @@ app.add_middleware(
 api_limiter = SlidingWindowLimiter(RATE_LIMIT, 60)
 planner_limiter = SlidingWindowLimiter(PLANNER_RATE_LIMIT, 3600)
 planner_user_limiter = SlidingWindowLimiter(max(PLANNER_DAILY_LIMIT_PER_USER, 1), 86400)
-PLANNER_PATHS = {"/api/v1/plan", "/api/v1/plan/stream", "/api/v1/plan/refine"}
+PLANNER_PATHS = {"/api/v1/plan", "/api/v1/plan/stream", "/api/v1/plan/refine", "/api/v1/plan/read-documents"}
 
 def db_for_token(token: str) -> Client:
     if not SUPABASE_URL or not SUPABASE_KEY:
@@ -488,6 +489,15 @@ def optional_planner_auth(authorization: str | None) -> None:
                 "You have reached today's planning limit. Please try again tomorrow.",
                 headers={"Retry-After": str(retry_after or 3600)},
             )
+
+
+@app.post("/api/v1/plan/read-documents")
+async def plan_read_documents(data: DocumentsRequest, authorization: str | None = Header(default=None)):
+    """Reads tickets, bookings or plans and returns facts for the traveller to confirm. Nothing is stored."""
+    if not os.getenv("OPENROUTER_API_KEY"):
+        raise HTTPException(503, "OPENROUTER_API_KEY is not configured for the FastAPI service.")
+    optional_planner_auth(authorization)
+    return await read_documents(data)
 
 
 @app.post("/api/v1/plan")
