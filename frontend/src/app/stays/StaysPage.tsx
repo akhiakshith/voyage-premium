@@ -3,6 +3,7 @@
 
 "use client";
 
+import FolderPanel from "@/components/folders/FolderPanel";
 import { googleMapsSearchUrl } from "@/lib/plan/links";
 import { useEffect, useMemo, useState } from "react";
 import { listSavedItems, removeSavedItem, saveSavedItem } from "@/lib/supabase/data";
@@ -258,6 +259,8 @@ function StaysContent({ initialSearch }: { initialSearch: string }) {
             </button>
           ))}
         </nav>
+
+        <FolderPanel />
       </aside>
 
       {/* Main discovery area */}

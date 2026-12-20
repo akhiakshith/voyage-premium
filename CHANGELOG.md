@@ -1,5 +1,8 @@
 # VOYAGE — AI pill, plan tabs, plan-aware pages, sign-in fixes (16 Dec 2026)
 
+## Unreleased (folders)
+- Folders for plans and saved places, kept on the device (no sign-in). Panel at the bottom of the Explore and Stays side panels: create, rename and delete folders (deleting keeps the contents), move items with a Move menu. Destination pages have an "Add to my folders" button. Separate from the account Saved page.
+
 ## Unreleased (share link previews)
 - Shared trip links now show a preview card (title, place, length, dates) in WhatsApp, iMessage and similar apps. The itinerary is never included; if the backend is asleep or the link is off, a plain VOYAGE card is shown. Pages stay out of search engines.
 

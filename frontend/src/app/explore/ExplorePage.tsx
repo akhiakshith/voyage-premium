@@ -7,6 +7,7 @@ import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { listSavedItems, removeSavedItem, saveSavedItem } from "@/lib/supabase/data";
 import { useRouter, useSearchParams } from "next/navigation";
 import styles from "./explore.module.css";
+import FolderPanel from "@/components/folders/FolderPanel";
 import { PlacesForPlan } from "@/components/plan/PlanContext";
 import Link from "next/link";
 import { destinations } from "@/lib/catalogue";
@@ -187,6 +188,8 @@ function ExploreContent({ initialSearch }: { initialSearch: string }) {
             </button>
           </div>
         </div>
+
+        <FolderPanel />
       </aside>
 
       <div className={styles.mainContent}>

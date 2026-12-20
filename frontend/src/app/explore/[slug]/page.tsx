@@ -6,6 +6,7 @@ import AppShell from "@/components/layout/AppShell";
 import { destinations, findDestinationBySlug, planPromptFor } from "@/lib/catalogue";
 import { destinationFacts, formatBudget, formatMonths } from "@/lib/catalogueFacts";
 import { bookingSearchUrl, googleHotelsUrl, googleMapsSearchUrl } from "@/lib/plan/links";
+import SavePlaceButton from "./SavePlaceButton";
 import TravelLinks from "./TravelLinks";
 import styles from "./destination.module.css";
 
@@ -74,6 +75,7 @@ async function DestinationContent({ params }: Params) {
 
             <aside className={styles.card}>
               <h2>Next steps</h2>
+              <SavePlaceButton slug={item.slug} name={item.name} country={item.country} />
               <Link className={styles.primary} href={`/plan?q=${encodeURIComponent(planPromptFor(item))}`}>Plan a trip here →</Link>
               <Link className={styles.secondary} href={`/stays?search=${encodeURIComponent(item.name)}`}>Find stays</Link>
               <a className={styles.secondary} href={bookingSearchUrl({ place, checkin: "", checkout: "", adults: 2 })} target="_blank" rel="noopener noreferrer">Hotels on Booking.com ↗</a>

@@ -1,0 +1,31 @@
+.panel { display: grid; gap: 10px; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--border-subtle); }
+.header { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 4px; }
+.eyebrow { color: var(--text-secondary); font-size: 9px; letter-spacing: 0.16em; font-weight: 600; }
+.add { padding: 4px 9px; border: 1px solid var(--border-subtle); border-radius: 999px; background: transparent; color: var(--voyage-forest); font: inherit; font-size: 9px; cursor: pointer; transition: border-color 160ms ease; }
+.add:hover { border-color: var(--voyage-copper); }
+.empty, .hint { margin: 0; padding: 0 4px; color: var(--text-secondary); font-size: 9.5px; line-height: 1.5; }
+.empty a { color: var(--voyage-copper); text-decoration: none; white-space: nowrap; }
+.form { display: flex; gap: 6px; padding: 0 4px; }
+.form input { flex: 1; min-width: 0; padding: 6px 9px; border: 1px solid var(--border-subtle); border-radius: 8px; background: transparent; color: inherit; font: inherit; font-size: 11px; }
+.form input:focus-visible, .move:focus-visible { outline: 2px solid var(--voyage-copper); outline-offset: 1px; }
+.form button, .folderTools button, .confirm button { padding: 4px 9px; border: 1px solid var(--border-subtle); border-radius: 999px; background: transparent; color: var(--voyage-forest); font: inherit; font-size: 9px; cursor: pointer; }
+.form button:disabled { opacity: 0.45; cursor: default; }
+.form button:hover:not(:disabled), .folderTools button:hover, .confirm button:hover { border-color: var(--voyage-copper); }
+.folder { border: 1px solid var(--border-subtle); border-radius: 12px; padding: 6px 8px; }
+.folder summary { display: flex; align-items: center; justify-content: space-between; gap: 8px; cursor: pointer; list-style: none; padding: 4px 2px; }
+.folder summary::-webkit-details-marker { display: none; }
+.folderName { font-size: 12px; font-weight: 600; color: var(--voyage-forest); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.count { min-width: 18px; padding: 1px 6px; border-radius: 999px; background: var(--surface-secondary); font-size: 9px; text-align: center; color: var(--text-secondary); }
+.folderTools { display: flex; align-items: center; gap: 6px; padding: 4px 2px 8px; flex-wrap: wrap; }
+.confirm { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 9.5px; color: var(--text-secondary); }
+.unfiled { display: grid; gap: 6px; }
+.unfiled .eyebrow { padding: 0 4px; }
+.list { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 4px; padding: 5px 6px; border-radius: 9px; }
+.row:hover { background: var(--surface-secondary); }
+.rowMain { display: grid; gap: 1px; min-width: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; text-decoration: none; cursor: pointer; }
+.rowMain strong { font-size: 11px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rowMain small { color: var(--text-secondary); font-size: 9px; }
+.move { max-width: 86px; padding: 3px 4px; border: 1px solid var(--border-subtle); border-radius: 8px; background: transparent; color: inherit; font: inherit; font-size: 9px; }
+.remove { padding: 0 4px; border: 0; background: none; color: var(--text-secondary); font-size: 14px; cursor: pointer; }
+.remove:hover { color: var(--voyage-copper); }
