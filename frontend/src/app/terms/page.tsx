@@ -26,7 +26,7 @@ export default function TermsPage() {
         <p>Keep your sign-in credentials secure and use only information you are authorised to share. You are responsible for the content you submit and for checking that shared-trip invitations go to the intended email address. Do not upload unlawful content or information belonging to another person without permission.</p>
         <h2>AI and travel information</h2>
         <p>
-          AI-generated itineraries can be incomplete, inaccurate or out of date. Independently verify prices, availability, schedules, entry requirements, safety information and travel documents with authoritative providers before making decisions. VOYAGE does not currently process travel bookings or payments.
+          AI-generated itineraries can be incomplete, inaccurate or out of date. Independently verify prices, availability, schedules, entry requirements, safety information and travel documents with authoritative providers before making decisions. VOYAGE does not currently process travel bookings or payments, so there is nothing to refund here. Any booking you make through a link goes to that provider, and its own cancellation and refund policy applies.
         </p>
         <h2>Photos, listings and claims</h2>
         <p>
