@@ -1,5 +1,8 @@
 # VOYAGE — AI pill, plan tabs, plan-aware pages, sign-in fixes (16 Dec 2026)
 
+## Unreleased (fresh audit)
+- Added a Strict-Transport-Security header (HTTPS only, one year). Audit found no secrets in the repo, no known vulnerable frontend packages, row-level security on all 8 tables, and all backend, lint, type and build checks passing.
+
 ## Unreleased (contact details and rights)
 - Privacy policy and terms now say who runs VOYAGE, give a contact email, and include a section on user rights and deleting data. Small copper text uses a darker copper (#BD3E0A) so it passes contrast; the brand copper is unchanged elsewhere.
 
