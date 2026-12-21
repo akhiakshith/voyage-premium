@@ -1,5 +1,8 @@
 # VOYAGE — AI pill, plan tabs, plan-aware pages, sign-in fixes (16 Dec 2026)
 
+## Unreleased (accessibility and honesty pass)
+- Grey body and label text darkened so it passes the 4.5:1 contrast minimum on the ivory background (light theme only). Stay sort tabs renamed "Lowest price" and "Highest rated" (they no longer promise deals). Saving a stay now fills the heart straight away and undoes it if the save fails.
+
 ## Unreleased (legal wording)
 - Privacy policy now covers cookies and local storage (no analytics or ad trackers, sign-in cookies only, so no banner), what happens to files added in the Plan chat, and shared-link previews. Terms now cover Unsplash photos, "Verified" stays and the no-invented-reviews rule. Audit found no N+1 queries, missing indexes or unlabeled inputs to fix.
 

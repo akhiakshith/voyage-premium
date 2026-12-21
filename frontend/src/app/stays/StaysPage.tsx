@@ -186,9 +186,9 @@ function StaysContent({ initialSearch }: { initialSearch: string }) {
       );
     });
 
-    if (sort === "Best Deals") {
+    if (sort === "Lowest price") {
       result = [...result].sort((a, b) => (a.price ?? Infinity) - (b.price ?? Infinity));
-    } else if (sort === "Top Rated") {
+    } else if (sort === "Highest rated") {
       result = [...result].sort((a, b) => (b.rating ?? -1) - (a.rating ?? -1));
     } else if (sort === "Recently Added") {
       result = [...result].reverse();
@@ -208,18 +208,19 @@ function StaysContent({ initialSearch }: { initialSearch: string }) {
     const stay = stays.find((item) => item.id === id);
     if (!stay) return;
     setSaveError("");
+    const existing = savedRows.find((row) => row.item_key === String(id));
+    // Optimistic: flip the heart now, put it back if the server says no.
+    setSaved((rows) => (existing ? rows.filter((item) => item !== id) : [...rows, id]));
     try {
-      const existing = savedRows.find((row) => row.item_key === String(id));
       if (existing) {
         await removeSavedItem(existing.id);
         setSavedRows((rows) => rows.filter((row) => row.id !== existing.id));
-        setSaved((rows) => rows.filter((item) => item !== id));
       } else {
         const row = await saveSavedItem({ item_type: "stay", item_key: String(id), title: stay.name, subtitle: stay.location + " · " + stay.category, metadata: { image: stay.image, indicativePriceINR: stay.price, officialWebsite: stay.website ?? null } });
         setSavedRows((rows) => [...rows, { id: row.id, item_key: row.item_key }]);
-        setSaved((rows) => [...rows, id]);
       }
     } catch (error) {
+      setSaved((rows) => (existing ? [...rows, id] : rows.filter((item) => item !== id)));
       setSaveError(error instanceof Error ? error.message : "Sign in to save stays.");
     }
   }
@@ -420,7 +421,7 @@ function StaysContent({ initialSearch }: { initialSearch: string }) {
           <p>Stays marked “Verified” are real properties checked against their own websites; we show no price or rating for them, so use the links for today’s rates. The other examples are illustrative, with indicative INR prices. Availability and booking are not connected here.</p>
 
           <div className={styles.sortTabs}>
-            {["Featured", "Best Deals", "Top Rated", "Recently Added"].map(
+            {["Featured", "Lowest price", "Highest rated", "Recently Added"].map(
               (option) => (
                 <button
                   type="button"
