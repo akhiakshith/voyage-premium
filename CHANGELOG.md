@@ -1,5 +1,8 @@
 # VOYAGE — AI pill, plan tabs, plan-aware pages, sign-in fixes (16 Dec 2026)
 
+## Unreleased (contact details and rights)
+- Privacy policy and terms now say who runs VOYAGE, give a contact email, and include a section on user rights and deleting data. Small copper text uses a darker copper (#BD3E0A) so it passes contrast; the brand copper is unchanged elsewhere.
+
 ## Unreleased (accessibility and honesty pass)
 - Grey body and label text darkened so it passes the 4.5:1 contrast minimum on the ivory background (light theme only). Stay sort tabs renamed "Lowest price" and "Highest rated" (they no longer promise deals). Saving a stay now fills the heart straight away and undoes it if the save fails.
 

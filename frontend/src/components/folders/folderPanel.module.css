@@ -4,7 +4,7 @@
 .add { padding: 4px 9px; border: 1px solid var(--border-subtle); border-radius: 999px; background: transparent; color: var(--voyage-forest); font: inherit; font-size: 9px; cursor: pointer; transition: border-color 160ms ease; }
 .add:hover { border-color: var(--voyage-copper); }
 .empty, .hint { margin: 0; padding: 0 4px; color: var(--text-secondary); font-size: 9.5px; line-height: 1.5; }
-.empty a { color: var(--voyage-copper); text-decoration: none; white-space: nowrap; }
+.empty a { color: var(--voyage-copper-text, #bd3e0a); text-decoration: none; white-space: nowrap; }
 .form { display: flex; gap: 6px; padding: 0 4px; }
 .form input { flex: 1; min-width: 0; padding: 6px 9px; border: 1px solid var(--border-subtle); border-radius: 8px; background: transparent; color: inherit; font: inherit; font-size: 11px; }
 .form input:focus-visible, .move:focus-visible { outline: 2px solid var(--voyage-copper); outline-offset: 1px; }

@@ -264,7 +264,7 @@
 .userMessage { justify-self: end; background: var(--surface-secondary); }
 .assistantMessage { justify-self: start; }
 .userMessage small,
-.assistantMessage small { display: block; margin-bottom: 4px; color: var(--voyage-copper); font-size: 8px; font-weight: 700; letter-spacing: .12em; }
+.assistantMessage small { display: block; margin-bottom: 4px; color: var(--voyage-copper-text, #BD3E0A); font-size: 8px; font-weight: 700; letter-spacing: .12em; }
 .refineForm { display: flex; min-height: 48px; align-items: center; gap: 9px; padding: 4px 5px 4px 13px; border: 1px solid var(--border-subtle); border-radius: 999px; background: var(--surface-primary); }
 .refineForm > span { color: var(--voyage-copper); font-size: 19px; }
 .refineForm input { width: 100%; min-width: 0; flex: 1; border: 0; outline: 0; background: transparent; color: var(--text-primary); font: inherit; font-size: 10px; }
@@ -1116,7 +1116,7 @@
 .experienceFooter { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; color: var(--text-secondary); font-size: 9px; }
 .experienceFooter strong { color: var(--text-primary); font-size: 9.5px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .localTip { display: grid; gap: 3px; margin-top: 2px; padding: 8px 10px; border-left: 2px solid var(--voyage-copper); border-radius: 0 9px 9px 0; background: rgba(244, 91, 22, .06); }
-.localTip strong { color: var(--voyage-copper); font-size: 8px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+.localTip strong { color: var(--voyage-copper-text, #BD3E0A); font-size: 8px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
 .localTip span { color: var(--text-primary); font-size: 10px; line-height: 1.55; }
 
 /* Day being generated: a quiet skeleton row under the finished days. */

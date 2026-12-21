@@ -29,6 +29,7 @@
   --voyage-forest: #092D29;
   --on-forest: #FFFFFF; /* text on forest-coloured buttons */
   --voyage-copper: #F45B16;
+  --voyage-copper-text: #BD3E0A; /* copper for small text: passes 4.5:1 on ivory */
 
   /* Surfaces */
   --surface-primary: #F4EFE6;
@@ -152,6 +153,7 @@
   --voyage-forest: #D6C6A5;
   --on-forest: #0B1220;
   --voyage-copper: #D6C6A5;
+  --voyage-copper-text: #D6C6A5;
 
   /* Surfaces */
   --surface-primary: #0B1220;

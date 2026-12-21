@@ -18,6 +18,10 @@ export default function TermsPage() {
         <div className={styles.notice}>
           These product terms describe the current VOYAGE preview. They should be reviewed and completed by the operating entity before public commercial launch. Creating an account does not mean a travel booking or payment has been made.
         </div>
+        <h2>Who we are</h2>
+        <p>
+          VOYAGE is run by Voyage. Contact us at <a href="mailto:akshithakhi25@gmail.com">akshithakhi25@gmail.com</a> or through <Link href="/help">Help &amp; support</Link>.
+        </p>
         <h2>What the preview includes</h2>
         <p>
           VOYAGE lets users create accounts, save travel ideas, draft AI-assisted itineraries, manage trip records, store travel documents, collaborate on trips and submit support requests. Some destination, stay, map and price information is illustrative or estimated. Unless a live provider explicitly confirms otherwise, it is not an offer, availability guarantee, reservation or booking.

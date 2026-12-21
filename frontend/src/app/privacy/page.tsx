@@ -18,6 +18,10 @@ export default function PrivacyPage() {
         <div className={styles.notice}>
           This page explains the main categories of information processed by the current VOYAGE application. Before a public commercial launch, publish a reviewed policy with the operating entity, contact details, retention periods and applicable legal rights.
         </div>
+        <h2>Who runs VOYAGE</h2>
+        <p>
+          VOYAGE is run by Voyage. For any privacy question or request, email <a href="mailto:akshithakhi25@gmail.com">akshithakhi25@gmail.com</a> or use <Link href="/help">Help &amp; support</Link>.
+        </p>
         <h2>What stays in your browser</h2>
         <p>
           Your theme choice and some guest preferences may be stored in your browser. When you are signed in, profile details and travel preferences are stored in Supabase. Documents uploaded to Travel Wallet are stored in a private Supabase Storage bucket associated with your account. Support requests, saved items, trips, trip invitations and in-app notifications are also stored in the application database.
@@ -25,6 +29,10 @@ export default function PrivacyPage() {
         <h2>How information is used and stored</h2>
         <p>
           When you use the AI planner, the prompt, selected trip details and recent conversation are sent to the VOYAGE server and forwarded to the configured AI provider. Do not submit passport numbers, payment-card details or other sensitive identifiers. The application also relies on hosting, authentication, database, storage and mapping services to provide its features. Their processing is subject to their own terms and privacy notices.
+        </p>
+        <h2>Your rights and deleting your data</h2>
+        <p>
+          You can ask us to show you the information we hold about you, correct it, or delete it, and you can withdraw consent for anything that depends on it. You can delete trips, saved items, wallet documents and shared links yourself inside the app, and you can email us to delete your account and everything linked to it. We aim to reply within 30 days. Depending on where you live, laws such as India&apos;s Digital Personal Data Protection Act or the EU GDPR may give you these rights; if you are unhappy with our reply, you can complain to your local data protection authority. We keep account data until you ask us to delete it, and we do not sell personal data.
         </p>
         <h2>Cookies and tracking</h2>
         <p>
