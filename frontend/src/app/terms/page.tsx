@@ -28,6 +28,10 @@ export default function TermsPage() {
         <p>
           AI-generated itineraries can be incomplete, inaccurate or out of date. Independently verify prices, availability, schedules, entry requirements, safety information and travel documents with authoritative providers before making decisions. VOYAGE does not currently process travel bookings or payments.
         </p>
+        <h2>Photos, listings and claims</h2>
+        <p>
+          Destination photos come from Unsplash and are shown under the Unsplash licence; they illustrate the area and may not show the exact place named. Stays marked &ldquo;Verified&rdquo; are real properties whose names and locations were checked against their own websites on the date shown in our changelog. We show no price or rating for them, and other example listings are illustrative. We are not affiliated with these properties, and we do not publish reviews written by VOYAGE.
+        </p>
         <p>
           Features may change while the service is being developed. Do not use VOYAGE as the sole record of essential travel documents or reservations. Formal liability, governing-law, termination and dispute provisions must be added and reviewed before commercial launch.
         </p>

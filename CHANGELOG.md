@@ -1,5 +1,8 @@
 # VOYAGE — AI pill, plan tabs, plan-aware pages, sign-in fixes (16 Dec 2026)
 
+## Unreleased (legal wording)
+- Privacy policy now covers cookies and local storage (no analytics or ad trackers, sign-in cookies only, so no banner), what happens to files added in the Plan chat, and shared-link previews. Terms now cover Unsplash photos, "Verified" stays and the no-invented-reviews rule. Audit found no N+1 queries, missing indexes or unlabeled inputs to fix.
+
 ## Unreleased (verified India stays)
 - Eight real India properties added to the Stays page (Jaisalmer, Ladakh, Meghalaya, Darjeeling, Coorg, Kochi, Pondicherry, Udaipur), each checked against the property's own website on 20 Dec 2026. They show no price or rating (those would be invented); cards say "check current price" and link to the official site, Booking.com and Google Hotels. Photos show the area, and the card says so. The original six example listings are unchanged.
 
