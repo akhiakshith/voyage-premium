@@ -1,5 +1,8 @@
 # VOYAGE — AI pill, plan tabs, plan-aware pages, sign-in fixes (16 Dec 2026)
 
+## Unreleased (phones and tablets)
+- Checked every main page at 13 screen sizes (320 to 1920 px, the Chrome DevTools phone, tablet and laptop presets): no sideways scrolling anywhere after fixing the Kyoto page at 320 px. On touch screens, buttons, selects and text fields are now at least 40 px tall, and the new verified-stay links are easier to tap. Small heart and arrow icon buttons keep their size.
+
 ## Unreleased (fresh audit)
 - Added a Strict-Transport-Security header (HTTPS only, one year). Audit found no secrets in the repo, no known vulnerable frontend packages, row-level security on all 8 tables, and all backend, lint, type and build checks passing.
 

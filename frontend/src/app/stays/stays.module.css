@@ -1592,3 +1592,12 @@
 }
 .verifiedLinks a:hover { text-decoration: underline; }
 .verifiedLinks small { flex-basis: 100%; opacity: 0.6; }
+
+@media (pointer: coarse) {
+  .verifiedLinks a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+  }
+  .verifiedLinks { gap: 0 14px; }
+}

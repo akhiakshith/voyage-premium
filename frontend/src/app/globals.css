@@ -778,3 +778,15 @@ body {
 :where(small) {
   font-size: max(13px, 1em);
 }
+
+/* Touch screens: make small controls easier to hit (about 40px) without
+   changing the desktop look. Small icon-only buttons are left alone (they are already
+   above the 24px minimum). */
+@media (pointer: coarse) {
+  button:not([aria-hidden="true"]):not([class*="saveButton"]):not([class*="destinationArrow"]):not([class*="iconButton"]):not([class*="close"]),
+  select,
+  [role="button"],
+  input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="hidden"]) {
+    min-height: 40px;
+  }
+}

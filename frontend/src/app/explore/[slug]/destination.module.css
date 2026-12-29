@@ -1,4 +1,4 @@
-.page { max-width: 1080px; margin: 0 auto; padding: 28px 24px 72px; display: grid; gap: 22px; color: var(--voyage-forest); }
+.page { max-width: 1080px; margin: 0 auto; padding: 28px 24px 72px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; color: var(--voyage-forest); }
 .back { font-size: 14px; color: var(--voyage-forest); text-decoration: none; opacity: .8; width: fit-content; }
 .back:hover { opacity: 1; text-decoration: underline; }
 .hero { min-height: 320px; border-radius: 28px; background-size: cover; background-position: center; padding: 36px; display: flex; flex-direction: column; justify-content: flex-end; color: #fffdfa; }
